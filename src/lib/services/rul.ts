@@ -18,6 +18,12 @@ import { asRaw, mockDelay, num, result, type RawRow } from "./_shared";
  */
 export const EOL_CAPACITY_FRACTION: number | null = null;
 
+/**
+ * Only used to DRAW a clearly-labelled placeholder EOL line until the real threshold
+ * is configured above. Never used for any computation.
+ */
+export const EOL_PLACEHOLDER_FRACTION = 0.7;
+
 function toRul(row: RawRow): RulEstimate {
   return {
     id: String(row.$id),
