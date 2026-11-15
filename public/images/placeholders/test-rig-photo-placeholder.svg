@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" role="img" aria-label="Placeholder: photo of our own test rig will be added here">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#232323"/><stop offset="1" stop-color="#1e1e1e"/></linearGradient>
+    <pattern id="hatch" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><rect width="3" height="14" fill="#ffffff" opacity=".06"/></pattern>
+  </defs>
+  <rect width="1200" height="800" fill="url(#bg)"/>
+  <rect width="1200" height="800" fill="url(#hatch)"/>
+  <rect x="470" y="250" width="260" height="200" rx="28" fill="none" stroke="#d9f26b" stroke-width="6" stroke-dasharray="18 14"/>
+  <circle cx="600" cy="350" r="46" fill="none" stroke="#d9f26b" stroke-width="6"/>
+  <rect x="660" y="268" width="40" height="22" rx="6" fill="#d9f26b"/>
+  <text x="600" y="530" text-anchor="middle" font-family="Arial, sans-serif" font-size="44" font-weight="700" fill="#f4f4f2">PHOTO PLACEHOLDER</text>
+  <text x="600" y="580" text-anchor="middle" font-family="Arial, sans-serif" font-size="26" fill="#9b9b96">Real photo of our 18650 test rig will be added here</text>
+</svg>
