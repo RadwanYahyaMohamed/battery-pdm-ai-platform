@@ -12,8 +12,8 @@ import { mulberry32, round } from "./random";
 
 export const MOCK_INTERVAL_MS = 2000;
 const HISTORY_POINTS = 60;
-/** Simulated discharge spans ~2 h; the demo replays it slowly. */
-const SIM_STEP_S = 30;
+/** One sample every 2 s → a full 1 A discharge of a ~2 Ah cell takes ~3600 samples (≈2 h). */
+const TOTAL_STEPS = 3600;
 
 /** Open-circuit-like discharge curve for a Li-ion cell, soc 1 → 0. */
 function voltageAt(soc: number): number {
@@ -22,9 +22,8 @@ function voltageAt(soc: number): number {
 }
 
 function makeReading(step: number, rnd: () => number, at: Date): SensorReading {
-  const totalSteps = 240; // 2 h at 30 s
-  const soc = Math.max(0.04, 1 - (step % totalSteps) / totalSteps);
-  const ambient = 24.6 + Math.sin(step / 40) * 0.6 + (rnd() - 0.5) * 0.4;
+  const soc = Math.max(0.04, 1 - (step % TOTAL_STEPS) / TOTAL_STEPS);
+  const ambient = 24.6 + Math.sin(step / 600) * 0.6 + (rnd() - 0.5) * 0.4;
   const cell = ambient + 2 + (1 - soc) * 4.5 + (rnd() - 0.5) * 0.25;
   return {
     id: `mock-${step}`,
@@ -38,13 +37,14 @@ function makeReading(step: number, rnd: () => number, at: Date): SensorReading {
 }
 
 /** Shared demo clock so history and the live stream line up. */
-const state = { step: 80, rnd: mulberry32(1865) };
+/** Start mid-discharge (~30 % state of charge). */
+const state = { step: 2500, rnd: mulberry32(1865) };
 
 export function mockReadingHistory(now = new Date()): SensorReading[] {
   const rnd = mulberry32(1865);
   const start = state.step - HISTORY_POINTS;
   return Array.from({ length: HISTORY_POINTS }, (_, i) => {
-    const at = new Date(now.getTime() - (HISTORY_POINTS - i) * MOCK_INTERVAL_MS);
+    const at = new Date(now.getTime() - (HISTORY_POINTS - 1 - i) * MOCK_INTERVAL_MS);
     return makeReading(Math.max(0, start + i), rnd, at);
   });
 }
@@ -60,5 +60,3 @@ export function mockReadingStream(onReading: (r: SensorReading) => void): Unsubs
   }, MOCK_INTERVAL_MS);
   return () => clearInterval(id);
 }
-
-export { SIM_STEP_S };

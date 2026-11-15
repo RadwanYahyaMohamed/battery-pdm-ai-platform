@@ -5,7 +5,16 @@
 import type { FaultClass, FaultModelMetrics, FaultPrediction, ModelName } from "@/types";
 import { DEFAULT_DEVICE_ID } from "@/lib/config";
 
-const classes: FaultClass[] = ["normal", "normal", "overheating", "normal", "over_discharge", "normal", "sensor_fault", "normal"];
+const classes: FaultClass[] = [
+  "normal",
+  "normal",
+  "overheating",
+  "normal",
+  "over_discharge",
+  "normal",
+  "sensor_fault",
+  "normal",
+];
 
 export function mockFaultPredictions(now = new Date()): FaultPrediction[] {
   return classes.map((c, i) => ({
@@ -19,5 +28,13 @@ export function mockFaultPredictions(now = new Date()): FaultPrediction[] {
 }
 
 export const mockFaultMetrics: FaultModelMetrics[] = (["RF", "SVM", "ANN"] as ModelName[]).map(
-  (model) => ({ model, accuracy: null, precision: null, recall: null, f1: null, latencyMs: null, confusionMatrix: null }),
+  (model) => ({
+    model,
+    accuracy: null,
+    precision: null,
+    recall: null,
+    f1: null,
+    latencyMs: null,
+    confusionMatrix: null,
+  }),
 );

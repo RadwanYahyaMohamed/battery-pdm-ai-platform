@@ -27,10 +27,12 @@ export function mockRulEstimates(now = new Date()): RulEstimate[] {
   }));
 }
 
-export const mockRulMetrics: RulModelMetrics[] = (["RF", "SVM", "ANN"] as ModelName[]).map((model) => ({
-  model,
-  mae: null,
-  rmse: null,
-  r2: null,
-  latencyMs: null,
-}));
+export const mockRulMetrics: RulModelMetrics[] = (["RF", "SVM", "ANN"] as ModelName[]).map(
+  (model) => ({
+    model,
+    mae: null,
+    rmse: null,
+    r2: null,
+    latencyMs: null,
+  }),
+);

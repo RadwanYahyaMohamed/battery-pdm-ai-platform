@@ -5,12 +5,7 @@ import type { IsoTimestamp, ModelName } from "./common";
  * Kept completely separate from RUL types.
  */
 export type FaultClass =
-  | "normal"
-  | "overheating"
-  | "overcharge"
-  | "over_discharge"
-  | "internal_short"
-  | "sensor_fault";
+  "normal" | "overheating" | "overcharge" | "over_discharge" | "internal_short" | "sensor_fault";
 
 export const FAULT_LABELS: Record<FaultClass, string> = {
   normal: "Normal",
