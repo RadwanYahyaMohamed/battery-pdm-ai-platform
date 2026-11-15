@@ -34,10 +34,11 @@ export function LandingNav() {
           <ThemeToggle className="shadow-none" />
           <Link
             href="/dashboard"
-            className="inline-flex h-11 items-center gap-1.5 rounded-pill bg-fg px-5 text-sm font-semibold text-surface transition-transform hover:scale-[1.02] active:scale-[0.98]"
+            aria-label="Open dashboard"
+            className="inline-flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-pill bg-fg px-3 text-sm font-semibold text-surface transition-transform hover:scale-[1.02] active:scale-[0.98] min-[400px]:px-5"
           >
             <span className="hidden sm:inline">Open dashboard</span>
-            <span className="sm:hidden">Dashboard</span>
+            <span className="hidden min-[400px]:inline sm:hidden">Dashboard</span>
             <ArrowUpRight aria-hidden className="size-4" strokeWidth={1.75} />
           </Link>
         </div>
