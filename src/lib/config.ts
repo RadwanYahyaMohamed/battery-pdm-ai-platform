@@ -21,3 +21,6 @@ export const appwriteConfig = {
 export const USE_MOCK_DATA = process.env.NEXT_PUBLIC_USE_MOCK_DATA !== "false";
 
 export const DEFAULT_DEVICE_ID = "rpi5-rig-01";
+
+/** Official capstone requirement: every AI model must reach at least 80 % accuracy. */
+export const ACCURACY_REQUIREMENT = 0.8;
