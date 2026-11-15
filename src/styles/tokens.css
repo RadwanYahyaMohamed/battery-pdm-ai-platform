@@ -97,8 +97,8 @@
   --surface-muted: #2a2a2a;
   --surface-sunken: #222222;
   --ink: #0a0a0a;
-  --ink-card: #0f0f0f;
-  --ink-muted: #262626;
+  --ink-card: #262628; /* lifted above surfaces so the feature card still stands out */
+  --ink-muted: #333336;
   --on-ink: #f4f4f2;
   --on-ink-muted: #8f8f8a;
 

@@ -127,11 +127,7 @@
   }
   /* Diagonal hatching used on inactive bars (Reference B) */
   .bg-hatch {
-    background-image: repeating-linear-gradient(
-      -45deg,
-      var(--hatch) 0 2px,
-      transparent 2px 7px
-    );
+    background-image: repeating-linear-gradient(-45deg, var(--hatch) 0 2px, transparent 2px 7px);
   }
   .scrollbar-none {
     scrollbar-width: none;
