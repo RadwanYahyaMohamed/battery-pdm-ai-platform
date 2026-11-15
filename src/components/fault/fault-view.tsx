@@ -83,8 +83,8 @@ export function FaultView() {
 
       <Panel title="Fault classes" icon={ListTree} className="lg:col-span-5" menu={false}>
         <p className="-mt-2 mb-4 text-sm text-fg-muted">
-          Classes the classifier distinguishes (RF, SVM and ANN are compared). Final labels follow the
-          training dataset.
+          Classes the classifier distinguishes (RF, SVM and ANN are compared). Final labels follow
+          the training dataset.
         </p>
         <ul className="flex flex-col gap-2.5">
           {(Object.keys(FAULT_META) as FaultClass[]).map((c) => {
@@ -98,7 +98,9 @@ export function FaultView() {
                   active ? "bg-surface-muted ring-2 ring-fg/10" : "bg-surface-muted/60",
                 )}
               >
-                <span className={cn("grid size-11 shrink-0 place-items-center rounded-full", m.circle)}>
+                <span
+                  className={cn("grid size-11 shrink-0 place-items-center rounded-full", m.circle)}
+                >
                   <m.icon aria-hidden className="size-5" strokeWidth={1.5} />
                 </span>
                 <span className="min-w-0 flex-1">

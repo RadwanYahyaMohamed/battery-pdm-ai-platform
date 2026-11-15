@@ -74,7 +74,11 @@ function ConnectionCard() {
           disabled={checking}
           className="inline-flex h-10 items-center gap-2 rounded-pill bg-lime px-4 text-sm font-semibold text-on-lime transition-transform hover:scale-[1.02] active:scale-[0.98] disabled:opacity-70"
         >
-          <RefreshCw aria-hidden className={cn("size-4", checking && "animate-spin")} strokeWidth={1.75} />
+          <RefreshCw
+            aria-hidden
+            className={cn("size-4", checking && "animate-spin")}
+            strokeWidth={1.75}
+          />
           {checking ? "Pinging…" : "Ping"}
         </button>
       }
@@ -83,7 +87,11 @@ function ConnectionCard() {
         <span
           className={cn(
             "grid size-16 shrink-0 place-items-center rounded-full",
-            status === "online" ? "bg-ok/20" : status === "offline" ? "bg-fault/20" : "bg-ink-muted",
+            status === "online"
+              ? "bg-ok/20"
+              : status === "offline"
+                ? "bg-fault/20"
+                : "bg-ink-muted",
           )}
         >
           <StatusDot status={status} className="size-4" />
@@ -108,7 +116,9 @@ function ConnectionCard() {
         <DarkStat label="Endpoint" value={appwriteConfig.endpoint || PLACEHOLDER} mono />
         <DarkStat
           label="Data mode"
-          value={USE_MOCK_DATA ? "Demo data (NEXT_PUBLIC_USE_MOCK_DATA=true)" : "Live Appwrite data"}
+          value={
+            USE_MOCK_DATA ? "Demo data (NEXT_PUBLIC_USE_MOCK_DATA=true)" : "Live Appwrite data"
+          }
         />
       </dl>
       {!health?.ok && health !== null && (
@@ -154,7 +164,10 @@ function AppearanceCard() {
       </div>
       <p className="mt-4 text-sm text-fg-muted">
         Light mode is the primary theme. Both themes use the same design tokens from{" "}
-        <code className="rounded bg-surface-muted px-1.5 py-0.5 text-xs">src/styles/tokens.css</code>.
+        <code className="rounded bg-surface-muted px-1.5 py-0.5 text-xs">
+          src/styles/tokens.css
+        </code>
+        .
       </p>
       <ul className="mt-5 flex gap-2" aria-label="Accent palette">
         {[
@@ -190,7 +203,9 @@ function DeviceCard() {
       <div className="flex items-center gap-3 rounded-inner bg-surface-muted p-4">
         <StatusDot status={data?.status ?? "unknown"} />
         <div className="min-w-0">
-          <p className="truncate font-semibold">{loading ? "Loading…" : (data?.name ?? PLACEHOLDER)}</p>
+          <p className="truncate font-semibold">
+            {loading ? "Loading…" : (data?.name ?? PLACEHOLDER)}
+          </p>
           <p className="num truncate text-xs text-fg-muted">
             {data?.deviceId ?? PLACEHOLDER} · {STATUS_LABELS[data?.status ?? "unknown"]} · last seen{" "}
             {data?.lastSeen ? fmtDateTime(data.lastSeen) : PLACEHOLDER}
@@ -219,13 +234,13 @@ function ProjectCard() {
   return (
     <Panel title="About the project" icon={GraduationCap} className="lg:col-span-7" menu={false}>
       <p className="text-lg leading-snug font-semibold tracking-tight text-balance">
-        A Predictive Maintenance System for Industrial Batteries Using Edge AI for Fault Diagnosis and
-        Remaining Useful Life Estimation
+        A Predictive Maintenance System for Industrial Batteries Using Edge AI for Fault Diagnosis
+        and Remaining Useful Life Estimation
       </p>
       <p className="mt-3 text-sm text-fg-muted">
-        Grade 12 STEM Capstone project. A single-cell 18650 test rig streams sensor data to a Raspberry
-        Pi 5, which runs fault classification and RUL estimation at the edge and sends results to
-        Appwrite. Random Forest, SVM and ANN models are compared on both tracks.
+        Grade 12 STEM Capstone project. A single-cell 18650 test rig streams sensor data to a
+        Raspberry Pi 5, which runs fault classification and RUL estimation at the edge and sends
+        results to Appwrite. Random Forest, SVM and ANN models are compared on both tracks.
       </p>
       <div className="mt-5 flex flex-wrap items-center gap-3">
         <ul className="flex -space-x-3" aria-label="Team members (placeholders)">
@@ -259,13 +274,19 @@ function CreditsCard() {
   return (
     <Panel title="Image credits" icon={ImageIcon} className="lg:col-span-12" menu={false}>
       <p className="-mt-1 mb-4 text-sm text-fg-muted">
-        All photos are free-license images (CC0, Public Domain Mark or CC BY). Licenses were verified on
-        each source page. Images were resized and converted to WebP. Full list in{" "}
-        <code className="rounded bg-surface-muted px-1.5 py-0.5 text-xs">docs/image-credits.md</code>.
+        All photos are free-license images (CC0, Public Domain Mark or CC BY). Licenses were
+        verified on each source page. Images were resized and converted to WebP. Full list in{" "}
+        <code className="rounded bg-surface-muted px-1.5 py-0.5 text-xs">
+          docs/image-credits.md
+        </code>
+        .
       </p>
       <ul className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 xl:grid-cols-4">
         {CREDITED_IMAGES.map((img) => (
-          <li key={img.src} className="flex items-center gap-3 rounded-inner bg-surface-muted p-2.5">
+          <li
+            key={img.src}
+            className="flex items-center gap-3 rounded-inner bg-surface-muted p-2.5"
+          >
             <Image
               src={img.src}
               alt=""

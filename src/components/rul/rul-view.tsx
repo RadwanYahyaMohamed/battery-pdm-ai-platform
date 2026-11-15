@@ -148,12 +148,17 @@ export function RulView() {
           </div>
         )}
         <p className="mt-3 text-xs text-on-ink-muted">
-          X axis: charge/discharge cycle. Illustrative curve shape until the NASA Li-ion aging data or
-          rig data is loaded.
+          X axis: charge/discharge cycle. Illustrative curve shape until the NASA Li-ion aging data
+          or rig data is loaded.
         </p>
       </Panel>
 
-      <Panel title="Estimation history" icon={History} source={estimates.source} className="lg:col-span-12">
+      <Panel
+        title="Estimation history"
+        icon={History}
+        source={estimates.source}
+        className="lg:col-span-12"
+      >
         {estimates.error ? (
           <ErrorNote error={estimates.error} onRetry={estimates.reload} />
         ) : (

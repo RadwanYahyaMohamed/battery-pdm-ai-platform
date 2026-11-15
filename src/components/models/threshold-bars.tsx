@@ -50,7 +50,10 @@ export function ThresholdBars({
               >
                 {it.value !== null && (
                   <span
-                    className={cn("absolute inset-y-0 left-0 rounded-pill", met ? "bg-ok" : "bg-warn")}
+                    className={cn(
+                      "absolute inset-y-0 left-0 rounded-pill",
+                      met ? "bg-ok" : "bg-warn",
+                    )}
                     style={{ width: `${it.value * 100}%` }}
                   />
                 )}

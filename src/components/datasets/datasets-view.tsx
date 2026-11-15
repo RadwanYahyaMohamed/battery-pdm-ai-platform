@@ -35,7 +35,14 @@ const DATASETS: DatasetInfo[] = [
     },
     description:
       "Li-ion cells run through charge, discharge and impedance cycles at different temperatures until end of life. Primary dataset for the RUL model.",
-    variables: ["Voltage", "Current", "Temperature", "Discharge capacity", "Impedance", "Cycle index"],
+    variables: [
+      "Voltage",
+      "Current",
+      "Temperature",
+      "Discharge capacity",
+      "Impedance",
+      "Cycle index",
+    ],
     size: "TBD (cells and cycles used after cleaning)",
     use: "Training and testing RUL regression (RF, SVM, ANN)",
     status: { label: "Primary dataset", tone: "lime" },
@@ -47,7 +54,13 @@ const DATASETS: DatasetInfo[] = [
     source: { label: "Collected by the team on the Raspberry Pi 5 rig" },
     description:
       "Time-series from our single-cell rig with labelled normal and fault conditions, streamed to Appwrite. Used for fault classification and on-device validation.",
-    variables: ["Voltage (INA219)", "Current (INA219)", "Cell temp. (DS18B20)", "Ambient temp. (DHT11)", "Fault label"],
+    variables: [
+      "Voltage (INA219)",
+      "Current (INA219)",
+      "Cell temp. (DS18B20)",
+      "Ambient temp. (DHT11)",
+      "Fault label",
+    ],
     size: "TBD (samples per class)",
     use: "Training and testing fault classification (RF, SVM, ANN)",
     status: { label: "Collection planned", tone: "neutral" },
@@ -67,13 +80,38 @@ const DATASETS: DatasetInfo[] = [
 ];
 
 const RUBRIC = [
-  { criterion: "Classification accuracy", metric: "Accuracy on held-out test set", target: `≥ ${ACCURACY_REQUIREMENT * 100}% (official)`, track: "Fault" },
-  { criterion: "Per-class performance", metric: "Precision, recall, F1 (macro)", target: "TBD", track: "Fault" },
+  {
+    criterion: "Classification accuracy",
+    metric: "Accuracy on held-out test set",
+    target: `≥ ${ACCURACY_REQUIREMENT * 100}% (official)`,
+    track: "Fault",
+  },
+  {
+    criterion: "Per-class performance",
+    metric: "Precision, recall, F1 (macro)",
+    target: "TBD",
+    track: "Fault",
+  },
   { criterion: "Error analysis", metric: "Confusion matrix", target: "Documented", track: "Fault" },
-  { criterion: "RUL prediction error", metric: "MAE and RMSE (cycles)", target: "TBD", track: "RUL" },
+  {
+    criterion: "RUL prediction error",
+    metric: "MAE and RMSE (cycles)",
+    target: "TBD",
+    track: "RUL",
+  },
   { criterion: "RUL goodness of fit", metric: "R²", target: "TBD", track: "RUL" },
-  { criterion: "Response time", metric: "Inference latency on Raspberry Pi 5", target: "TBD", track: "Both" },
-  { criterion: "Validation method", metric: "Train/test split, cross-validation", target: "Documented", track: "Both" },
+  {
+    criterion: "Response time",
+    metric: "Inference latency on Raspberry Pi 5",
+    target: "TBD",
+    track: "Both",
+  },
+  {
+    criterion: "Validation method",
+    metric: "Train/test split, cross-validation",
+    target: "Documented",
+    track: "Both",
+  },
 ] as const;
 
 export function DatasetsView() {
@@ -155,15 +193,13 @@ export function DatasetsView() {
               ML evaluation rubric
             </h2>
             <p className="mt-3 text-sm text-on-ink-muted">
-              The criteria the judges can use to assess both models. It is shown alongside the datasets
-              at the exhibition. Weights will be finalised by the team.
+              The criteria the judges can use to assess both models. It is shown alongside the
+              datasets at the exhibition. Weights will be finalised by the team.
             </p>
           </div>
           <div className="rounded-inner bg-lime p-4 text-on-lime">
             <p className="text-xs font-semibold tracking-wide uppercase">Hard requirement</p>
-            <p className="mt-1 text-2xl font-bold">
-              Accuracy ≥ {ACCURACY_REQUIREMENT * 100}%
-            </p>
+            <p className="mt-1 text-2xl font-bold">Accuracy ≥ {ACCURACY_REQUIREMENT * 100}%</p>
           </div>
         </div>
         <Panel title="Criteria" icon={Database} className="lg:col-span-8" menu={false}>
@@ -177,7 +213,9 @@ export function DatasetsView() {
                   <p className="font-medium">{r.criterion}</p>
                   <p className="text-sm text-fg-muted">{r.metric}</p>
                 </div>
-                <StatusPill tone={r.track === "Fault" ? "warn" : r.track === "RUL" ? "info" : "neutral"}>
+                <StatusPill
+                  tone={r.track === "Fault" ? "warn" : r.track === "RUL" ? "info" : "neutral"}
+                >
                   {r.track}
                 </StatusPill>
                 <span

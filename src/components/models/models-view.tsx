@@ -37,10 +37,14 @@ const CLASS_CODES: Record<FaultClass, string> = {
   sensor_fault: "SF",
 };
 
-function bestBy<T extends { model: ModelName }>(rows: T[] | undefined, pick: (r: T) => number | null, higher = true) {
+function bestBy<T extends { model: ModelName }>(
+  rows: T[] | undefined,
+  pick: (r: T) => number | null,
+  higher = true,
+) {
   const scored = (rows ?? []).filter((r) => pick(r) !== null);
   if (!scored.length) return null;
-  return scored.reduce((a, b) => ((pick(b)! > pick(a)!) === higher ? b : a)).model;
+  return scored.reduce((a, b) => (pick(b)! > pick(a)! === higher ? b : a)).model;
 }
 
 function RequirementPill({ value }: { value: number | null }) {
@@ -54,18 +58,53 @@ function RequirementPill({ value }: { value: number | null }) {
 
 const faultColumns: Column<FaultModelMetrics>[] = [
   { key: "model", header: "Model", hideOnCard: true, cell: (r) => <ModelCell model={r.model} /> },
-  { key: "acc", header: "Accuracy", align: "right", cell: (r) => <span className="num">{fmtPercent(r.accuracy)}</span> },
-  { key: "prec", header: "Precision", align: "right", cell: (r) => <span className="num">{fmtPercent(r.precision)}</span> },
-  { key: "rec", header: "Recall", align: "right", cell: (r) => <span className="num">{fmtPercent(r.recall)}</span> },
-  { key: "f1", header: "F1-score", align: "right", cell: (r) => <span className="num">{fmtPercent(r.f1)}</span> },
+  {
+    key: "acc",
+    header: "Accuracy",
+    align: "right",
+    cell: (r) => <span className="num">{fmtPercent(r.accuracy)}</span>,
+  },
+  {
+    key: "prec",
+    header: "Precision",
+    align: "right",
+    cell: (r) => <span className="num">{fmtPercent(r.precision)}</span>,
+  },
+  {
+    key: "rec",
+    header: "Recall",
+    align: "right",
+    cell: (r) => <span className="num">{fmtPercent(r.recall)}</span>,
+  },
+  {
+    key: "f1",
+    header: "F1-score",
+    align: "right",
+    cell: (r) => <span className="num">{fmtPercent(r.f1)}</span>,
+  },
   { key: "req", header: "80 % requirement", cell: (r) => <RequirementPill value={r.accuracy} /> },
 ];
 
 const rulColumns: Column<RulModelMetrics>[] = [
   { key: "model", header: "Model", hideOnCard: true, cell: (r) => <ModelCell model={r.model} /> },
-  { key: "mae", header: "MAE (cycles)", align: "right", cell: (r) => <span className="num">{fmt(r.mae, 2)}</span> },
-  { key: "rmse", header: "RMSE (cycles)", align: "right", cell: (r) => <span className="num">{fmt(r.rmse, 2)}</span> },
-  { key: "r2", header: "R²", align: "right", cell: (r) => <span className="num">{fmt(r.r2, 3)}</span> },
+  {
+    key: "mae",
+    header: "MAE (cycles)",
+    align: "right",
+    cell: (r) => <span className="num">{fmt(r.mae, 2)}</span>,
+  },
+  {
+    key: "rmse",
+    header: "RMSE (cycles)",
+    align: "right",
+    cell: (r) => <span className="num">{fmt(r.rmse, 2)}</span>,
+  },
+  {
+    key: "r2",
+    header: "R²",
+    align: "right",
+    cell: (r) => <span className="num">{fmt(r.r2, 3)}</span>,
+  },
 ];
 
 export function ModelsView() {
@@ -97,8 +136,8 @@ export function ModelsView() {
             <span className="text-xl">%</span>
           </p>
           <p className="mt-4 max-w-xs text-sm text-on-lime/80">
-            Official capstone criterion: every AI model must show at least {REQ * 100}% accuracy with
-            evidence on exhibition day.
+            Official capstone criterion: every AI model must show at least {REQ * 100}% accuracy
+            with evidence on exhibition day.
           </p>
           <p className="mt-5 inline-flex rounded-pill bg-ink px-3.5 py-2 text-sm font-semibold text-on-ink">
             {measured.length
@@ -106,7 +145,12 @@ export function ModelsView() {
               : "Evidence pending: no models evaluated yet"}
           </p>
         </div>
-        <Panel title="Fault models vs. requirement" icon={Gauge} source={fault.source} className="lg:col-span-8">
+        <Panel
+          title="Fault models vs. requirement"
+          icon={Gauge}
+          source={fault.source}
+          className="lg:col-span-8"
+        >
           {fault.error ? (
             <ErrorNote error={fault.error} onRetry={fault.reload} />
           ) : (
@@ -121,8 +165,8 @@ export function ModelsView() {
             />
           )}
           <p className="mt-5 text-xs text-fg-muted">
-            Accuracy on the held-out test set. Values show {PLACEHOLDER} until models are trained and
-            evaluated; nothing here is estimated.
+            Accuracy on the held-out test set. Values show {PLACEHOLDER} until models are trained
+            and evaluated; nothing here is estimated.
           </p>
         </Panel>
       </section>
@@ -157,7 +201,8 @@ export function ModelsView() {
                 <span aria-hidden className="size-2 rounded-full bg-lime" /> Accuracy (best model)
               </span>
               <span className="flex items-center gap-1.5">
-                <span aria-hidden className="size-2 rounded-full bg-lavender" /> F1-score (best model)
+                <span aria-hidden className="size-2 rounded-full bg-lavender" /> F1-score (best
+                model)
               </span>
               <span>Hatched = other models, or not measured yet</span>
             </div>
@@ -190,7 +235,12 @@ export function ModelsView() {
             </p>
           </Panel>
 
-          <Panel title="Classification metrics" icon={ListChecks} source={fault.source} className="lg:col-span-12">
+          <Panel
+            title="Classification metrics"
+            icon={ListChecks}
+            source={fault.source}
+            className="lg:col-span-12"
+          >
             {fault.error ? (
               <ErrorNote error={fault.error} onRetry={fault.reload} />
             ) : (
@@ -211,7 +261,12 @@ export function ModelsView() {
       <section aria-labelledby="t2" className="flex flex-col gap-5">
         <TrackHeading id="t2" kicker="Track 2" title="RUL regression" />
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-          <Panel title="Regression metrics" icon={Sigma} source={rul.source} className="lg:col-span-7">
+          <Panel
+            title="Regression metrics"
+            icon={Sigma}
+            source={rul.source}
+            className="lg:col-span-7"
+          >
             {rul.error ? (
               <ErrorNote error={rul.error} onRetry={rul.reload} />
             ) : (
@@ -226,10 +281,17 @@ export function ModelsView() {
             )}
             <p className="mt-4 text-xs text-fg-muted">
               Lower MAE/RMSE is better; R² closer to 1 is better.{" "}
-              {bestRul ? `Best by RMSE: ${MODEL_LABELS[bestRul]}.` : "Best model is highlighted once measured."}
+              {bestRul
+                ? `Best by RMSE: ${MODEL_LABELS[bestRul]}.`
+                : "Best model is highlighted once measured."}
             </p>
           </Panel>
-          <Panel title="Goodness of fit (R²)" icon={Trophy} source={rul.source} className="lg:col-span-5">
+          <Panel
+            title="Goodness of fit (R²)"
+            icon={Trophy}
+            source={rul.source}
+            className="lg:col-span-5"
+          >
             <ProgressList
               items={MODELS.map((m) => {
                 const r2 = rul.data?.find((x) => x.model === m)?.r2 ?? null;
@@ -277,7 +339,9 @@ export function ModelsView() {
 function TrackHeading({ id, kicker, title }: { id: string; kicker: string; title: string }) {
   return (
     <div className="flex items-baseline gap-3">
-      <span className="rounded-pill bg-fg px-3 py-1 text-xs font-semibold text-surface">{kicker}</span>
+      <span className="rounded-pill bg-fg px-3 py-1 text-xs font-semibold text-surface">
+        {kicker}
+      </span>
       <h2 id={id} className="text-2xl font-bold tracking-tight sm:text-3xl">
         {title}
       </h2>
@@ -296,7 +360,15 @@ function ModelCell({ model }: { model: ModelName }) {
   );
 }
 
-function LatencyCell({ label, fault, rul }: { label: string; fault: number | null; rul: number | null }) {
+function LatencyCell({
+  label,
+  fault,
+  rul,
+}: {
+  label: string;
+  fault: number | null;
+  rul: number | null;
+}) {
   return (
     <div className="rounded-inner bg-surface-muted p-4">
       <p className="text-xs text-fg-muted">{label}</p>

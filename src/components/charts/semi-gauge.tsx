@@ -34,7 +34,12 @@ export function SemiGauge({
 
   return (
     <div className={cn("relative mx-auto w-full max-w-[340px]", className)}>
-      <svg viewBox="0 0 300 168" role="img" aria-label={ariaLabel} className="w-full overflow-visible">
+      <svg
+        viewBox="0 0 300 168"
+        role="img"
+        aria-label={ariaLabel}
+        className="w-full overflow-visible"
+      >
         {/* dotted outer ring */}
         {ticks.map((t) => {
           const a = Math.PI * (1 - t);
@@ -52,9 +57,22 @@ export function SemiGauge({
         {/* soft wedge */}
         <path d={`${arc(0, 1, r - 18)} L ${cx} ${cy} Z`} fill="var(--surface-muted)" />
         {/* track */}
-        <path d={arc(0, 1)} fill="none" stroke="var(--line-strong)" strokeWidth={3} strokeDasharray="2 7" strokeLinecap="round" />
+        <path
+          d={arc(0, 1)}
+          fill="none"
+          stroke="var(--line-strong)"
+          strokeWidth={3}
+          strokeDasharray="2 7"
+          strokeLinecap="round"
+        />
         {v !== null && v > 0 && (
-          <path d={arc(0, v)} fill="none" stroke="var(--orange)" strokeWidth={7} strokeLinecap="round" />
+          <path
+            d={arc(0, v)}
+            fill="none"
+            stroke="var(--orange)"
+            strokeWidth={7}
+            strokeLinecap="round"
+          />
         )}
         {marker && (
           <g>
@@ -66,7 +84,9 @@ export function SemiGauge({
         <circle cx={cx + r} cy={cy} r={4} fill="var(--surface)" stroke="var(--line-strong)" />
       </svg>
       {children && (
-        <div className="absolute inset-x-0 bottom-0 flex flex-col items-center text-center">{children}</div>
+        <div className="absolute inset-x-0 bottom-0 flex flex-col items-center text-center">
+          {children}
+        </div>
       )}
     </div>
   );

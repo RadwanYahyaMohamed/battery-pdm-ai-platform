@@ -70,13 +70,42 @@ const unitOf = (r: CalibrationRecord) =>
   r.quantity === "voltage" ? "V" : r.quantity === "current" ? "A" : "°C";
 
 const columns: Column<CalibrationRecord>[] = [
-  { key: "sensor", header: "Sensor", hideOnCard: true, cell: (r) => <span className="font-semibold">{r.sensor}</span> },
+  {
+    key: "sensor",
+    header: "Sensor",
+    hideOnCard: true,
+    cell: (r) => <span className="font-semibold">{r.sensor}</span>,
+  },
   { key: "qty", header: "Quantity", cell: (r) => <span className="capitalize">{r.quantity}</span> },
-  { key: "ref", header: "Reference", align: "right", cell: (r) => <span className="num">{fmtUnit(r.referenceValue, unitOf(r))}</span> },
-  { key: "meas", header: "Measured", align: "right", cell: (r) => <span className="num">{fmtUnit(r.measuredValue, unitOf(r))}</span> },
-  { key: "err", header: "Error", align: "right", cell: (r) => <span className="num">{fmtUnit(r.error, unitOf(r))}</span> },
-  { key: "cf", header: "Correction factor", align: "right", cell: (r) => <span className="num">{fmt(r.correctionFactor, 4)}</span> },
-  { key: "date", header: "Date", cell: (r) => <span className="num text-fg-muted">{r.date ?? PLACEHOLDER}</span> },
+  {
+    key: "ref",
+    header: "Reference",
+    align: "right",
+    cell: (r) => <span className="num">{fmtUnit(r.referenceValue, unitOf(r))}</span>,
+  },
+  {
+    key: "meas",
+    header: "Measured",
+    align: "right",
+    cell: (r) => <span className="num">{fmtUnit(r.measuredValue, unitOf(r))}</span>,
+  },
+  {
+    key: "err",
+    header: "Error",
+    align: "right",
+    cell: (r) => <span className="num">{fmtUnit(r.error, unitOf(r))}</span>,
+  },
+  {
+    key: "cf",
+    header: "Correction factor",
+    align: "right",
+    cell: (r) => <span className="num">{fmt(r.correctionFactor, 4)}</span>,
+  },
+  {
+    key: "date",
+    header: "Date",
+    cell: (r) => <span className="num text-fg-muted">{r.date ?? PLACEHOLDER}</span>,
+  },
 ];
 
 function fmtUnit(v: number | null, unit: string) {
@@ -99,7 +128,10 @@ export function CalibrationView() {
           const recs = find(data, c);
           const done = recs.some((r) => r.correctionFactor !== null);
           return (
-            <li key={c.key} className="relative flex flex-col gap-4 rounded-card bg-surface p-card shadow-1">
+            <li
+              key={c.key}
+              className="relative flex flex-col gap-4 rounded-card bg-surface p-card shadow-1"
+            >
               <div className="flex items-center gap-3">
                 <span className="grid size-10 place-items-center rounded-full bg-surface-muted">
                   <c.icon aria-hidden className="size-[18px]" strokeWidth={1.5} />
@@ -116,7 +148,9 @@ export function CalibrationView() {
                     {fmt(recs.find((r) => r.correctionFactor !== null)?.correctionFactor, 4)}
                   </p>
                 </div>
-                <StatusPill tone={done ? "ok" : "neutral"}>{done ? "Calibrated" : "Pending"}</StatusPill>
+                <StatusPill tone={done ? "ok" : "neutral"}>
+                  {done ? "Calibrated" : "Pending"}
+                </StatusPill>
               </div>
               <p className="text-xs text-fg-muted">{c.method}</p>
               <DemoBadge source={source} className="absolute -top-2.5 right-5 shadow-1" />
@@ -151,7 +185,12 @@ export function CalibrationView() {
           </p>
         </Panel>
 
-        <Panel title="Suggested procedure" icon={ClipboardCheck} className="lg:col-span-5" menu={false}>
+        <Panel
+          title="Suggested procedure"
+          icon={ClipboardCheck}
+          className="lg:col-span-5"
+          menu={false}
+        >
           <ol className="flex flex-col gap-3 text-sm">
             {[
               "Warm up the rig and reference instrument for 10 minutes.",
@@ -170,7 +209,12 @@ export function CalibrationView() {
           </ol>
         </Panel>
 
-        <Panel title="Calibration records" icon={ClipboardCheck} source={source} className="lg:col-span-12">
+        <Panel
+          title="Calibration records"
+          icon={ClipboardCheck}
+          source={source}
+          className="lg:col-span-12"
+        >
           {error ? (
             <ErrorNote error={error} onRetry={reload} />
           ) : (
@@ -181,7 +225,8 @@ export function CalibrationView() {
               rowKey={(r) => r.id}
               cardTitle={(r) => (
                 <span>
-                  {r.sensor} <span className="font-normal text-fg-muted capitalize">· {r.quantity}</span>
+                  {r.sensor}{" "}
+                  <span className="font-normal text-fg-muted capitalize">· {r.quantity}</span>
                 </span>
               )}
               caption="Sensor calibration records"

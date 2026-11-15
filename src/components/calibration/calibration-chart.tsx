@@ -44,7 +44,13 @@ export function CalibrationChart({
             tick={{ fill: axis, fontSize: 11 }}
             axisLine={false}
             tickLine={false}
-            label={{ value: `Reference (${unit})`, position: "insideBottom", offset: -4, fill: axis, fontSize: 11 }}
+            label={{
+              value: `Reference (${unit})`,
+              position: "insideBottom",
+              offset: -4,
+              fill: axis,
+              fontSize: 11,
+            }}
             tickFormatter={(v: number) => (values.length ? v.toFixed(2) : "")}
           />
           <YAxis

@@ -25,10 +25,20 @@ export function DotMatrix({
         {colLabels && (
           <thead>
             <tr>
-              {rowLabels && <th scope="col" className="sr-only">Actual class</th>}
+              {rowLabels && (
+                <th scope="col" className="sr-only">
+                  Actual class
+                </th>
+              )}
               {colLabels.map((c) => (
-                <th key={c} scope="col" className="px-0.5 pb-1 text-[10px] font-medium text-fg-muted">
-                  <span className="block max-w-12 truncate" title={c}>{c}</span>
+                <th
+                  key={c}
+                  scope="col"
+                  className="px-0.5 pb-1 text-[10px] font-medium text-fg-muted"
+                >
+                  <span className="block max-w-12 truncate" title={c}>
+                    {c}
+                  </span>
                 </th>
               ))}
             </tr>
@@ -38,7 +48,10 @@ export function DotMatrix({
           {values.map((row, i) => (
             <tr key={i}>
               {rowLabels && (
-                <th scope="row" className="pr-2 text-right text-[10px] font-medium whitespace-nowrap text-fg-muted">
+                <th
+                  scope="row"
+                  className="pr-2 text-right text-[10px] font-medium whitespace-nowrap text-fg-muted"
+                >
                   {rowLabels[i]}
                 </th>
               )}

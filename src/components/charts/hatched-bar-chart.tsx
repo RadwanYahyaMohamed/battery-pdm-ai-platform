@@ -64,7 +64,10 @@ export function HatchedBarChart({
           {bars.map((b, i) => {
             const active = highlightKey === b.key;
             return (
-              <li key={b.key} className="flex h-full min-w-0 flex-1 items-end justify-center gap-1.5">
+              <li
+                key={b.key}
+                className="flex h-full min-w-0 flex-1 items-end justify-center gap-1.5"
+              >
                 <Bar
                   heightPct={pct(b.primary, i)}
                   active={active}
@@ -79,7 +82,9 @@ export function HatchedBarChart({
                     color="lavender"
                     empty={b.secondary === null || b.secondary === undefined}
                     label={`${b.label} ${secondaryLabel}: ${
-                      b.secondary === null || b.secondary === undefined ? "not measured yet" : format(b.secondary)
+                      b.secondary === null || b.secondary === undefined
+                        ? "not measured yet"
+                        : format(b.secondary)
                     }`}
                   />
                 )}
@@ -91,7 +96,12 @@ export function HatchedBarChart({
       <ul className="flex justify-around gap-3 text-center text-xs">
         {bars.map((b) => (
           <li key={b.key} className="min-w-0 flex-1">
-            <span className={cn("block font-semibold", highlightKey === b.key ? "text-on-ink" : "text-on-ink-muted")}>
+            <span
+              className={cn(
+                "block font-semibold",
+                highlightKey === b.key ? "text-on-ink" : "text-on-ink-muted",
+              )}
+            >
               {b.label}
               {highlightKey === b.key && <span aria-hidden> ↗</span>}
             </span>
@@ -124,11 +134,7 @@ function Bar({
       aria-label={label}
       className={cn(
         "block w-full max-w-9 rounded-pill",
-        active && !empty
-          ? color === "lime"
-            ? "bg-lime"
-            : "bg-lavender"
-          : "hatched bg-ink-muted",
+        active && !empty ? (color === "lime" ? "bg-lime" : "bg-lavender") : "hatched bg-ink-muted",
         empty && "opacity-70",
       )}
       initial={{ height: 0 }}
