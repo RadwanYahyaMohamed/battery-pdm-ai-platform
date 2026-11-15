@@ -1,0 +1,47 @@
+import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
+import { Brand } from "@/components/layout/brand";
+import { ThemeToggle } from "@/components/layout/theme-toggle";
+
+const LINKS = [
+  { href: "#problem", label: "Problem" },
+  { href: "#solution", label: "Solution" },
+  { href: "#architecture", label: "Architecture" },
+  { href: "#features", label: "Features" },
+  { href: "#team", label: "Team" },
+];
+
+export function LandingNav() {
+  return (
+    <header className="sticky top-3 z-40 mx-auto flex w-full max-w-[1440px] items-center gap-3 px-gutter">
+      <div className="flex w-full items-center gap-3 rounded-pill bg-surface/80 p-2 pl-4 shadow-1 backdrop-blur-md">
+        <Brand tone="light" />
+        <nav aria-label="Sections" className="mx-auto hidden lg:block">
+          <ul className="flex items-center gap-1">
+            {LINKS.map((l) => (
+              <li key={l.href}>
+                <a
+                  href={l.href}
+                  className="rounded-pill px-4 py-2 text-sm font-medium text-fg-muted transition-colors hover:bg-surface-muted hover:text-fg"
+                >
+                  {l.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <div className="ml-auto flex items-center gap-2 lg:ml-0">
+          <ThemeToggle className="shadow-none" />
+          <Link
+            href="/dashboard"
+            className="inline-flex h-11 items-center gap-1.5 rounded-pill bg-fg px-5 text-sm font-semibold text-surface transition-transform hover:scale-[1.02] active:scale-[0.98]"
+          >
+            <span className="hidden sm:inline">Open dashboard</span>
+            <span className="sm:hidden">Dashboard</span>
+            <ArrowUpRight aria-hidden className="size-4" strokeWidth={1.75} />
+          </Link>
+        </div>
+      </div>
+    </header>
+  );
+}

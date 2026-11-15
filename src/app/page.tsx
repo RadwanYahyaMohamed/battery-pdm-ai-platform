@@ -1,23 +1,31 @@
-import Link from "next/link";
-import { ArrowRight } from "lucide-react";
-import { BrandMark } from "@/components/layout/brand";
+import { LandingNav } from "@/components/landing/landing-nav";
+import { Hero } from "@/components/landing/hero";
+import { Problem } from "@/components/landing/problem";
+import { Solution } from "@/components/landing/solution";
+import { ArchitectureDiagram } from "@/components/landing/architecture-diagram";
+import { Features } from "@/components/landing/features";
+import { Team } from "@/components/landing/team";
+import { Footer } from "@/components/landing/footer";
 
-/** Temporary home; the full landing page is built after the dashboard style review. */
 export default function Home() {
   return (
-    <main className="grid min-h-dvh place-items-center bg-bg p-6">
-      <div className="flex flex-col items-center gap-6 text-center">
-        <BrandMark className="size-14" />
-        <h1 className="max-w-2xl text-display leading-[1.02] font-bold tracking-[-0.04em]">
-          Predictive maintenance for industrial batteries
-        </h1>
-        <Link
-          href="/dashboard"
-          className="inline-flex h-12 items-center gap-2 rounded-pill bg-fg px-6 font-semibold text-surface"
-        >
-          Open dashboard <ArrowRight aria-hidden className="size-4" />
-        </Link>
-      </div>
-    </main>
+    <div className="min-h-dvh bg-bg pt-3">
+      <a
+        href="#main"
+        className="sr-only z-50 rounded-pill bg-lime px-4 py-2 font-semibold text-on-lime focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+      >
+        Skip to content
+      </a>
+      <LandingNav />
+      <main id="main" className="flex flex-col gap-24 pb-24 sm:gap-32">
+        <Hero />
+        <Problem />
+        <Solution />
+        <ArchitectureDiagram />
+        <Features />
+        <Team />
+      </main>
+      <Footer />
+    </div>
   );
 }

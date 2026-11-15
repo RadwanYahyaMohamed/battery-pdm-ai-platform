@@ -32,7 +32,7 @@ export function Brand({
         <span className="flex flex-col leading-tight">
           <span
             className={cn(
-              "text-[1.05rem] font-bold tracking-tight",
+              "text-[1.05rem] font-bold tracking-tight whitespace-nowrap",
               tone === "dark" ? "text-on-ink" : "text-fg",
             )}
           >
