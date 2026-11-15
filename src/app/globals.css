@@ -126,7 +126,7 @@
     font-feature-settings: "tnum" 1;
   }
   /* Diagonal hatching used on inactive bars (Reference B) */
-  .bg-hatch {
+  .hatched {
     background-image: repeating-linear-gradient(-45deg, var(--hatch) 0 2px, transparent 2px 7px);
   }
   .scrollbar-none {
