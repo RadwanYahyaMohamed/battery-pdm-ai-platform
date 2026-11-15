@@ -39,3 +39,10 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+!.env.example
+
+# OS / editor
+Thumbs.db
+desktop.ini
+*.swp
+.idea/

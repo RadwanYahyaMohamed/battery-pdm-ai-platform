@@ -1,0 +1,197 @@
+/*
+ * ─────────────────────────────────────────────────────────────
+ *  Design tokens: the ENTIRE theme lives in this file.
+ *  Colors, radii, spacing, shadows, type scale and motion.
+ *  Change a value here and the whole platform follows.
+ * ─────────────────────────────────────────────────────────────
+ */
+
+:root {
+  /* ── Surfaces ─────────────────────────────── */
+  --bg: #e7e7e4; /* app canvas */
+  --shell: #dededa; /* outer frame behind the content shell */
+  --surface: #ffffff; /* cards */
+  --surface-muted: #f2f2ef; /* icon circles, progress tracks */
+  --surface-sunken: #ebebe7; /* table headers, inputs */
+  --ink: #1e1e1e; /* sidebar */
+  --ink-card: #232323; /* dark feature cards */
+  --ink-muted: #2e2e2e; /* controls on ink */
+  --on-ink: #f4f4f2;
+  --on-ink-muted: #9b9b96;
+
+  /* ── Text ─────────────────────────────────── */
+  --fg: #141414;
+  --fg-muted: #62625d;
+  --fg-subtle: #73736e;
+
+  /* ── Accents ──────────────────────────────── */
+  --lime: #d9f26b; /* highlight only, always dark text on it */
+  --lime-strong: #c6e246;
+  --on-lime: #141414;
+  --lavender: #b8b0f5;
+  --lavender-soft: #dcd8fb;
+  --indigo: #3b3bd4;
+  --indigo-soft: rgb(59 59 212 / 0.14);
+  --on-indigo: #ffffff;
+
+  /* ── Status ───────────────────────────────── */
+  --ok: #22a45d;
+  --warn: #f2600c;
+  --fault: #e5484d;
+  --ok-soft: rgb(34 164 93 / 0.14);
+  --warn-soft: rgb(242 96 12 / 0.14);
+  --fault-soft: rgb(229 72 77 / 0.14);
+  /* AA-safe text variants of the status colors (4.5:1 or better on surface) */
+  --ok-text: #167a43;
+  --warn-text: #b23f05;
+  --fault-text: #c02a30;
+  --orange: #f2600c; /* gauge / tick accent (Reference C) */
+
+  /* ── Lines ────────────────────────────────── */
+  --line: rgb(20 20 20 / 0.07);
+  --line-strong: rgb(20 20 20 / 0.14);
+  --focus: #3b3bd4;
+
+  /* ── Radii ────────────────────────────────── */
+  --radius-pill: 9999px;
+  --radius-shell: 32px;
+  --radius-card: 26px;
+  --radius-inner: 18px;
+  --radius-control: 14px;
+
+  /* ── Spacing (4px scale) ──────────────────── */
+  --space-unit: 4px;
+  --gutter: clamp(16px, 2.4vw, 32px);
+  --card-pad: clamp(18px, 1.8vw, 26px);
+  --sidebar-w: 264px;
+  --rail-w: 88px;
+
+  /* ── Shadows (two soft levels, no hard borders) ── */
+  --shadow-1: 0 1px 2px rgb(20 20 20 / 0.04), 0 6px 20px -8px rgb(20 20 20 / 0.08);
+  --shadow-2: 0 2px 6px rgb(20 20 20 / 0.05), 0 22px 48px -18px rgb(20 20 20 / 0.18);
+  --shadow-glow: 0 0 0 10px rgb(242 96 12 / 0.06), 0 30px 60px -20px rgb(242 96 12 / 0.45);
+
+  /* ── Type ─────────────────────────────────── */
+  --text-display: clamp(2.25rem, 1.4rem + 3.2vw, 4rem);
+  --text-title: clamp(1.9rem, 1.3rem + 2.3vw, 3.25rem);
+  --text-metric: clamp(1.85rem, 1.5rem + 1.2vw, 2.6rem);
+  --text-hero-metric: clamp(4rem, 2.6rem + 6vw, 7.5rem);
+
+  /* ── Motion ───────────────────────────────── */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 140ms;
+  --dur-base: 240ms;
+
+  /* ── Chart helpers ────────────────────────── */
+  --chart-grid: rgb(20 20 20 / 0.06);
+  --chart-axis: #73736e;
+  --hatch: rgb(255 255 255 / 0.13);
+
+  color-scheme: light;
+}
+
+.dark {
+  --bg: #111111;
+  --shell: #0b0b0b;
+  --surface: #1c1c1c;
+  --surface-muted: #2a2a2a;
+  --surface-sunken: #222222;
+  --ink: #0a0a0a;
+  --ink-card: #0f0f0f;
+  --ink-muted: #262626;
+  --on-ink: #f4f4f2;
+  --on-ink-muted: #8f8f8a;
+
+  --fg: #f4f4f2;
+  --fg-muted: #9a9a9a;
+  --fg-subtle: #85857f;
+
+  --lime-strong: #e4f78f;
+  --lavender-soft: #3a3660;
+  --indigo: #7c7cf0;
+  --indigo-soft: rgb(124 124 240 / 0.18);
+  --on-indigo: #0a0a0a;
+
+  --ok: #4cc983;
+  --warn: #ff8a47;
+  --fault: #ff6b70;
+  --ok-soft: rgb(76 201 131 / 0.16);
+  --warn-soft: rgb(255 138 71 / 0.16);
+  --fault-soft: rgb(255 107 112 / 0.16);
+  --ok-text: #6fdc9d;
+  --warn-text: #ffa070;
+  --fault-text: #ff8a8e;
+  --orange: #ff7a2e;
+
+  --line: rgb(255 255 255 / 0.07);
+  --line-strong: rgb(255 255 255 / 0.14);
+  --focus: #b8b0f5;
+
+  --shadow-1: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px -10px rgb(0 0 0 / 0.5);
+  --shadow-2: 0 2px 6px rgb(0 0 0 / 0.35), 0 24px 48px -18px rgb(0 0 0 / 0.7);
+
+  --chart-grid: rgb(255 255 255 / 0.06);
+  --chart-axis: #8a8a84;
+
+  color-scheme: dark;
+}
+
+/* Expose tokens to Tailwind as utilities (bg-surface, text-fg-muted, rounded-card, shadow-1 …) */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-shell: var(--shell);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-surface-sunken: var(--surface-sunken);
+  --color-ink: var(--ink);
+  --color-ink-card: var(--ink-card);
+  --color-ink-muted: var(--ink-muted);
+  --color-on-ink: var(--on-ink);
+  --color-on-ink-muted: var(--on-ink-muted);
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-fg-subtle: var(--fg-subtle);
+  --color-lime: var(--lime);
+  --color-lime-strong: var(--lime-strong);
+  --color-on-lime: var(--on-lime);
+  --color-lavender: var(--lavender);
+  --color-lavender-soft: var(--lavender-soft);
+  --color-indigo: var(--indigo);
+  --color-indigo-soft: var(--indigo-soft);
+  --color-on-indigo: var(--on-indigo);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-fault: var(--fault);
+  --color-ok-soft: var(--ok-soft);
+  --color-warn-soft: var(--warn-soft);
+  --color-fault-soft: var(--fault-soft);
+  --color-ok-text: var(--ok-text);
+  --color-warn-text: var(--warn-text);
+  --color-fault-text: var(--fault-text);
+  --color-orange: var(--orange);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-focus: var(--focus);
+
+  --radius-pill: var(--radius-pill);
+  --radius-shell: var(--radius-shell);
+  --radius-card: var(--radius-card);
+  --radius-inner: var(--radius-inner);
+  --radius-control: var(--radius-control);
+
+  --shadow-1: var(--shadow-1);
+  --shadow-2: var(--shadow-2);
+  --shadow-glow: var(--shadow-glow);
+
+  --text-display: var(--text-display);
+  --text-title: var(--text-title);
+  --text-metric: var(--text-metric);
+  --text-hero-metric: var(--text-hero-metric);
+
+  --ease-out-soft: var(--ease-out);
+
+  --spacing-sidebar: var(--sidebar-w);
+  --spacing-rail: var(--rail-w);
+  --spacing-gutter: var(--gutter);
+  --spacing-card: var(--card-pad);
+}
