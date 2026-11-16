@@ -88,28 +88,41 @@ Evidence for the sensor-calibration requirement.
 
 ---
 
-## Permissions (suggested)
+## Permissions (as created)
 
-- **Raspberry Pi 5 (writer):** use a server **API key** with `rows.write` scope, kept on the Pi only.
-  Never put it in the web app or commit it. If the web app ever needs a server key, it goes only in
-  `.env.local` as `APPWRITE_API_KEY` and is used only in server code.
-- **Dashboard (reader):** grant `read` on the tables to `any` (public read-only demo) or to
-  `users` if login is added later. No create/update/delete permission for the browser.
+- Every table: `read("any")` only, row security **off**. The dashboard (browser) can read but cannot
+  create, update or delete rows. An anonymous write was tested and rejected with 401.
+- **Raspberry Pi 5 (writer), later:** create a server **API key** with only `rows.write` (and
+  `rows.read`) scope, keep it on the Pi only. Never put it in the web app, a `NEXT_PUBLIC_*` variable
+  or the repository. No API key exists yet.
+- If login is added later, `read("any")` can be narrowed to `read("users")`.
 
-## Web platform (CORS)
+## Web platforms (CORS), as created
 
-In the Appwrite console, open **Overview → Platforms → Add platform → Web** and add:
+| Platform ID | Hostname | Purpose |
+| --- | --- | --- |
+| `bpdm-localhost-6ad3b329` | `localhost` | Local development |
+| `bpdm-site-6ad3b329` | `battery-pdm-dashboard.appwrite.network` | Deployed site (Appwrite Sites) |
 
-- `localhost` (development)
-- the production domain once the site is deployed (e.g. `your-app.vercel.app`)
+Add any future custom domain here as well, otherwise browser requests are blocked by CORS.
 
-Without this, browser requests are blocked by CORS.
+## Site (Appwrite Sites)
+
+- Site ID `battery-pdm-dashboard`, framework Next.js (SSR), Node 22, connected to
+  `RadwanYahyaMohamed/battery-pdm-ai-platform` (branch `main`, auto-deploy on push).
+- Domain: `battery-pdm-dashboard.appwrite.network` (follows the active deployment).
+- Variables: see README → Deployment.
 
 ## Switching the web app to live data
 
-1. Create the database and tables above.
-2. Set `NEXT_PUBLIC_USE_MOCK_DATA=false` in `.env.local`.
-3. Restart `npm run dev`. The "Demo data" badges disappear automatically for live sources.
+1. Make sure real rows exist in the tables above (written by the Raspberry Pi uploader).
+2. Locally: set `NEXT_PUBLIC_USE_MOCK_DATA=false` in `.env.local` and restart `npm run dev`.
+   Deployed site: change the same site variable and redeploy (see README → Deployment).
+3. The "Demo data" badges disappear automatically for cards fed by Appwrite.
+
+Verified on 2026-11-16: with `NEXT_PUBLIC_USE_MOCK_DATA=false` the dashboard read a test row, a
+second row appeared through Realtime without reloading, and the Settings ping succeeded. The test
+rows were deleted afterwards; all tables are empty.
 
 Model-evaluation metrics and the capacity-fade curve are still served from `src/mock` until an
 evaluation table or file export is added. Their cards keep the "Demo data" badge until then.

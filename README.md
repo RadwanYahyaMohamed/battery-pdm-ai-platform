@@ -114,12 +114,64 @@ npm run check        # typecheck + lint + format check
 
 ### Appwrite setup
 
-1. In the Appwrite console, add a **Web platform** for `localhost` (and later the production
-   domain). Otherwise the browser blocks requests (CORS).
-2. Create the database and tables proposed in [`docs/appwrite-schema.md`](docs/appwrite-schema.md).
-3. Set `NEXT_PUBLIC_USE_MOCK_DATA=false` and restart.
+Already done in project **My first project** (`6ad3b32900096a76a144`):
+
+- Database `battery_pdm` with five tables, created exactly as in [`docs/appwrite-schema.md`](docs/appwrite-schema.md).
+  All tables are public **read-only** (`read("any")`). The browser cannot create, update or delete.
+- Web platforms (CORS): `localhost` and the deployed site domain.
 
 The **Settings** page pings Appwrite and shows whether the app can reach it.
+
+## Deployment
+
+**Live site:** https://battery-pdm-dashboard.appwrite.network (demo data)
+
+The site is hosted on **Appwrite Sites** (site ID `battery-pdm-dashboard`, project **My first project**),
+connected to this GitHub repository.
+
+### How auto-deploy works
+
+- Every push to **`main`** builds a new deployment and activates it automatically. Nothing else to do.
+- To push without deploying, put `[skip appwrite]` in the commit message.
+- Build settings: framework **Next.js** (SSR), runtime **Node 22**, install `npm install`,
+  build `npm run build`, output `./.next`.
+- Build logs: Appwrite Console → **Sites** → _Battery PdM dashboard_ → **Deployments** → click a deployment.
+
+### Site environment variables
+
+Set in Appwrite Console → **Sites** → _Battery PdM dashboard_ → **Settings** → **Environment variables**:
+
+| Variable                            | Value                                          |
+| ----------------------------------- | ---------------------------------------------- |
+| `NEXT_PUBLIC_APPWRITE_ENDPOINT`     | `https://fra.cloud.appwrite.io/v1`             |
+| `NEXT_PUBLIC_APPWRITE_PROJECT_ID`   | `6ad3b32900096a76a144`                         |
+| `NEXT_PUBLIC_APPWRITE_PROJECT_NAME` | `My first project`                             |
+| `NEXT_PUBLIC_USE_MOCK_DATA`         | `true` (the deployed site shows the demo data) |
+
+`NEXT_PUBLIC_*` values are baked in **at build time**. After changing one, you must **redeploy**
+(Deployments → ⋯ on the active deployment → **Redeploy**, or push a commit to `main`).
+Never add secrets as `NEXT_PUBLIC_*` variables.
+
+### Rolling back
+
+Appwrite Console → **Sites** → _Battery PdM dashboard_ → **Overview** → **Instant rollback** →
+choose an earlier _ready_ deployment → **Rollback**. This switches what visitors see instantly,
+without rebuilding or deleting anything.
+
+### Switching from demo data to real data (later)
+
+1. Make sure real rows exist: the Raspberry Pi uploader writes to `sensor_readings`
+   (and `fault_predictions`, `rul_estimates`, `devices`, `calibration_records`). Check them in
+   Appwrite Console → **Databases** → `battery_pdm` → each table → **Rows**.
+2. In the site's **Environment variables**, change `NEXT_PUBLIC_USE_MOCK_DATA` to `false`.
+3. **Redeploy** the active deployment (or push to `main`). The variable is only read at build time.
+4. Open the live site: the top bar shows **Live · Appwrite**, the "Demo data" badges disappear on
+   cards fed by Appwrite, and new readings appear on the dashboard without reloading (Realtime).
+5. To test locally first, set the same variable in `.env.local` and restart `npm run dev`.
+
+To go back to demo data, set the variable to `true` and redeploy (or use **Instant rollback**).
+Model-evaluation metrics and the capacity-fade curve keep their demo badge until real results
+are added to the code.
 
 ## Folder structure
 
@@ -163,7 +215,8 @@ the Settings/About page. Placeholders mark where the real test-rig photos and te
 
 ## Roadmap
 
-- [ ] Create the Appwrite database/tables and switch `NEXT_PUBLIC_USE_MOCK_DATA` to `false`
+- [x] Create the Appwrite database and tables (done 2026-11-16)
+- [ ] Switch `NEXT_PUBLIC_USE_MOCK_DATA` to `false` once real measurements exist
 - [ ] Raspberry Pi 5 uploader (Python) writing `sensor_readings`, `fault_predictions`, `rul_estimates`
 - [ ] Real model metrics (accuracy, precision, recall, F1, confusion matrix, MAE, RMSE, R², latency) from training runs
 - [ ] Real capacity-fade data from the NASA dataset and the rig; configure the EOL threshold
@@ -173,4 +226,4 @@ the Settings/About page. Placeholders mark where the real test-rig photos and te
 - [ ] Authentication for admin actions (Appwrite Account)
 - [ ] Alerts / notifications on fault predictions
 - [ ] Data export (CSV) for the exhibition evidence pack
-- [ ] Production deployment (e.g. Vercel) and its domain as an Appwrite web platform
+- [x] Production deployment on Appwrite Sites, domain registered as a web platform (done 2026-11-16)
