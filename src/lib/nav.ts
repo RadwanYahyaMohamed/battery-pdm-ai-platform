@@ -3,6 +3,7 @@ import {
   BrainCircuit,
   Database,
   Hourglass,
+  House,
   type LucideIcon,
   Ruler,
   Settings,
@@ -21,6 +22,7 @@ export interface NavItem {
 }
 
 export const NAV_ITEMS: NavItem[] = [
+  { href: "/", label: "Home", short: "Home", icon: House },
   {
     href: "/dashboard",
     label: "Live monitoring",
@@ -56,5 +58,10 @@ export const NAV_ITEMS: NavItem[] = [
 ];
 
 export function isActive(pathname: string, href: string) {
+  // Home is active only on the exact landing route, never on platform pages.
+  if (href === "/") return pathname === "/";
   return pathname === href || pathname.startsWith(`${href}/`);
 }
+
+/** Platform pages only (everything except Home). */
+export const PLATFORM_NAV_ITEMS = NAV_ITEMS.filter((n) => n.href !== "/");

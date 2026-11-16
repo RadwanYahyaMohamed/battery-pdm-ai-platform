@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Brand } from "@/components/layout/brand";
-import { NAV_ITEMS } from "@/lib/nav";
+import { PLATFORM_NAV_ITEMS } from "@/lib/nav";
 
 export function Footer() {
   return (
@@ -21,7 +21,7 @@ export function Footer() {
           </div>
           <nav aria-label="Platform pages">
             <ul className="grid grid-cols-2 gap-x-8 gap-y-2 text-sm">
-              {NAV_ITEMS.map((n) => (
+              {PLATFORM_NAV_ITEMS.map((n) => (
                 <li key={n.href}>
                   <Link
                     href={n.href}

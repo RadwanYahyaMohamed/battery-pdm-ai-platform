@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChevronRight, Home, LayoutGrid } from "lucide-react";
+import { ChevronRight, LayoutGrid } from "lucide-react";
 import { useState } from "react";
 import { NAV_ITEMS, isActive } from "@/lib/nav";
 import { cn } from "@/lib/utils";
@@ -64,35 +64,33 @@ export function BottomNav() {
               <SheetDescription>Other pages of the platform</SheetDescription>
             </SheetHeader>
             <ul className="flex flex-col gap-2.5">
-              {[{ href: "/", label: "Project home", short: "Home", icon: Home }, ...secondary].map(
-                (item) => {
-                  const active = item.href === "/" ? false : isActive(pathname, item.href);
-                  return (
-                    <li key={item.href}>
-                      <Link
-                        href={item.href}
-                        onClick={() => setOpen(false)}
-                        aria-current={active ? "page" : undefined}
+              {secondary.map((item) => {
+                const active = isActive(pathname, item.href);
+                return (
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      onClick={() => setOpen(false)}
+                      aria-current={active ? "page" : undefined}
+                      className={cn(
+                        "flex items-center gap-3 rounded-pill p-2 pr-4 shadow-1 transition-colors",
+                        active ? "bg-fg text-surface" : "bg-surface text-fg",
+                      )}
+                    >
+                      <span
                         className={cn(
-                          "flex items-center gap-3 rounded-pill p-2 pr-4 shadow-1 transition-colors",
-                          active ? "bg-fg text-surface" : "bg-surface text-fg",
+                          "grid size-11 place-items-center rounded-full",
+                          active ? "bg-lime text-on-lime" : "bg-surface-muted",
                         )}
                       >
-                        <span
-                          className={cn(
-                            "grid size-11 place-items-center rounded-full",
-                            active ? "bg-lime text-on-lime" : "bg-surface-muted",
-                          )}
-                        >
-                          <item.icon aria-hidden className="size-5" strokeWidth={1.5} />
-                        </span>
-                        <span className="font-medium">{item.label}</span>
-                        <ChevronRight aria-hidden className="ml-auto size-4 opacity-60" />
-                      </Link>
-                    </li>
-                  );
-                },
-              )}
+                        <item.icon aria-hidden className="size-5" strokeWidth={1.5} />
+                      </span>
+                      <span className="font-medium">{item.label}</span>
+                      <ChevronRight aria-hidden className="ml-auto size-4 opacity-60" />
+                    </Link>
+                  </li>
+                );
+              })}
             </ul>
             <div className="mt-2 flex items-center justify-between rounded-pill bg-surface p-2 pl-5 shadow-1">
               <span className="text-sm font-medium">Theme</span>
