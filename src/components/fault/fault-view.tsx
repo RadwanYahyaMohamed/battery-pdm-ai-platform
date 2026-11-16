@@ -67,8 +67,22 @@ export function FaultView() {
       >
         {error ? (
           <ErrorNote error={error} onRetry={reload} />
-        ) : loading || !latest ? (
+        ) : loading ? (
           <Skeleton className="mx-auto aspect-square w-full max-w-[400px] rounded-full" />
+        ) : !latest ? (
+          <div className="grid flex-1 place-items-center py-16 text-center">
+            <div>
+              <ShieldAlert
+                aria-hidden
+                className="mx-auto size-8 text-fg-subtle"
+                strokeWidth={1.5}
+              />
+              <p className="mt-3 font-semibold">No predictions yet</p>
+              <p className="mt-1 text-sm text-fg-muted">
+                The first fault prediction appears here when the edge device uploads it.
+              </p>
+            </div>
+          </div>
         ) : (
           <>
             <ScoreOrb
@@ -134,8 +148,8 @@ export function FaultView() {
           />
         )}
         <p className="mt-4 text-xs text-fg-muted">
-          Confidence shows {PLACEHOLDER} until a trained classifier reports it. Demo rows only
-          illustrate the layout.
+          Confidence shows {PLACEHOLDER} until a trained classifier reports it.
+          {source === "mock" && " Demo rows only illustrate the layout."}
         </p>
       </Panel>
     </div>
