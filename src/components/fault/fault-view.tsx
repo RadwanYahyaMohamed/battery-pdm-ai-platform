@@ -1,7 +1,13 @@
 "use client";
 
 import { History, ListTree, ShieldAlert } from "lucide-react";
-import { FAULT_LABELS, MODEL_LABELS, type FaultClass, type FaultPrediction } from "@/types";
+import {
+  FAULT_LABELS,
+  MODEL_LABELS,
+  faultLabel,
+  type FaultClass,
+  type FaultPrediction,
+} from "@/types";
 import { getFaultPredictions } from "@/lib/services";
 import { useService } from "@/hooks/use-service";
 import { fmtDateTime, fmtPercent, fmtTime, PLACEHOLDER } from "@/lib/format";
@@ -12,7 +18,7 @@ import { DataTable, type Column } from "@/components/dashboard/data-table";
 import { StatusPill } from "@/components/dashboard/status-pill";
 import { ErrorNote } from "@/components/dashboard/error-note";
 import { Skeleton } from "@/components/ui/skeleton";
-import { FAULT_META } from "./fault-meta";
+import { FAULT_META, faultMeta } from "./fault-meta";
 
 const fetchHistory = () => getFaultPredictions(20);
 
@@ -49,7 +55,7 @@ const columns: Column<FaultPrediction>[] = [
 export function FaultView() {
   const { data, source, loading, error, reload } = useService(fetchHistory);
   const latest = data?.[0];
-  const meta = latest ? FAULT_META[latest.predictedClass] : undefined;
+  const meta = latest ? faultMeta(latest.predictedClass) : undefined;
 
   return (
     <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
@@ -66,7 +72,7 @@ export function FaultView() {
         ) : (
           <>
             <ScoreOrb
-              value={FAULT_LABELS[latest.predictedClass]}
+              value={faultLabel(latest.predictedClass)}
               caption="Predicted fault class"
               tone={meta?.tone === "ok" ? "ok" : meta?.tone === "fault" ? "fault" : "warn"}
               chips={[
@@ -136,14 +142,14 @@ export function FaultView() {
   );
 }
 
-function ClassCell({ value }: { value: FaultClass }) {
-  const m = FAULT_META[value];
+function ClassCell({ value }: { value: string }) {
+  const m = faultMeta(value);
   return (
     <span className="inline-flex items-center gap-2.5">
       <span className={cn("grid size-7 shrink-0 place-items-center rounded-full", m.circle)}>
         <m.icon aria-hidden className="size-3.5" strokeWidth={1.75} />
       </span>
-      <StatusPill tone={m.tone}>{FAULT_LABELS[value]}</StatusPill>
+      <StatusPill tone={m.tone}>{faultLabel(value)}</StatusPill>
     </span>
   );
 }

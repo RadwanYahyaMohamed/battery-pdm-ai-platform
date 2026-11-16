@@ -1,8 +1,7 @@
-# Proposed Appwrite schema
+# Appwrite schema
 
-> **Proposal only.** Nothing has been created in the Appwrite console. Review it, then create the
-> database and tables manually (or ask for a setup script). The web app already expects these IDs:
-> see `src/lib/config.ts`.
+> **Created on 2026-11-16** through the Appwrite MCP server, exactly as described below.
+> The IDs match `src/lib/config.ts` and the column mappers in `src/lib/services/*`.
 
 - **Project:** My first project (`6ad3b32900096a76a144`)
 - **Endpoint:** `https://fra.cloud.appwrite.io/v1`
@@ -33,7 +32,7 @@ One row per acquisition from the test rig. Written by the Raspberry Pi 5.
 | `ambient_temp_c` | float | yes | DHT11 ambient temperature, °C (humidity not stored) |
 | `device_id` | string(64) | yes | e.g. `rpi5-rig-01` |
 
-Indexes: `timestamp` (desc), `device_id` + `timestamp`.
+Indexes: `idx_timestamp` (key: `timestamp` desc), `idx_device_timestamp` (key: `device_id` asc + `timestamp` desc).
 Realtime: the dashboard subscribes to row **create** events on this table.
 
 ## `fault_predictions`
@@ -43,12 +42,12 @@ Track 1 output. One row per classification run on the edge.
 | Column | Type | Required | Notes |
 | --- | --- | --- | --- |
 | `timestamp` | datetime | yes | |
-| `predicted_class` | enum | yes | `normal`, `overheating`, `overcharge`, `over_discharge`, `internal_short`, `sensor_fault` |
-| `confidence` | float | no | 0–1. Null if the model does not report it |
+| `predicted_class` | string(64) | yes | Free string so the class list can change without a schema change. Currently: `normal`, `overheating`, `overcharge`, `over_discharge`, `internal_short`, `sensor_fault`. Unknown classes render with a generic label |
+| `confidence` | float (min 0, max 1) | no | Null if the model does not report it |
 | `model_name` | enum | yes | `RF`, `SVM`, `ANN` |
 | `device_id` | string(64) | yes | |
 
-Indexes: `timestamp` (desc), `device_id` + `timestamp`.
+Indexes: `idx_timestamp` (key: `timestamp` desc), `idx_device_timestamp` (key: `device_id` asc + `timestamp` desc).
 
 ## `rul_estimates`
 
@@ -57,12 +56,12 @@ Track 2 output. One row per RUL estimation.
 | Column | Type | Required | Notes |
 | --- | --- | --- | --- |
 | `timestamp` | datetime | yes | |
-| `rul_cycles` | integer | no | Estimated remaining cycles |
+| `rul_cycles` | integer (min 0) | no | Estimated remaining cycles |
 | `capacity_ah` | float | no | Measured capacity at estimation time, Ah |
 | `model_name` | enum | yes | `RF`, `SVM`, `ANN` |
 | `device_id` | string(64) | yes | |
 
-Indexes: `timestamp` (desc), `device_id` + `timestamp`.
+Indexes: `idx_timestamp` (key: `timestamp` desc), `idx_device_timestamp` (key: `device_id` asc + `timestamp` desc).
 
 ## `calibration_records`
 
@@ -82,7 +81,7 @@ Evidence for the sensor-calibration requirement.
 
 | Column | Type | Required | Notes |
 | --- | --- | --- | --- |
-| `device_id` | string(64) | yes | Unique index |
+| `device_id` | string(64) | yes | Unique index `uq_device_id` |
 | `name` | string(128) | yes | e.g. "Raspberry Pi 5 · 18650 test rig" |
 | `status` | enum | no | `online`, `offline`. The dashboard also derives status from `last_seen` (offline after 30 s) |
 | `last_seen` | datetime | no | Updated by the Pi on every upload |

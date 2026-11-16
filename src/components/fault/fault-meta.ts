@@ -1,13 +1,14 @@
 import {
   BatteryWarning,
   CircleCheck,
+  CircleHelp,
   Flame,
   type LucideIcon,
   PlugZap,
   ScanEye,
   Zap,
 } from "lucide-react";
-import type { FaultClass } from "@/types";
+import { isKnownFaultClass, type FaultClass } from "@/types";
 import type { PillTone } from "@/components/dashboard/status-pill";
 
 /** Presentation metadata for each fault class (track 1 only). */
@@ -52,3 +53,17 @@ export const FAULT_META: Record<
     description: "Implausible or missing sensor values (wiring, calibration).",
   },
 };
+
+type FaultMeta = (typeof FAULT_META)[FaultClass];
+
+/** Fallback for classes that are not (yet) in the known list. */
+const UNKNOWN_META: FaultMeta = {
+  icon: CircleHelp,
+  tone: "neutral",
+  circle: "bg-surface-muted text-fg",
+  description: "Class reported by the model that is not in the current class list.",
+};
+
+export function faultMeta(value: string): FaultMeta {
+  return isKnownFaultClass(value) ? FAULT_META[value] : UNKNOWN_META;
+}

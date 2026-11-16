@@ -1,12 +1,6 @@
 /** Track 1: fault identification. Never mixed with RUL (see rul.ts). */
 import { Query } from "appwrite";
-import type {
-  FaultClass,
-  FaultModelMetrics,
-  FaultPrediction,
-  ModelName,
-  ServiceResult,
-} from "@/types";
+import type { FaultModelMetrics, FaultPrediction, ModelName, ServiceResult } from "@/types";
 import { appwriteConfig, tablesDB } from "@/lib/appwrite";
 import { USE_MOCK_DATA } from "@/lib/config";
 import { mockFaultMetrics, mockFaultPredictions } from "@/mock";
@@ -16,7 +10,7 @@ function toFault(row: RawRow): FaultPrediction {
   return {
     id: String(row.$id),
     timestamp: String(row.timestamp),
-    predictedClass: row.predicted_class as FaultClass,
+    predictedClass: String(row.predicted_class),
     confidence: num(row.confidence),
     modelName: row.model_name as ModelName,
     deviceId: String(row.device_id),
