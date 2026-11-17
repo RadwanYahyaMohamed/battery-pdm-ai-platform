@@ -42,7 +42,7 @@ Track 1 output. One row per classification run on the edge.
 | Column | Type | Required | Notes |
 | --- | --- | --- | --- |
 | `timestamp` | datetime | yes | |
-| `predicted_class` | string(64) | yes | Free string so the class list can change without a schema change. Currently: `normal`, `overheating`, `overcharge`, `over_discharge`, `internal_short`, `sensor_fault`. Unknown classes render with a generic label |
+| `predicted_class` | string(64) | yes | Free string so the class list can change without a schema change. Current candidate classes (not finalized): `normal`, `overdischarge`, `internal_short`, `voltage_sensor_fault`, `current_sensor_fault`, `temperature_sensor_fault`. Unknown classes render with a generic label |
 | `confidence` | float (min 0, max 1) | no | Null if the model does not report it |
 | `model_name` | enum | yes | `RF`, `SVM`, `ANN` |
 | `device_id` | string(64) | yes | |

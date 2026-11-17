@@ -1,6 +1,6 @@
 # Battery PdM: Edge AI platform
 
-Web dashboard for the Grade 12 STEM Capstone project
+Website and dashboard for our **ISEF 2026** research project **EBED-10** (category: Embedded Systems)
 
 **"A Predictive Maintenance System for Industrial Batteries Using Edge AI for Fault Diagnosis and
 Remaining Useful Life Estimation"**
@@ -10,30 +10,39 @@ temperature, DHT11 for ambient temperature) is read by a **Raspberry Pi 5**. The
 separate ML tracks at the edge and uploads readings and predictions to **Appwrite**. This platform
 visualises them:
 
-1. **Fault diagnosis**: classification (normal, overheating, overcharge, over-discharge, internal short, sensor fault)
-2. **Remaining Useful Life (RUL)**: regression, primarily trained on the NASA Li-ion Battery Aging Dataset
+1. **Fault diagnosis**: classification. Taxonomy review and public-dataset screening are completed;
+   6 candidate classes are under evaluation; the classifier is **not trained yet**.
+2. **Remaining Useful Life (RUL)**: regression, trained and tested **offline** on NASA PCoE aging data
+   with leave-one-battery-out validation. A Random Forest reduced MAE from 12.6 to 8.7 cycles versus a
+   trend baseline (3 cells, EOL 1.4 Ah).
 
-Random Forest, SVM and ANN are compared on both tracks. The two tracks are kept separate in the
-types, services, routes and UI.
+Team: Radwan Yahia Mohamed and Amr Mousa. Academic supervision: Assiut University.
+The two models are kept separate in the data, types, services, routes and UI.
 
-> **Demo data:** while `NEXT_PUBLIC_USE_MOCK_DATA=true`, every card fed by simulated data shows a
-> **"Demo data"** badge. Metric values (accuracy, RUL, …) are shown as "—" / "TBD" until real
-> results exist. Nothing is invented.
+**Source of truth:** the ISEF poster `docs/source/isef-poster-EBED-10.pdf` and the Business Model
+Canvas `docs/source/isef-bmc.pdf`. The website must never contradict the poster.
+
+> **Real vs. demo data.** Real content lives in typed files in `src/data/` and is labelled by status:
+> **Completed** (sensor calibration), **Offline result · NASA PCoE data** (RUL and health),
+> **In progress**, **Planned** and **Pending** (fault model, edge tests). Simulated data lives only in
+> `src/mock/` and every card fed by it shows a **"Demo data"** badge (live sensor stream, demo
+> predictions, illustrative capacity curve). Nothing is invented.
 
 ---
 
 ## Pages
 
-| Route              | Page                                                                            |
-| ------------------ | ------------------------------------------------------------------------------- |
-| `/`                | Landing: problem, solution, system architecture, features, team                 |
-| `/dashboard`       | Live monitoring: KPI row, live spline charts, device status                     |
-| `/fault-diagnosis` | Track 1: current fault class, confidence, prediction history                    |
-| `/rul`             | Track 2: remaining cycles, semicircle gauge, capacity fade with EOL line        |
-| `/models`          | Model evaluation: RF vs SVM vs ANN, the 80% accuracy requirement, response time |
-| `/datasets`        | Datasets (with sources) and the ML evaluation rubric                            |
-| `/calibration`     | Sensor calibration records and measured vs. reference chart                     |
-| `/settings`        | Theme, Appwrite connection ping, device info, project info, image credits       |
+| Route              | Page                                                                                                                                                                    |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/`                | Landing: abstract, research problem and question, background, methods, hardware, materials, applications, SDGs, status, future directions, conclusion, team, references |
+| `/dashboard`       | Live monitoring: KPI row, live spline charts, device status                                                                                                             |
+| `/fault-diagnosis` | Track 1: pipeline status, 6 candidate classes, safety note, demo prediction card                                                                                        |
+| `/rul`             | Track 2: EOL thresholds (1.4 / 1.6 Ah), RUL as a range, demo gauge and capacity curve                                                                                   |
+| `/models`          | Offline RUL results (NASA data), health & transfer, planned fault evaluation, edge tests                                                                                |
+| `/datasets`        | Datasets & evaluation: datasets with status, evaluation protocol and metrics                                                                                            |
+| `/calibration`     | Completed sensor calibration: per-sensor cards, before/after charts, results table                                                                                      |
+| `/business-model`  | Business Model Canvas: S1→S2→S3 stages, the nine blocks, customer segments                                                                                              |
+| `/settings`        | Theme, Appwrite connection ping, device info, project info, image credits                                                                                               |
 
 Every platform route has a `loading.tsx` skeleton. There is also a styled 404 page.
 
@@ -179,7 +188,7 @@ are added to the code.
 src/
   app/
     (platform)/            route group with the app shell
-      dashboard/ fault-diagnosis/ rul/ models/ datasets/ calibration/ settings/
+      dashboard/ fault-diagnosis/ rul/ models/ datasets/ calibration/ business-model/ settings/
         page.tsx, loading.tsx
     page.tsx               landing
     not-found.tsx, loading.tsx, layout.tsx, globals.css
@@ -188,19 +197,22 @@ src/
     layout/                Sidebar, Rail, BottomNav, Topbar, PageHeader, PlatformShell, Brand, ThemeToggle
     dashboard/             Panel, KpiRow, StatusDot, DemoBadge, ScoreOrb, DataTable, PillTabs, LiveDashboard …
     charts/                SplineChart, HatchedBarChart, SemiGauge, DotMatrix, ProgressList
-    landing/               Hero, Problem, Solution, ArchitectureDiagram, Features, Team, Footer
+    landing/               Hero, Abstract, Research*, Methods, Hardware, Materials, Applications, Outlook, Team, References …
+    business/              Business Model Canvas view
     fault/ rul/ models/ datasets/ calibration/ settings/   page views (fault and RUL kept separate)
   hooks/                   useService, useLiveReadings, useNow
   lib/
     appwrite.ts            the single Appwrite client (Client, Account, TablesDB, Storage, Realtime)
     services/              typed data layer: readings, faults, rul, calibration, devices, health
     config.ts nav.ts format.ts images.ts utils.ts
+  data/                    REAL content (typed): project.ts (poster text, materials, references),
+                           rul-results.ts, fault-plan.ts, calibration.ts, business-model.ts
   mock/                    ALL demo data + the mock stream (delete in one step later)
   styles/tokens.css        the whole theme
   types/                   SensorReading, FaultPrediction, RulEstimate, CalibrationRecord, Device …
-public/images/{hero,sections,illustrations,placeholders}/
+public/images/{hero,sections,business,illustrations,placeholders}/
 design-references/
-docs/                      appwrite-schema.md, image-credits.md
+docs/                      appwrite-schema.md, image-credits.md, source/ (ISEF poster + BMC PDFs)
 ```
 
 **Data flow rule:** pages and components never import `appwrite` directly. They call
@@ -209,7 +221,7 @@ appear automatically.
 
 ## Images
 
-All photos are free-license (CC0, Public Domain Mark, CC BY 2.0). Each license was verified on its
+All photos are free-license (CC0, Public Domain Mark, CC BY 2.0, Unsplash License). Each license was verified on its
 source page. See [`docs/image-credits.md`](docs/image-credits.md). The credits are also shown on
 the Settings/About page. Placeholders mark where the real test-rig photos and team photos go.
 
@@ -218,12 +230,13 @@ the Settings/About page. Placeholders mark where the real test-rig photos and te
 - [x] Create the Appwrite database and tables (done 2026-11-16)
 - [ ] Switch `NEXT_PUBLIC_USE_MOCK_DATA` to `false` once real measurements exist
 - [ ] Raspberry Pi 5 uploader (Python) writing `sensor_readings`, `fault_predictions`, `rul_estimates`
-- [ ] Real model metrics (accuracy, precision, recall, F1, confusion matrix, MAE, RMSE, R², latency) from training runs
-- [ ] Real capacity-fade data from the NASA dataset and the rig; configure the EOL threshold
-- [ ] Calibration records entered from bench measurements
-- [ ] End-to-end response-time measurement (sensor → dashboard)
-- [ ] Real team and test-rig photos
+- [x] Offline RUL and health results from the poster (done 2026-11-17)
+- [x] Sensor calibration results from the poster (done 2026-11-17); per-point readings still to add in `src/data/calibration.ts`
+- [ ] Fault classifier metrics (accuracy, macro-F1, balanced accuracy, confusion matrix) once trained
+- [ ] Real capacity-fade data from the rig (EOL thresholds are set: 1.4 Ah and 1.6 Ah)
+- [ ] Edge tests on the Pi 5: latency, throughput, memory (target: result within 2 s)
+- [ ] Real team and test-rig photos; supervisor name (`PROJECT.supervision.supervisor` in `src/data/project.ts`)
 - [ ] Authentication for admin actions (Appwrite Account)
 - [ ] Alerts / notifications on fault predictions
-- [ ] Data export (CSV) for the exhibition evidence pack
+- [ ] Data export (CSV) for the ISEF evidence pack
 - [x] Production deployment on Appwrite Sites, domain registered as a web platform (done 2026-11-16)
