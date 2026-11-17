@@ -10,13 +10,42 @@ const jakarta = Plus_Jakarta_Sans({
   display: "swap",
 });
 
+const SITE_TITLE = "Battery PdM · Edge AI for Fault Diagnosis and RUL · ISEF 2026 (EBED-10)";
+const SITE_DESCRIPTION =
+  "ISEF 2026 research project EBED-10: a predictive maintenance system for industrial batteries using edge AI on a Raspberry Pi 5 for fault diagnosis and remaining useful life (RUL) estimation.";
+
 export const metadata: Metadata = {
+  metadataBase: new URL("https://battery-pdm-dashboard.appwrite.network"),
   title: {
-    default: "Battery PdM: Edge AI predictive maintenance",
-    template: "%s · Battery PdM",
+    default: SITE_TITLE,
+    template: "%s · Battery PdM · ISEF 2026 (EBED-10)",
   },
-  description:
-    "A predictive maintenance system for industrial batteries using edge AI for fault diagnosis and remaining useful life estimation.",
+  description: SITE_DESCRIPTION,
+  keywords: [
+    "ISEF 2026",
+    "EBED-10",
+    "Embedded Systems",
+    "Lithium-ion batteries",
+    "Predictive maintenance",
+    "Fault diagnosis",
+    "Remaining useful life",
+    "Edge computing",
+    "Raspberry Pi 5",
+    "IoT",
+  ],
+  authors: [{ name: "Radwan Yahia Mohamed" }, { name: "Amr Mousa" }],
+  openGraph: {
+    type: "website",
+    siteName: "Battery PdM",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    locale: "en_US",
+  },
+  twitter: {
+    card: "summary",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+  },
 };
 
 export const viewport: Viewport = {

@@ -1,9 +1,9 @@
 import Image from "next/image";
+import { GraduationCap } from "lucide-react";
+import { PROJECT } from "@/data/project";
 import { IMAGES } from "@/lib/images";
 import { Reveal } from "./reveal";
 import { SectionHeading } from "./section-heading";
-
-const MEMBERS = ["Team member 1", "Team member 2", "Team member 3", "Team member 4"];
 
 export function Team() {
   return (
@@ -17,13 +17,13 @@ export function Team() {
           <Reveal>
             <SectionHeading
               id="team-title"
-              kicker="05 · Team"
+              kicker="14 · Team"
               title="The people behind the rig."
-              lead="Grade 12 STEM Capstone team. Names, roles and photos will be added before the exhibition."
+              lead={`${PROJECT.fair} research project ${PROJECT.code}. Photos of the team and the test rig will be added.`}
             />
           </Reveal>
-          <ul className="mt-8 grid grid-cols-2 gap-3">
-            {MEMBERS.map((m, i) => (
+          <ul className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {PROJECT.team.map((m, i) => (
               <Reveal
                 as="li"
                 key={m}
@@ -32,7 +32,7 @@ export function Team() {
               >
                 <Image
                   src={IMAGES.avatarPlaceholder.src}
-                  alt={IMAGES.avatarPlaceholder.alt}
+                  alt=""
                   width={48}
                   height={48}
                   unoptimized
@@ -40,10 +40,27 @@ export function Team() {
                 />
                 <span className="min-w-0">
                   <span className="block truncate text-sm font-semibold">{m}</span>
-                  <span className="block truncate text-xs text-fg-muted">Role TBD</span>
+                  <span className="block truncate text-xs text-fg-muted">Researcher</span>
                 </span>
               </Reveal>
             ))}
+            <Reveal
+              as="li"
+              delay={0.1}
+              className="flex items-center gap-3 rounded-pill bg-ink-card p-2 pr-4 text-on-ink shadow-1 sm:col-span-2"
+            >
+              <span className="grid size-12 shrink-0 place-items-center rounded-full bg-lime text-on-lime">
+                <GraduationCap aria-hidden className="size-5" strokeWidth={1.5} />
+              </span>
+              <span className="min-w-0">
+                <span className="block truncate text-sm font-semibold">
+                  Academic supervision · {PROJECT.supervision.institution}
+                </span>
+                <span className="block truncate text-xs text-on-ink-muted">
+                  {PROJECT.supervision.supervisor ?? "Supervisor name to be added"}
+                </span>
+              </span>
+            </Reveal>
           </ul>
         </div>
         <Reveal delay={0.05} className="lg:col-span-7">

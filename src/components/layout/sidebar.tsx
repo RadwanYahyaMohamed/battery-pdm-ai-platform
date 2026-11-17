@@ -49,9 +49,10 @@ export function Sidebar() {
 
       {/* Lime promo card, Reference B */}
       <div className="relative mt-4 overflow-hidden rounded-card bg-lime p-5 text-on-lime">
-        <p className="text-lg leading-tight font-bold tracking-tight">Exhibition evidence</p>
+        <p className="text-lg leading-tight font-bold tracking-tight">ISEF evidence</p>
         <p className="mt-1.5 text-[13px] leading-snug text-on-lime/75">
-          Every model must reach at least 80% accuracy. Track it in one place.
+          Offline RUL error 8.7 vs 12.6 cycles (baseline). Calibration completed. Fault model and Pi
+          5 timing in progress.
         </p>
         <PromoIllustration className="mx-auto my-2 h-24 w-auto" />
         <Link

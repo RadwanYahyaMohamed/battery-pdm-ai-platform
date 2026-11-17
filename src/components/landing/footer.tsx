@@ -10,7 +10,7 @@ export function Footer() {
         <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-xl">
             <p className="text-[clamp(1.75rem,1.2rem+2vw,3rem)] leading-[1.04] font-bold tracking-[-0.04em] text-balance">
-              See the battery&apos;s health live.
+              Explore the research platform.
             </p>
             <Link
               href="/dashboard"
@@ -37,7 +37,7 @@ export function Footer() {
         <div className="mt-10 flex flex-col gap-3 border-t border-on-ink/10 pt-6 text-xs text-on-ink-muted sm:flex-row sm:items-center sm:justify-between">
           <Brand />
           <p>
-            Grade 12 STEM Capstone · Photos: free-license (CC0 / PD / CC BY), see{" "}
+            ISEF 2026 · Project EBED-10 · Photos: free-license, see{" "}
             <Link href="/settings" className="underline underline-offset-2 hover:text-on-ink">
               image credits
             </Link>

@@ -1,6 +1,7 @@
 import {
   Activity,
   BrainCircuit,
+  BriefcaseBusiness,
   Database,
   Hourglass,
   House,
@@ -43,16 +44,21 @@ export const NAV_ITEMS: NavItem[] = [
     label: "Model evaluation",
     short: "Models",
     icon: BrainCircuit,
-    badge: 3,
     primaryMobile: true,
   },
-  { href: "/datasets", label: "Datasets & rubric", short: "Datasets", icon: Database },
+  { href: "/datasets", label: "Datasets & evaluation", short: "Datasets", icon: Database },
   {
     href: "/calibration",
     label: "Sensor calibration",
     short: "Calibration",
     icon: Ruler,
     badge: 4,
+  },
+  {
+    href: "/business-model",
+    label: "Business model",
+    short: "Business",
+    icon: BriefcaseBusiness,
   },
   { href: "/settings", label: "Settings & about", short: "Settings", icon: Settings },
 ];

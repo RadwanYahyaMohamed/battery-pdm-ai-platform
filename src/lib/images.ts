@@ -4,10 +4,11 @@
  */
 export interface ImageCredit {
   author: string;
-  source: "Wikimedia Commons" | "Flickr" | "Project team (self-made)";
+  source: "Wikimedia Commons" | "Flickr" | "Unsplash" | "Project team (self-made)";
   title: string;
   pageUrl: string;
-  license: "CC0 1.0" | "Public Domain Mark 1.0" | "CC BY 2.0" | "Project asset";
+  license:
+    "CC0 1.0" | "Public Domain Mark 1.0" | "CC BY 2.0" | "Unsplash License" | "Project asset";
   licenseUrl?: string;
   /** True when the license asks for attribution (shown on the About page). */
   attributionRequired: boolean;
@@ -23,6 +24,18 @@ export interface SiteImage {
 
 const CC0 = "https://creativecommons.org/publicdomain/zero/1.0/";
 const PDM = "https://creativecommons.org/publicdomain/mark/1.0/";
+const UNSPLASH = "https://unsplash.com/license";
+
+/** Unsplash License: free to use, attribution appreciated but not required. */
+const unsplash = (author: string, title: string, pageUrl: string): ImageCredit => ({
+  author,
+  source: "Unsplash",
+  title,
+  pageUrl,
+  license: "Unsplash License",
+  licenseUrl: UNSPLASH,
+  attributionRequired: false,
+});
 const TEAM: ImageCredit = {
   author: "Project team",
   source: "Project team (self-made)",
@@ -152,6 +165,83 @@ export const IMAGES = {
       licenseUrl: CC0,
       attributionRequired: false,
     },
+  },
+  appBackupPower: {
+    src: "/images/sections/ups-backup-battery-bank.webp",
+    alt: "Close-up of a long row of industrial valve-regulated lead-acid backup batteries with red and blue terminal caps",
+    width: 2000,
+    height: 1333,
+    credit: unsplash(
+      "Vanya Smythe",
+      "Rows of batteries with red and blue terminals",
+      "https://unsplash.com/photos/rows-of-batteries-with-red-and-blue-terminals-CH7kRmyBQ4I",
+    ),
+  },
+  appAgv: {
+    src: "/images/sections/agv-automated-guided-vehicle.webp",
+    alt: "Low-profile orange automated guided vehicle with a green status light on the polished floor of a factory",
+    width: 2000,
+    height: 1334,
+    credit: unsplash(
+      "Homa Appliances",
+      "An orange and black vehicle in a garage (automated guided vehicle)",
+      "https://unsplash.com/photos/an-orange-and-black-vehicle-in-a-garage-nGhInlMrSWs",
+    ),
+  },
+  bizHero: {
+    src: "/images/business/heavy-industry-factory-hero.webp",
+    alt: "Dim interior of a large heavy-industry plant with steel gantries, overhead crane hooks and warm work lights",
+    width: 2400,
+    height: 1595,
+    credit: unsplash(
+      "Ant Rozetsky",
+      "Interior of large industrial factory",
+      "https://unsplash.com/photos/interior-of-large-industrial-factory-SLIFI67jv5k",
+    ),
+  },
+  bizSwitchgear: {
+    src: "/images/business/switchgear-cabinet-aisle.webp",
+    alt: "Long aisle between rows of grey electrical control cabinets in a factory hall",
+    width: 2000,
+    height: 1150,
+    credit: unsplash(
+      "İsmail Enes Ayhan",
+      "Electric Control Cabinet Production Factory",
+      "https://unsplash.com/photos/server-room-aisle-with-metal-equipment-racks-lVZjvw-u9V8",
+    ),
+  },
+  bizTechnician: {
+    src: "/images/business/technician-electrical-panel-testing.webp",
+    alt: "Gloved technician testing contactors inside an electrical control panel with multimeter probes",
+    width: 1800,
+    height: 1350,
+    credit: unsplash(
+      "Toolmash Expo",
+      "Electrician testing electrical panel with multimeter",
+      "https://unsplash.com/photos/electrician-testing-electrical-panel-with-multimeter-PkHf7BUWbtk",
+    ),
+  },
+  bizDataCenter: {
+    src: "/images/business/data-center-server-cabinets.webp",
+    alt: "Rows of white server cabinets under suspended cable trays in a large data center hall",
+    width: 1500,
+    height: 1875,
+    credit: unsplash(
+      "Tony Marinescu",
+      "Modern data center with rows of white server cabinets",
+      "https://unsplash.com/photos/modern-data-center-with-rows-of-white-server-cabinets-fImCPTZ026U",
+    ),
+  },
+  bizMicrochip: {
+    src: "/images/business/microchip-macro-abstract.webp",
+    alt: "Macro view of an intricate metallic microchip surface that resembles a city skyline",
+    width: 2400,
+    height: 1350,
+    credit: unsplash(
+      "Zach M",
+      "Intricate metallic surface resembling a microchip or cityscape",
+      "https://unsplash.com/photos/intricate-metallic-surface-resembling-a-microchip-or-cityscape-IeNCTos8cGw",
+    ),
   },
   rigPlaceholder: {
     src: "/images/placeholders/test-rig-photo-placeholder.svg",

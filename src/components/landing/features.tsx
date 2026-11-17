@@ -9,12 +9,16 @@ import { SectionHeading } from "./section-heading";
 
 const COPY: Record<string, string> = {
   "/dashboard":
-    "Real-time voltage, current and temperature with device status, streamed through Appwrite Realtime.",
-  "/fault-diagnosis": "The current fault class, its confidence and a full prediction history.",
-  "/rul": "Remaining cycles, end-of-life threshold and the capacity-fade curve.",
-  "/models": "RF vs. SVM vs. ANN on both tracks, measured against the 80% accuracy requirement.",
-  "/datasets": "The datasets behind each model and the evaluation rubric for the judges.",
-  "/calibration": "Reference vs. measured values, error and correction factor for every sensor.",
+    "Voltage, current and temperature with device status. Shows a clearly labelled demo stream until the rig uploads real readings.",
+  "/fault-diagnosis":
+    "The fault-diagnosis pipeline, the 6 candidate classes and the safety rules. The classifier is not trained yet.",
+  "/rul": "End-of-life thresholds (1.4 Ah and 1.6 Ah) and how RUL will be reported as a range.",
+  "/models":
+    "Offline RUL results on NASA data: Random Forest vs. trend baseline, health transfer, and pending edge tests.",
+  "/datasets": "The datasets behind each model, and our evaluation protocol and metrics.",
+  "/calibration":
+    "Completed calibration of the INA219, DS18B20 and DHT11: error before and residual after correction.",
+  "/business-model": "Our proposed Business Model Canvas, from prototype validation to pilots.",
 };
 
 export function Features() {
@@ -28,8 +32,8 @@ export function Features() {
       <Reveal>
         <SectionHeading
           id="features-title"
-          kicker="04 · Key features"
-          title="Everything the exhibition needs, in one platform."
+          kicker="13 · The platform"
+          title="Every result and its evidence, in one place."
         />
       </Reveal>
       <ul className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -37,6 +41,8 @@ export function Features() {
           const feature = i === 0;
           /** The last card closes the bento grid as a wide banner with a photo. */
           const banner = i === items.length - 1;
+          /** The card before the banner fills the row next to it. */
+          const beforeBanner = i === items.length - 2;
           return (
             <Reveal
               as="li"
@@ -44,7 +50,8 @@ export function Features() {
               delay={(i % 3) * 0.05}
               className={cn(
                 feature && "sm:col-span-2 lg:col-span-1 lg:row-span-2",
-                banner && "sm:col-span-2 lg:col-span-3",
+                banner && "sm:col-span-2 lg:col-span-2",
+                beforeBanner && "sm:col-span-2 lg:col-span-1",
               )}
             >
               <Link

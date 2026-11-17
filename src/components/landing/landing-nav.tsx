@@ -4,11 +4,11 @@ import { Brand } from "@/components/layout/brand";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 
 const LINKS = [
-  { href: "#problem", label: "Problem" },
-  { href: "#solution", label: "Solution" },
-  { href: "#architecture", label: "Architecture" },
-  { href: "#features", label: "Features" },
-  { href: "#team", label: "Team" },
+  { href: "#abstract", label: "Abstract" },
+  { href: "#methods", label: "Methods" },
+  { href: "#hardware", label: "Hardware" },
+  { href: "#status", label: "Status" },
+  { href: "#references", label: "References" },
 ];
 
 export function LandingNav() {

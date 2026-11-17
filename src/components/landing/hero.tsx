@@ -3,13 +3,14 @@ import Link from "next/link";
 import { ArrowRight, Cpu, Sparkles, Thermometer, Zap } from "lucide-react";
 import { IMAGES } from "@/lib/images";
 import { ACCURACY_REQUIREMENT } from "@/lib/config";
+import { PROJECT } from "@/data/project";
 import { Reveal } from "./reveal";
 
 const FACTS = [
-  { value: "3", label: "sensors on the rig" },
-  { value: "2", label: "separate ML tracks" },
-  { value: "3", label: "models compared" },
-  { value: `≥${ACCURACY_REQUIREMENT * 100}%`, label: "accuracy target" },
+  { value: "3", label: "sensors on one 18650 cell" },
+  { value: "2", label: "separately trained models" },
+  { value: "8.7", label: "cycles RUL error, offline (baseline 12.6)" },
+  { value: `≥${ACCURACY_REQUIREMENT * 100}%`, label: "fault-accuracy target" },
 ];
 
 export function Hero() {
@@ -34,7 +35,7 @@ export function Hero() {
             <Reveal>
               <span className="inline-flex items-center gap-2 rounded-pill bg-ink-muted px-3.5 py-1.5 text-xs font-medium text-on-ink">
                 <Sparkles aria-hidden className="size-3.5 text-lime" strokeWidth={1.75} />
-                Grade 12 STEM Capstone · Edge AI
+                {PROJECT.fair} · {PROJECT.category} · Project {PROJECT.code}
               </span>
             </Reveal>
             <Reveal delay={0.05}>
@@ -42,22 +43,23 @@ export function Hero() {
                 id="hero-title"
                 className="mt-6 text-display leading-[0.98] font-bold tracking-[-0.045em] text-balance"
               >
-                Catch battery failures{" "}
+                Diagnose battery faults and forecast remaining life,{" "}
                 <span className="relative mx-[0.08em] inline-block">
-                  <span className="relative z-10 text-on-lime">before</span>
+                  <span className="relative z-10 text-on-lime">at the edge</span>
                   <span
                     aria-hidden
                     className="absolute inset-x-[-0.06em] inset-y-[0.1em] -z-0 -rotate-1 rounded-[0.25em] bg-lime"
                   />
-                </span>{" "}
-                they happen.
+                </span>
+                .
               </h1>
             </Reveal>
             <Reveal delay={0.1}>
               <p className="mt-6 max-w-xl text-base text-pretty text-on-ink-muted sm:text-lg">
-                A predictive maintenance system for industrial lithium-ion batteries. A Raspberry Pi
-                5 diagnoses faults and estimates remaining useful life at the edge, then streams
-                every reading to the cloud.
+                A research project on predictive maintenance for industrial lithium-ion batteries. A
+                single-cell 18650 test station built around a Raspberry Pi 5 measures voltage,
+                current and temperature, and runs two separately trained models: fault diagnosis and
+                remaining useful life (RUL) estimation.
               </p>
             </Reveal>
             <Reveal delay={0.15}>
@@ -70,10 +72,10 @@ export function Hero() {
                   <ArrowRight aria-hidden className="size-4" strokeWidth={2} />
                 </Link>
                 <a
-                  href="#architecture"
+                  href="#abstract"
                   className="inline-flex h-13 items-center rounded-pill bg-ink-muted px-6 font-semibold text-on-ink transition-colors hover:bg-on-ink/15"
                 >
-                  How it works
+                  Read the abstract
                 </a>
               </div>
             </Reveal>
@@ -112,7 +114,7 @@ export function Hero() {
             {/* floating chips */}
             <ul className="absolute inset-x-4 bottom-4 flex flex-wrap gap-2 sm:inset-x-5 sm:bottom-5">
               {[
-                { icon: Zap, label: "INA219 · V / A" },
+                { icon: Zap, label: "INA219 · V / I" },
                 { icon: Thermometer, label: "DS18B20 · cell °C" },
                 { icon: Cpu, label: "Raspberry Pi 5" },
               ].map((c) => (
