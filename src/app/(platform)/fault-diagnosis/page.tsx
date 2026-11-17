@@ -9,7 +9,7 @@ export default function FaultDiagnosisPage() {
     <>
       <PageHeader
         title="Fault Diagnosis"
-        subtitle="Track 1: battery fault identification (classification) at the edge. Predictions are produced on the Raspberry Pi 5 and kept fully separate from RUL estimation."
+        subtitle="Track 1: classifying the cell's present condition. Taxonomy review and dataset screening are completed; class selection is in progress; the classifier is not trained yet. Kept fully separate from RUL estimation."
       />
       <FaultView />
     </>

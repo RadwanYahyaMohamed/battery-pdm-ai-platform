@@ -9,7 +9,7 @@ export default function RulPage() {
     <>
       <PageHeader
         title="RUL Estimation"
-        subtitle="Track 2: Remaining Useful Life estimation (regression), trained primarily on the NASA Li-ion Battery Aging Dataset. Kept fully separate from fault diagnosis."
+        subtitle="Track 2: remaining useful life (regression), the cycles left before a declared capacity threshold of 1.4 Ah or 1.6 Ah. Trained and tested offline on NASA PCoE aging data; kept fully separate from fault diagnosis."
       />
       <RulView />
     </>

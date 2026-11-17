@@ -9,7 +9,7 @@ export default function ModelsPage() {
     <>
       <PageHeader
         title="Model Evaluation"
-        subtitle="Exhibition evidence: Random Forest, SVM and ANN compared on both tracks, against the 80% minimum accuracy requirement and the response-time design requirement."
+        subtitle="Offline results of the RUL track on NASA PCoE aging data (leave-one-battery-out), the planned evaluation of the fault classifier, and the pending edge tests on the Raspberry Pi 5."
       />
       <ModelsView />
     </>

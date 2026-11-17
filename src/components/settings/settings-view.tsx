@@ -238,17 +238,18 @@ function ProjectCard() {
         and Remaining Useful Life Estimation
       </p>
       <p className="mt-3 text-sm text-fg-muted">
-        Grade 12 STEM Capstone project. A single-cell 18650 test rig streams sensor data to a
-        Raspberry Pi 5, which runs fault classification and RUL estimation at the edge and sends
-        results to Appwrite. Random Forest, SVM and ANN models are compared on both tracks.
+        ISEF 2026 research project EBED-10 (Embedded Systems). A single-cell 18650 test station is
+        built around a Raspberry Pi 5, which measures voltage, current and temperature and is
+        designed to run two separately trained models at the edge: fault diagnosis and RUL
+        estimation. Results can be sent to Appwrite for this dashboard.
       </p>
       <div className="mt-5 flex flex-wrap items-center gap-3">
-        <ul className="flex -space-x-3" aria-label="Team members (placeholders)">
-          {[0, 1, 2, 3].map((i) => (
+        <ul className="flex -space-x-3" aria-label="Team members">
+          {[0, 1].map((i) => (
             <li key={i}>
               <Image
                 src={IMAGES.avatarPlaceholder.src}
-                alt={IMAGES.avatarPlaceholder.alt}
+                alt=""
                 width={44}
                 height={44}
                 unoptimized
@@ -257,12 +258,14 @@ function ProjectCard() {
             </li>
           ))}
         </ul>
-        <span className="text-sm text-fg-muted">Team members: names and photos to be added</span>
+        <span className="text-sm text-fg-muted">
+          Radwan Yahia Mohamed and Amr Mousa · Academic supervision: Assiut University
+        </span>
       </div>
       <div className="mt-5 flex flex-wrap gap-2">
         <StatusPill tone="info">ICT · IoT · AI</StatusPill>
         <StatusPill tone="neutral">Wireless cloud transfer</StatusPill>
-        <StatusPill tone="lime">Accuracy ≥ 80%</StatusPill>
+        <StatusPill tone="lime">ISEF 2026 · EBED-10</StatusPill>
       </div>
     </Panel>
   );
@@ -274,8 +277,9 @@ function CreditsCard() {
   return (
     <Panel title="Image credits" icon={ImageIcon} className="lg:col-span-12" menu={false}>
       <p className="-mt-1 mb-4 text-sm text-fg-muted">
-        All photos are free-license images (CC0, Public Domain Mark or CC BY). Licenses were
-        verified on each source page. Images were resized and converted to WebP. Full list in{" "}
+        All photos are free-license images (CC0, Public Domain Mark, CC BY or the Unsplash License).
+        Licenses were verified on each source page. Images were resized and converted to WebP. Full
+        list in{" "}
         <code className="rounded bg-surface-muted px-1.5 py-0.5 text-xs">
           docs/image-credits.md
         </code>

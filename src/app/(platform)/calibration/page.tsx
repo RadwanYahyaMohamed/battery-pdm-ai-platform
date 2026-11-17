@@ -9,7 +9,7 @@ export default function CalibrationPage() {
     <>
       <PageHeader
         title="Sensor Calibration"
-        subtitle="Calibration evidence for the INA219 (voltage, current), DS18B20 (cell surface temperature) and DHT11 (ambient temperature): reference vs. measured values, error and correction factor."
+        subtitle="Completed calibration of the INA219 (voltage, current), DS18B20 (cell surface temperature) and DHT11 (ambient temperature) against reference instruments: error before correction and residual after correction."
       />
       <CalibrationView />
     </>

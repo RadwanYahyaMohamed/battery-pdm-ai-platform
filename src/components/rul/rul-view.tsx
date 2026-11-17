@@ -1,24 +1,24 @@
 "use client";
 
-import { History, Hourglass, TrendingDown } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, Gauge, History, Hourglass, Ruler, TrendingDown } from "lucide-react";
 import { MODEL_LABELS, type RulEstimate } from "@/types";
-import {
-  EOL_CAPACITY_FRACTION,
-  EOL_PLACEHOLDER_FRACTION,
-  getCapacityFade,
-  getRulEstimates,
-} from "@/lib/services";
+import { EOL_THRESHOLDS_AH, getCapacityFade, getRulEstimates } from "@/lib/services";
 import { useService } from "@/hooks/use-service";
 import { fmt, fmtDateTime, PLACEHOLDER } from "@/lib/format";
+import { EVIDENCE, OFFLINE_SOURCE_LABEL } from "@/data/rul-results";
+import { MODEL_SPEC } from "@/data/project";
 import { Panel } from "@/components/dashboard/panel";
 import { DataTable, type Column } from "@/components/dashboard/data-table";
 import { StatusPill } from "@/components/dashboard/status-pill";
 import { ErrorNote } from "@/components/dashboard/error-note";
+import { EvidenceBadge } from "@/components/dashboard/evidence-badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SemiGauge } from "@/components/charts/semi-gauge";
 import { ChartLegend, SplineChart, paddedDomain } from "@/components/charts/spline-chart";
 
 const fetchEstimates = () => getRulEstimates(10);
+const EOL_LABEL = `EOL ${EOL_THRESHOLDS_AH.join(" / ")} Ah`;
 
 const columns: Column<RulEstimate>[] = [
   {
@@ -40,14 +40,24 @@ const columns: Column<RulEstimate>[] = [
     cell: (r) => <span className="num">{fmt(r.capacityAh, 3)}</span>,
   },
   {
-    key: "model",
-    header: "Model",
-    cell: (r) => <span title={MODEL_LABELS[r.modelName]}>{r.modelName}</span>,
-  },
-  {
     key: "device",
     header: "Device",
     cell: (r) => <span className="num text-fg-muted">{r.deviceId}</span>,
+  },
+];
+
+const REPORTING = [
+  {
+    title: "A range, not a single number",
+    text: "Remaining cycles will be reported as a range from the cell's own capacity trend, narrowing as more cycles are measured.",
+  },
+  {
+    title: "An “insufficient data” state",
+    text: "Until enough cycles exist to fit the trend, the dashboard shows “insufficient data” instead of a guess.",
+  },
+  {
+    title: "Why",
+    text: EVIDENCE[0].text,
   },
 ];
 
@@ -56,17 +66,45 @@ export function RulView() {
   const fade = useService(getCapacityFade);
   const latest = estimates.data?.[0];
 
-  const initialCapacity = fade.data?.[0]?.capacityAh ?? null;
-  const eolFraction = EOL_CAPACITY_FRACTION ?? EOL_PLACEHOLDER_FRACTION;
-  const eolAh = initialCapacity === null ? null : initialCapacity * eolFraction;
-  const eolLabel =
-    EOL_CAPACITY_FRACTION === null
-      ? `EOL · placeholder ${Math.round(EOL_PLACEHOLDER_FRACTION * 100)} %`
-      : `EOL ${Math.round(EOL_CAPACITY_FRACTION * 100)} %`;
-
   return (
     <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-      {/* Hero metric + semicircle gauge (Reference C) */}
+      {/* EOL thresholds (real definitions) */}
+      <Panel
+        title="End-of-life thresholds"
+        icon={Ruler}
+        menu={false}
+        badge={<EvidenceBadge kind="offline" label={OFFLINE_SOURCE_LABEL} />}
+        className="lg:col-span-12"
+      >
+        <p className="-mt-1 mb-4 max-w-3xl text-sm text-fg-muted">
+          RUL is the number of discharge cycles left before the cell&apos;s capacity falls to a
+          declared end-of-life (EOL) threshold. Two thresholds were used in the offline study.
+        </p>
+        <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          {MODEL_SPEC.folds.map((f, i) => (
+            <div
+              key={f.eol}
+              className={
+                i === 0
+                  ? "rounded-inner bg-lime p-4 text-on-lime"
+                  : "rounded-inner bg-surface-muted p-4"
+              }
+            >
+              <dt className="text-xs font-semibold opacity-75">
+                {i === 0 ? "Direct RUL estimation" : "Health & transfer"}
+              </dt>
+              <dd className="mt-1 flex flex-wrap items-baseline gap-x-3">
+                <span className="num text-metric leading-none font-light">
+                  {f.eol.replace("EOL ", "")}
+                </span>
+                <span className="text-sm">capacity · {f.folds} leave-one-battery-out folds</span>
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </Panel>
+
+      {/* Hero metric + semicircle gauge (demo until deployed) */}
       <Panel
         title="Remaining useful life"
         icon={Hourglass}
@@ -87,23 +125,20 @@ export function RulView() {
               <span className="num text-hero-metric leading-[0.9] font-extralight tracking-tighter">
                 {fmt(latest?.rulCycles, 0)}
               </span>
-              <span className="mt-1 text-sm text-fg-muted">cycles remaining (estimated)</span>
+              <span className="mt-1 text-sm text-fg-muted">
+                cycles remaining (range, estimated)
+              </span>
             </SemiGauge>
             <div className="mt-5 flex justify-center">
               <StatusPill tone={latest?.rulCycles == null ? "neutral" : "ok"}>
                 <span aria-hidden className="size-1.5 rounded-full bg-current" />
-                {latest?.rulCycles == null ? "Awaiting trained RUL model" : "Model deployed"}
+                {latest?.rulCycles == null
+                  ? "Insufficient data · not deployed yet"
+                  : "Model deployed"}
               </StatusPill>
             </div>
             <dl className="mt-6 grid grid-cols-1 gap-2.5 text-sm sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
-              <Stat
-                label="EOL threshold"
-                value={
-                  EOL_CAPACITY_FRACTION === null
-                    ? "To be configured"
-                    : `${Math.round(EOL_CAPACITY_FRACTION * 100)} % capacity`
-                }
-              />
+              <Stat label="EOL thresholds" value={`${EOL_THRESHOLDS_AH.join(" / ")} Ah`} />
               <Stat label="Latest capacity" value={`${fmt(latest?.capacityAh, 3)} Ah`} />
               <Stat label="Model" value={latest ? MODEL_LABELS[latest.modelName] : PLACEHOLDER} />
             </dl>
@@ -111,7 +146,7 @@ export function RulView() {
         )}
       </Panel>
 
-      {/* Dark feature card: capacity fade (Reference A spline on Reference B dark card) */}
+      {/* Dark feature card: capacity fade (demo shape) */}
       <Panel
         tone="dark"
         title="Capacity fade"
@@ -123,7 +158,7 @@ export function RulView() {
         <ChartLegend
           tone="dark"
           series={[{ key: "cap", label: "Discharge capacity (Ah)", color: "var(--lime)" }]}
-          reference={{ label: eolLabel }}
+          reference={{ label: EOL_LABEL }}
           className="mb-2"
         />
         {fade.error ? (
@@ -133,7 +168,7 @@ export function RulView() {
         ) : (
           <div className="flex min-h-[300px] flex-1 flex-col">
             <SplineChart
-              ariaLabel="Capacity versus cycle number with end-of-life threshold"
+              ariaLabel="Capacity versus cycle number with end-of-life thresholds at 1.4 and 1.6 Ah"
               data={fade.data as unknown as Record<string, number>[]}
               xKey="cycle"
               xFormatter={(v) => String(v)}
@@ -143,13 +178,37 @@ export function RulView() {
               digits={3}
               height="fill"
               yDomain={paddedDomain(0.04, 0.2)}
-              reference={eolAh === null ? null : { y: eolAh, label: eolLabel, inlineLabel: false }}
+              reference={EOL_THRESHOLDS_AH.map((y) => ({ y, label: `EOL ${y} Ah` }))}
             />
           </div>
         )}
         <p className="mt-3 text-xs text-on-ink-muted">
-          X axis: charge/discharge cycle. Illustrative curve shape until the NASA Li-ion aging data
-          or rig data is loaded.
+          X axis: discharge cycle. The curve is an illustrative shape (demo data) until rig data is
+          loaded; the dashed lines are the real EOL thresholds.
+        </p>
+      </Panel>
+
+      {/* How RUL will be reported */}
+      <Panel
+        title="How RUL will be reported"
+        icon={Gauge}
+        menu={false}
+        badge={<EvidenceBadge kind="planned" />}
+        className="lg:col-span-12"
+      >
+        <ul className="grid grid-cols-1 gap-3 md:grid-cols-3">
+          {REPORTING.map((r) => (
+            <li key={r.title} className="rounded-inner bg-surface-muted p-4">
+              <p className="font-semibold">{r.title}</p>
+              <p className="mt-1 text-sm text-fg-muted">{r.text}</p>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-4 text-sm text-fg-muted">
+          {EVIDENCE[1].text}{" "}
+          <Link href="/models" className="inline-flex items-center gap-1 font-semibold text-fg">
+            Offline results <ArrowRight aria-hidden className="size-3.5" />
+          </Link>
         </p>
       </Panel>
 

@@ -2,14 +2,14 @@ import type { Metadata } from "next";
 import { PageHeader } from "@/components/layout/page-header";
 import { DatasetsView } from "@/components/datasets/datasets-view";
 
-export const metadata: Metadata = { title: "Datasets & rubric" };
+export const metadata: Metadata = { title: "Datasets & evaluation" };
 
 export default function DatasetsPage() {
   return (
     <>
       <PageHeader
-        title="Datasets & Rubric"
-        subtitle="The datasets behind both ML tracks and the rubric used to evaluate the models. Both are required at the exhibition. Sizes and weights are placeholders until finalised."
+        title="Datasets & Evaluation"
+        subtitle="The datasets behind both models, with their status, and the evaluation protocol and metrics used to test them."
       />
       <DatasetsView />
     </>
