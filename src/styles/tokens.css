@@ -136,6 +136,11 @@
   color-scheme: dark;
 }
 
+/* Extra breakpoint for the classic 10-column Business Model Canvas layout (1400px). */
+@theme {
+  --breakpoint-canvas: 87.5rem;
+}
+
 /* Expose tokens to Tailwind as utilities (bg-surface, text-fg-muted, rounded-card, shadow-1 …) */
 @theme inline {
   --color-bg: var(--bg);
