@@ -22,5 +22,8 @@ export const USE_MOCK_DATA = process.env.NEXT_PUBLIC_USE_MOCK_DATA !== "false";
 
 export const DEFAULT_DEVICE_ID = "rpi5-rig-01";
 
-/** Official capstone requirement: every AI model must reach at least 80 % accuracy. */
+/** Research-question target: the fault classifier must reach at least 80 % accuracy. */
 export const ACCURACY_REQUIREMENT = 0.8;
+
+/** Research-question target: each model returns a result within 2 s of a complete data window. */
+export const RESPONSE_TIME_TARGET_S = 2;

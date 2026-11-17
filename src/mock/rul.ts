@@ -2,7 +2,7 @@
  * DEMO DATA ONLY. The capacity-fade curve is an illustrative shape
  * (similar in form to NASA Li-ion aging curves). RUL cycles are null ("—").
  */
-import type { CapacityPoint, ModelName, RulEstimate, RulModelMetrics } from "@/types";
+import type { CapacityPoint, ModelName, RulEstimate } from "@/types";
 import { DEFAULT_DEVICE_ID } from "@/lib/config";
 import { mulberry32, round } from "./random";
 
@@ -22,17 +22,7 @@ export function mockRulEstimates(now = new Date()): RulEstimate[] {
     timestamp: new Date(now.getTime() - i * 3_600_000).toISOString(),
     rulCycles: null,
     capacityAh: null,
-    modelName: (["RF", "SVM", "ANN"] as ModelName[])[i % 3],
+    modelName: "RF" as ModelName,
     deviceId: DEFAULT_DEVICE_ID,
   }));
 }
-
-export const mockRulMetrics: RulModelMetrics[] = (["RF", "SVM", "ANN"] as ModelName[]).map(
-  (model) => ({
-    model,
-    mae: null,
-    rmse: null,
-    r2: null,
-    latencyMs: null,
-  }),
-);

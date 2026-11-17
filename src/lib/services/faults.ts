@@ -1,9 +1,9 @@
 /** Track 1: fault identification. Never mixed with RUL (see rul.ts). */
 import { Query } from "appwrite";
-import type { FaultModelMetrics, FaultPrediction, ModelName, ServiceResult } from "@/types";
+import type { FaultPrediction, ModelName, ServiceResult } from "@/types";
 import { appwriteConfig, tablesDB } from "@/lib/appwrite";
 import { USE_MOCK_DATA } from "@/lib/config";
-import { mockFaultMetrics, mockFaultPredictions } from "@/mock";
+import { mockFaultPredictions } from "@/mock";
 import { asRaw, mockDelay, num, result, type RawRow } from "./_shared";
 
 function toFault(row: RawRow): FaultPrediction {
@@ -33,10 +33,4 @@ export async function getFaultPredictions(limit = 20): Promise<ServiceResult<Fau
 export async function getLatestFaultPrediction(): Promise<ServiceResult<FaultPrediction | null>> {
   const { data, source } = await getFaultPredictions(1);
   return result(data[0] ?? null, source);
-}
-
-/** Evaluation metrics are not stored in Appwrite yet; placeholders until training is done. */
-export async function getFaultModelMetrics(): Promise<ServiceResult<FaultModelMetrics[]>> {
-  await mockDelay(150);
-  return result(mockFaultMetrics, "mock");
 }

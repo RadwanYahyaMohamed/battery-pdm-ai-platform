@@ -20,12 +20,3 @@ export interface CapacityPoint {
   cycle: number;
   capacityAh: number;
 }
-
-/** Regression metrics. `null` = not measured yet (rendered as "—"). */
-export interface RulModelMetrics {
-  model: ModelName;
-  mae: number | null;
-  rmse: number | null;
-  r2: number | null;
-  latencyMs: number | null;
-}

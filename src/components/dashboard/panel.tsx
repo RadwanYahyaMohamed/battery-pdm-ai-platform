@@ -15,6 +15,7 @@ export function Panel({
   icon: Icon,
   source,
   action,
+  badge,
   tone = "light",
   menu = true,
   className,
@@ -26,6 +27,8 @@ export function Panel({
   icon?: LucideIcon;
   source?: DataSource;
   action?: React.ReactNode;
+  /** Extra badge next to the title, e.g. <EvidenceBadge kind="offline" />. */
+  badge?: React.ReactNode;
   tone?: Tone;
   menu?: boolean;
   className?: string;
@@ -52,6 +55,7 @@ export function Panel({
               </h2>
             )}
             <DemoBadge source={source} tone={tone} />
+            {badge}
           </div>
           <div className="ml-auto flex shrink-0 items-center gap-2">
             {action}

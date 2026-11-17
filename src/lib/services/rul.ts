@@ -1,28 +1,13 @@
 /** Track 2: Remaining Useful Life estimation. Never mixed with faults (see faults.ts). */
 import { Query } from "appwrite";
-import type {
-  CapacityPoint,
-  ModelName,
-  RulEstimate,
-  RulModelMetrics,
-  ServiceResult,
-} from "@/types";
+import type { CapacityPoint, ModelName, RulEstimate, ServiceResult } from "@/types";
 import { appwriteConfig, tablesDB } from "@/lib/appwrite";
 import { USE_MOCK_DATA } from "@/lib/config";
-import { mockCapacityFade, mockRulEstimates, mockRulMetrics } from "@/mock";
+import { mockCapacityFade, mockRulEstimates } from "@/mock";
 import { asRaw, mockDelay, num, result, type RawRow } from "./_shared";
 
-/**
- * End-of-Life threshold as a fraction of rated capacity.
- * `null` = not configured yet (placeholder). A common choice is 0.7–0.8.
- */
-export const EOL_CAPACITY_FRACTION: number | null = null;
-
-/**
- * Only used to DRAW a clearly-labelled placeholder EOL line until the real threshold
- * is configured above. Never used for any computation.
- */
-export const EOL_PLACEHOLDER_FRACTION = 0.7;
+/** End-of-life thresholds declared on the poster (capacity, Ah). */
+export { EOL_THRESHOLDS_AH } from "@/data/rul-results";
 
 function toRul(row: RawRow): RulEstimate {
   return {
@@ -57,9 +42,4 @@ export async function getLatestRulEstimate(): Promise<ServiceResult<RulEstimate 
 export async function getCapacityFade(): Promise<ServiceResult<CapacityPoint[]>> {
   await mockDelay();
   return result(mockCapacityFade(), "mock");
-}
-
-export async function getRulModelMetrics(): Promise<ServiceResult<RulModelMetrics[]>> {
-  await mockDelay(150);
-  return result(mockRulMetrics, "mock");
 }

@@ -26,6 +26,12 @@ export interface SplineSeries {
 
 type Datum = Record<string, string | number | null>;
 
+export interface ChartReference {
+  y: number;
+  label: string;
+  inlineLabel?: boolean;
+}
+
 export interface SplineChartProps {
   data: Datum[];
   xKey: string;
@@ -37,8 +43,8 @@ export interface SplineChartProps {
   digits?: number;
   /** Recharts domain; defaults to the data range padded by 8 %. */
   yDomain?: React.ComponentProps<typeof YAxis>["domain"];
-  /** Dashed horizontal reference line; hidden when outside the data range. */
-  reference?: { y: number; label: string; inlineLabel?: boolean } | null;
+  /** Dashed horizontal reference line(s); hidden when outside the data range. */
+  reference?: ChartReference | ChartReference[] | null;
   xFormatter?: (v: string | number) => string;
   xLabel?: string;
   /** Turn off for high-frequency live streams to avoid re-animating every tick. */
@@ -70,6 +76,7 @@ export function SplineChart({
   const dark = tone === "dark";
   const axis = dark ? "var(--on-ink-muted)" : "var(--chart-axis)";
   const grid = dark ? "rgb(255 255 255 / 0.07)" : "var(--chart-grid)";
+  const references = reference ? (Array.isArray(reference) ? reference : [reference]) : [];
 
   return (
     <figure
@@ -106,8 +113,9 @@ export function SplineChart({
               width={52}
               tickFormatter={(v: number) => v.toFixed(digits > 2 ? 2 : digits)}
             />
-            {reference && (
+            {references.map((reference) => (
               <ReferenceLine
+                key={reference.y}
                 y={reference.y}
                 stroke={dark ? "rgb(255 255 255 / 0.35)" : "var(--line-strong)"}
                 strokeDasharray="5 5"
@@ -123,7 +131,7 @@ export function SplineChart({
                       }
                 }
               />
-            )}
+            ))}
             <Tooltip
               cursor={{ stroke: dark ? "var(--on-ink)" : "var(--fg)", strokeWidth: 1 }}
               content={(props) => (

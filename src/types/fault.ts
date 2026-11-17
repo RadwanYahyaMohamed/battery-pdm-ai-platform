@@ -4,21 +4,28 @@ import type { IsoTimestamp, ModelName } from "./common";
  * Track 1: battery fault identification (classification).
  * Kept completely separate from RUL types.
  *
- * The classes below are the ones the UI currently knows (labels, icons, colours).
+ * The classes below are the 6 CANDIDATE classes (labels, icons, colours); the final set is
+ * still being selected.
  * The database stores `predicted_class` as a free string (size 64), so the class
  * list can change later without a schema change. Unknown classes still render,
  * with a generic label and icon (see `faultLabel`).
  */
 export type FaultClass =
-  "normal" | "overheating" | "overcharge" | "over_discharge" | "internal_short" | "sensor_fault";
+  | "normal"
+  | "overdischarge"
+  | "internal_short"
+  | "voltage_sensor_fault"
+  | "current_sensor_fault"
+  | "temperature_sensor_fault";
 
+/** The 6 candidate classes under evaluation (not finalized), see src/data/fault-plan.ts. */
 export const FAULT_LABELS: Record<FaultClass, string> = {
   normal: "Normal",
-  overheating: "Overheating",
-  overcharge: "Overcharge",
-  over_discharge: "Over-discharge",
-  internal_short: "Internal short",
-  sensor_fault: "Sensor fault",
+  overdischarge: "Overdischarge",
+  internal_short: "Emulated internal short circuit",
+  voltage_sensor_fault: "Voltage sensor fault",
+  current_sensor_fault: "Current sensor fault",
+  temperature_sensor_fault: "Temperature sensor fault",
 };
 
 export function isKnownFaultClass(value: string): value is FaultClass {
@@ -41,15 +48,4 @@ export interface FaultPrediction {
   confidence: number | null;
   modelName: ModelName;
   deviceId: string;
-}
-
-/** Classification metrics. `null` = not measured yet (rendered as "—"). */
-export interface FaultModelMetrics {
-  model: ModelName;
-  accuracy: number | null;
-  precision: number | null;
-  recall: number | null;
-  f1: number | null;
-  latencyMs: number | null;
-  confusionMatrix: number[][] | null;
 }
