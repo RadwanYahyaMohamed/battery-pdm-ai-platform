@@ -2,8 +2,7 @@ import { Query } from "appwrite";
 import type { SensorReading, ServiceResult, Unsubscribe } from "@/types";
 import { appwriteConfig, getRealtime, tableRowsChannel, tablesDB } from "@/lib/appwrite";
 import { USE_MOCK_DATA } from "@/lib/config";
-import { mockLatestReading, mockReadingHistory, mockReadingStream } from "@/mock";
-import { asRaw, mockDelay, result, type RawRow } from "./_shared";
+import { asRaw, result, type RawRow } from "./_shared";
 
 const TABLE = appwriteConfig.tables.sensorReadings;
 
@@ -20,34 +19,33 @@ function toReading(row: RawRow): SensorReading {
   };
 }
 
+/**
+ * Fetches live sensor readings from Appwrite `sensor_readings`.
+ * Returns an empty list (zero fabricated values) when live ingestion is in standby.
+ */
 export async function getReadingHistory(limit = 60): Promise<ServiceResult<SensorReading[]>> {
   if (USE_MOCK_DATA) {
-    await mockDelay();
-    return result(mockReadingHistory().slice(-limit));
+    return result([], "mock");
   }
   const res = await tablesDB.listRows({
     databaseId: appwriteConfig.databaseId,
     tableId: TABLE,
     queries: [Query.orderDesc("timestamp"), Query.limit(limit)],
   });
-  return result(res.rows.map((r) => toReading(asRaw(r))).reverse());
+  return result(res.rows.map((r) => toReading(asRaw(r))).reverse(), "appwrite");
 }
 
 export async function getLatestReading(): Promise<ServiceResult<SensorReading | null>> {
-  if (USE_MOCK_DATA) {
-    await mockDelay();
-    return result(mockLatestReading());
-  }
-  const { data } = await getReadingHistory(1);
-  return result(data.at(-1) ?? null);
+  const { data, source } = await getReadingHistory(1);
+  return result(data.at(-1) ?? null, source);
 }
 
 /**
- * Pushes every new reading to `onReading`. Uses Appwrite Realtime when live,
- * a 2 s simulated stream when mock data is active. Returns an unsubscribe function.
+ * Subscribes to live row create events on Appwrite `sensor_readings`.
+ * No-op in standby mode so zero synthetic readings are ever injected.
  */
 export function subscribeToReadings(onReading: (r: SensorReading) => void): Unsubscribe {
-  if (USE_MOCK_DATA) return mockReadingStream(onReading);
+  if (USE_MOCK_DATA) return () => {};
 
   let cancelled = false;
   let close: (() => Promise<void>) | undefined;

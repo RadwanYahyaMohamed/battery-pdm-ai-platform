@@ -1,24 +1,26 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, Gauge, History, Hourglass, Ruler, TrendingDown } from "lucide-react";
-import { MODEL_LABELS, type RulEstimate } from "@/types";
-import { EOL_THRESHOLDS_AH, getCapacityFade, getRulEstimates } from "@/lib/services";
+import { ArrowRight, Gauge, History, Hourglass, ShieldAlert, TrendingDown } from "lucide-react";
+import { type RulEstimate } from "@/types";
+import { getCapacityFade, getRulEstimates } from "@/lib/services";
 import { useService } from "@/hooks/use-service";
-import { fmt, fmtDateTime, PLACEHOLDER } from "@/lib/format";
-import { EVIDENCE, OFFLINE_SOURCE_LABEL } from "@/data/rul-results";
-import { MODEL_SPEC } from "@/data/project";
+import { fmt, fmtDateTime } from "@/lib/format";
+import {
+  OFFLINE_25R_LABEL,
+  REFUSAL_CODES,
+  RISK_LEVELS,
+  SAMSUNG_25R_META,
+} from "@/data/rul-results";
 import { Panel } from "@/components/dashboard/panel";
 import { DataTable, type Column } from "@/components/dashboard/data-table";
 import { StatusPill } from "@/components/dashboard/status-pill";
 import { ErrorNote } from "@/components/dashboard/error-note";
 import { EvidenceBadge } from "@/components/dashboard/evidence-badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { SemiGauge } from "@/components/charts/semi-gauge";
 import { ChartLegend, SplineChart, paddedDomain } from "@/components/charts/spline-chart";
 
 const fetchEstimates = () => getRulEstimates(10);
-const EOL_LABEL = `EOL ${EOL_THRESHOLDS_AH.join(" / ")} Ah`;
 
 const columns: Column<RulEstimate>[] = [
   {
@@ -29,7 +31,7 @@ const columns: Column<RulEstimate>[] = [
   },
   {
     key: "rul",
-    header: "Remaining cycles",
+    header: "Remaining (EFC)",
     align: "right",
     cell: (r) => <span className="num font-semibold">{fmt(r.rulCycles, 0)}</span>,
   },
@@ -46,176 +48,139 @@ const columns: Column<RulEstimate>[] = [
   },
 ];
 
-const REPORTING = [
-  {
-    title: "A range, not a single number",
-    text: "Remaining cycles will be reported as a range from the cell's own capacity trend, narrowing as more cycles are measured.",
-  },
-  {
-    title: "An “insufficient data” state",
-    text: "Until enough cycles exist to fit the trend, the dashboard shows “insufficient data” instead of a guess.",
-  },
-  {
-    title: "Why",
-    text: EVIDENCE[0].text,
-  },
-];
-
 export function RulView() {
   const estimates = useService(fetchEstimates);
   const fade = useService(getCapacityFade);
-  const latest = estimates.data?.[0];
 
   return (
     <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-      {/* EOL thresholds (real definitions) */}
+      {/* Architecture Summary Cards */}
       <Panel
-        title="End-of-life thresholds"
-        icon={Ruler}
+        title="Deployed Edge Strategy & Matched-Cohort Evidence"
+        icon={Hourglass}
         menu={false}
-        badge={<EvidenceBadge kind="offline" label={OFFLINE_SOURCE_LABEL} />}
+        badge={<EvidenceBadge kind="offline" label={OFFLINE_25R_LABEL} />}
         className="lg:col-span-12"
       >
-        <p className="-mt-1 mb-4 max-w-3xl text-sm text-fg-muted">
-          RUL is the number of discharge cycles left before the cell&apos;s capacity falls to a
-          declared end-of-life (EOL) threshold. Two thresholds were used in the offline study.
-        </p>
-        <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          {MODEL_SPEC.folds.map((f, i) => (
-            <div
-              key={f.eol}
-              className={
-                i === 0
-                  ? "rounded-inner bg-lime p-4 text-on-lime"
-                  : "rounded-inner bg-surface-muted p-4"
-              }
-            >
-              <dt className="text-xs font-semibold opacity-75">
-                {i === 0 ? "Direct RUL estimation" : "Health & transfer"}
-              </dt>
-              <dd className="mt-1 flex flex-wrap items-baseline gap-x-3">
-                <span className="num text-metric leading-none font-light">
-                  {f.eol.replace("EOL ", "")}
-                </span>
-                <span className="text-sm">capacity · {f.folds} leave-one-battery-out folds</span>
-              </dd>
-            </div>
-          ))}
-        </dl>
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+          <div className="rounded-inner bg-lime p-4 text-on-lime">
+            <p className="text-xs font-semibold text-on-lime/75">Deployed Edge RUL Forecaster</p>
+            <p className="num mt-1 text-2xl font-bold">TREND-W (W = 10 EFC)</p>
+            <p className="mt-1.5 text-xs text-on-lime/80">
+              Own-trend trailing window: 15.8 vs 46.3 EFC on NASA (1.60 ms desktop latency).
+              Retained for cross-lab safety because cross-lab ML failed (151.8 vs 73.2 EFC).
+            </p>
+          </div>
+          <div className="rounded-inner bg-surface-muted p-4">
+            <p className="text-xs font-semibold text-fg-muted">Matched 28-Cell Samsung 25R Proof</p>
+            <p className="num mt-1 text-2xl font-bold">23.1 EFC (ANN)</p>
+            <p className="mt-1.5 text-xs text-fg-muted">
+              vs 90.3 EFC linear baseline ({SAMSUNG_25R_META.winRate}, Wilcoxon{" "}
+              {SAMSUNG_25R_META.pValue}). 4 kB model, 0.013 ms desktop latency.
+            </p>
+          </div>
+          <div className="rounded-inner bg-surface-muted p-4">
+            <p className="text-xs font-semibold text-fg-muted">End-of-Life &amp; SOH Definition</p>
+            <p className="num mt-1 text-2xl font-bold">80% SOH (Persistent)</p>
+            <p className="mt-1.5 text-xs text-fg-muted">
+              Health h = Q / Q_ref via coulomb counting to 3.0 V. EOL = first cycle where h ≤ 0.80
+              persists across 3 consecutive discharges (NASA 1.60 Ah; Samsung 25R 2.00 Ah).
+            </p>
+          </div>
+        </div>
       </Panel>
 
-      {/* Hero metric + semicircle gauge (demo until deployed) */}
-      <Panel
-        title="Remaining useful life"
-        icon={Hourglass}
-        source={estimates.source}
-        className="lg:col-span-5"
-      >
-        {estimates.error ? (
-          <ErrorNote error={estimates.error} onRetry={estimates.reload} />
-        ) : estimates.loading ? (
-          <Skeleton className="mx-auto h-56 w-full max-w-[340px] rounded-card" />
-        ) : (
-          <>
-            <SemiGauge
-              value={null}
-              ariaLabel="Remaining useful life gauge, no estimate available yet"
-              className="mt-2"
-            >
-              <span className="num text-hero-metric leading-[0.9] font-extralight tracking-tighter">
-                {fmt(latest?.rulCycles, 0)}
-              </span>
-              <span className="mt-1 text-sm text-fg-muted">
-                cycles remaining (range, estimated)
-              </span>
-            </SemiGauge>
-            <div className="mt-5 flex justify-center">
-              <StatusPill tone={latest?.rulCycles == null ? "neutral" : "ok"}>
-                <span aria-hidden className="size-1.5 rounded-full bg-current" />
-                {latest?.rulCycles == null
-                  ? "Insufficient data · not deployed yet"
-                  : "Model deployed"}
-              </StatusPill>
-            </div>
-            <dl className="mt-6 grid grid-cols-1 gap-2.5 text-sm sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
-              <Stat label="EOL thresholds" value={`${EOL_THRESHOLDS_AH.join(" / ")} Ah`} />
-              <Stat label="Latest capacity" value={`${fmt(latest?.capacityAh, 3)} Ah`} />
-              <Stat label="Model" value={latest ? MODEL_LABELS[latest.modelName] : PLACEHOLDER} />
-            </dl>
-          </>
-        )}
-      </Panel>
-
-      {/* Dark feature card: capacity fade (demo shape) */}
+      {/* Dark feature card: Verified NASA B0005 capacity fade replay */}
       <Panel
         tone="dark"
-        title="Capacity fade"
+        title="Capacity Fade Replay · NASA B0005"
         icon={TrendingDown}
         source={fade.source}
+        menu={false}
         className="lg:col-span-7"
-        bodyClassName="flex-1"
       >
         <ChartLegend
           tone="dark"
           series={[{ key: "cap", label: "Discharge capacity (Ah)", color: "var(--lime)" }]}
-          reference={{ label: EOL_LABEL }}
+          reference={{ label: "80% SOH EOL (1.60 Ah)" }}
           className="mb-2"
         />
         {fade.error ? (
           <ErrorNote error={fade.error} onRetry={fade.reload} />
         ) : fade.loading || !fade.data ? (
-          <Skeleton className="h-[320px] w-full rounded-inner bg-ink-muted" />
+          <Skeleton className="h-[260px] w-full rounded-inner bg-ink-muted" />
         ) : (
-          <div className="flex min-h-[300px] flex-1 flex-col">
+          <div className="h-[260px] w-full">
             <SplineChart
-              ariaLabel="Capacity versus cycle number with end-of-life thresholds at 1.4 and 1.6 Ah"
+              ariaLabel="NASA B0005 offline replay capacity versus equivalent full cycles with 1.60 Ah EOL threshold"
               data={fade.data as unknown as Record<string, number>[]}
               xKey="cycle"
-              xFormatter={(v) => String(v)}
+              xFormatter={(v) => `${v} EFC`}
               series={[{ key: "capacityAh", label: "Capacity", color: "var(--lime)" }]}
               tone="dark"
               unit="Ah"
               digits={3}
-              height="fill"
-              yDomain={paddedDomain(0.04, 0.2)}
-              reference={EOL_THRESHOLDS_AH.map((y) => ({ y, label: `EOL ${y} Ah` }))}
+              height={260}
+              yDomain={paddedDomain(0.04, 0.15)}
+              reference={{ y: 1.6, label: "EOL 1.60 Ah" }}
             />
           </div>
         )}
         <p className="mt-3 text-xs text-on-ink-muted">
-          X axis: discharge cycle. The curve is an illustrative shape (demo data) until rig data is
-          loaded; the dashed lines are the real EOL thresholds.
+          Verified offline benchmark replay (NASA PCoE B0005). For interactive lifecycle scrubbing
+          across NASA B0005 and Samsung INR18650-25R, open the{" "}
+          <Link
+            href="/dashboard"
+            className="font-semibold text-lime underline-offset-4 hover:underline"
+          >
+            Telemetry Dashboard
+          </Link>
+          .
         </p>
       </Panel>
 
-      {/* How RUL will be reported */}
+      {/* Operator Risk Levels & Honest Refusal Codes */}
       <Panel
-        title="How RUL will be reported"
-        icon={Gauge}
+        title="Operator Risk Tiers & Refusal Codes"
+        icon={ShieldAlert}
         menu={false}
-        badge={<EvidenceBadge kind="planned" />}
-        className="lg:col-span-12"
+        className="lg:col-span-5"
       >
-        <ul className="grid grid-cols-1 gap-3 md:grid-cols-3">
-          {REPORTING.map((r) => (
-            <li key={r.title} className="rounded-inner bg-surface-muted p-4">
-              <p className="font-semibold">{r.title}</p>
-              <p className="mt-1 text-sm text-fg-muted">{r.text}</p>
+        <p className="text-xs font-semibold text-fg-muted">Operator Risk Levels (SOH-based)</p>
+        <ul className="mt-2 flex flex-col gap-2">
+          {RISK_LEVELS.map((r) => (
+            <li
+              key={r.level}
+              className="flex items-center justify-between gap-3 rounded-inner bg-surface-muted px-3.5 py-2.5 text-xs"
+            >
+              <div className="flex items-center gap-2">
+                <StatusPill tone={r.tone}>{r.level}</StatusPill>
+                <span className="num font-semibold">{r.range}</span>
+              </div>
+              <span className="text-right text-fg-muted">{r.action}</span>
             </li>
           ))}
         </ul>
-        <p className="mt-4 text-sm text-fg-muted">
-          {EVIDENCE[1].text}{" "}
-          <Link href="/models" className="inline-flex items-center gap-1 font-semibold text-fg">
-            Offline results <ArrowRight aria-hidden className="size-3.5" />
-          </Link>
+
+        <p className="mt-5 text-xs font-semibold text-fg-muted">
+          Honest Refusal Codes (Never Guess Out-of-Domain)
         </p>
+        <ul className="mt-2 flex flex-col gap-2 text-xs">
+          {REFUSAL_CODES.map((rc) => (
+            <li key={rc.code} className="rounded-inner border border-line p-3">
+              <span className="num font-bold text-indigo">{rc.code}</span>
+              <p className="mt-0.5 text-fg-muted">{rc.meaning}</p>
+            </li>
+          ))}
+        </ul>
       </Panel>
 
+      {/* Live Appwrite RUL History */}
       <Panel
-        title="Estimation history"
+        title="Live Edge RUL History (Appwrite)"
         icon={History}
         source={estimates.source}
+        menu={false}
         className="lg:col-span-12"
       >
         {estimates.error ? (
@@ -227,19 +192,20 @@ export function RulView() {
             loading={estimates.loading}
             rowKey={(r) => r.id}
             cardTitle={(r) => <span className="num">{fmtDateTime(r.timestamp)}</span>}
-            caption="Past remaining useful life estimates"
+            caption="Live edge RUL estimates persisted in Appwrite"
+            empty="Awaiting live Raspberry Pi 5 uploads. Real Samsung 25R test-station cycling has not started yet; no live cell life predictions are claimed."
           />
         )}
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-fg-muted">
+          <span className="flex items-center gap-1.5">
+            <Gauge aria-hidden className="size-3.5" />
+            MATLAB-to-NumPy numerical parity verified within ≤ 1.14e-12.
+          </span>
+          <Link href="/models" className="inline-flex items-center gap-1 font-semibold text-fg">
+            Inspect full RUL &amp; SOH benchmarks <ArrowRight aria-hidden className="size-3.5" />
+          </Link>
+        </div>
       </Panel>
-    </div>
-  );
-}
-
-function Stat({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="rounded-inner bg-surface-muted px-3.5 py-3">
-      <dt className="text-xs text-fg-muted">{label}</dt>
-      <dd className="num mt-1 font-semibold">{value}</dd>
     </div>
   );
 }

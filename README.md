@@ -1,242 +1,63 @@
-# Battery PdM: Edge AI platform
+# Battery PdM — Industrial Battery Predictive Maintenance & Edge AI Platform
 
-Website and dashboard for our **ISEF 2026** research project **EBED-10** (category: Embedded Systems)
+Web engineering platform and telemetry dashboard for industrial lithium-ion battery diagnostics and Remaining Useful Life (RUL) prognostics on Raspberry Pi 5, backed by **Appwrite TablesDB & Realtime**.
 
-**"A Predictive Maintenance System for Industrial Batteries Using Edge AI for Fault Diagnosis and
-Remaining Useful Life Estimation"**
+- **Live deployment:** https://battery-pdm-dashboard.appwrite.network
+- **Hardware node:** Raspberry Pi 5 (4 GB) monitoring a single 18650 cell (target: Samsung INR18650-25R; EVE ICR18650/26V mounted), `INA219` (I²C `0x40`, `0.1 Ω` R100 shunt), `DS18B20` (1-Wire `GPIO4`), `DHT11` (`GPIO17`, ambient temp only), TP4056 1.0 A CC-CV charger, resistive loads (`~1.8 Ω` / `10 Ω`), 4 A fuse, and Relay + `IRFZ44N` MOSFET hardware interlock.
+- **Strictly isolated ML tracks:**
+  1. **Track 1 (Fault Diagnosis):** Stage-0 limit rules + 1-RC electrical & lumped thermal physics residuals + CUSUM detector + RF/SVM/ANN isolation (v1 → v4 across 24,988 held-out twins; per-cell CUSUM calibration pending ≥ 14 clean rig cycles).
+  2. **Track 2 (SOH & RUL Prognostics):** Relative voltage-timing SOH (`0.50 pp` unseen-cell NASA LOBO error), deployed `TREND-W` (`W = 10 EFC`) own-trend forecaster with refusal codes (`HISTORY`, `TREND`, `TEMP`, `RANGE`), and matched 28-cell Samsung INR18650-25R LOCO proof (`ANN 23.1 EFC` vs `90.3 EFC` baseline, Wilcoxon `p = 3.8×10⁻⁶`).
 
-A single-cell 18650 Li-ion test rig (INA219 for voltage and current, DS18B20 for cell surface
-temperature, DHT11 for ambient temperature) is read by a **Raspberry Pi 5**. The Pi runs two
-separate ML tracks at the edge and uploads readings and predictions to **Appwrite**. This platform
-visualises them:
+## Verified Engineering Status (November 2026)
 
-1. **Fault diagnosis**: classification. Taxonomy review and public-dataset screening are completed;
-   6 candidate classes are under evaluation; the classifier is **not trained yet**.
-2. **Remaining Useful Life (RUL)**: regression, trained and tested **offline** on NASA PCoE aging data
-   with leave-one-battery-out validation. A Random Forest reduced MAE from 12.6 to 8.7 cycles versus a
-   trend baseline (3 cells, EOL 1.4 Ah).
+- **INA219 Lab Calibration:** Verified (`22 Nov 2026`, `n = 235` samples across 5 plateaus on a `47 Ω / 5 W` load). Voltage `R² = 0.99995` (MAE `266.6 → 28.6 mV`), Current `R² = 0.99958` (MAE `1.42 mA`), Ohm's law audit `R_eff = 49.04 ± 0.32 Ω` (`CV = 0.64%`).
+- **MATLAB-to-NumPy Edge Parity:** Verified (`≤ 1.14 × 10⁻¹²`).
+- **In Progress / Pending:** `DS18B20` ice-bath & water-bath calibration (`GPIO4`, ROM `28-3ce10457ba3b`), `DHT11` dry-air offset calibration (`GPIO17`), Samsung 25R rig cycling (`≥ 14` clean runs), on-cell CUSUM threshold calibration, and Raspberry Pi 5 hardware latency/memory benchmarks.
 
-Team: Radwan Yahia Mohamed and Amr Mousa. Academic supervision: Assiut University.
-The two models are kept separate in the data, types, services, routes and UI.
+## Routes
 
-**Source of truth:** the ISEF poster `docs/source/isef-poster-EBED-10.pdf` and the Business Model
-Canvas `docs/source/isef-bmc.pdf`. The website must never contradict the poster.
+| Route              | Purpose                                                                                                                                                                                                 |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/`                | Engineering landing page: compact hero + verified KPIs, interactive animated 4-stage workflow diagram, 3-tab benchmark showcase, industrial applications gallery, collapsible technical references      |
+| `/dashboard`       | Operating mode switcher: **Offline Dataset Replay (Verified)** (`NASA B0005` & `Samsung INR18650-25R`) and **Live Edge Station (Pi 5)** Appwrite ingestion standby                                      |
+| `/calibration`     | Verified INA219 calibration curves, before/after residual charts, 5-plateau summary table, OLS correction equations, Ohm's law audit, and pending DS18B20 / DHT11 slots (`src/data/calibrationData.ts`) |
+| `/fault-diagnosis` | Track 1 v1 → v4 progression, Stage-0 deterministic safety rules, E-CUI offline case study, live Appwrite fault log                                                                                      |
+| `/rul`             | Track 2 deployed TREND-W architecture, matched 25R proof, operator risk levels, refusal codes, capacity-fade replay                                                                                     |
+| `/models`          | Full offline RUL, SOH transfer, Fault v1 → v4, and MATLAB-to-NumPy parity benchmark tables                                                                                                              |
+| `/datasets`        | Dataset catalog (Samsung 25R Jeong 2025, NASA PCoE, multi-lab LODO pool, Fault cohorts + E-CUI, INA219 lab log) & pre-registered protocol                                                               |
+| `/business-model`  | Industrial commercialization roadmap (Stage S1 → S2 → S3)                                                                                                                                               |
+| `/settings`        | Live Appwrite connection ping, light/dark theme toggle, hardware station spec, verified local photography credits                                                                                       |
 
-> **Real vs. demo data.** Real content lives in typed files in `src/data/` and is labelled by status:
-> **Completed** (sensor calibration), **Offline result · NASA PCoE data** (RUL and health),
-> **In progress**, **Planned** and **Pending** (fault model, edge tests). Simulated data lives only in
-> `src/mock/` and every card fed by it shows a **"Demo data"** badge (live sensor stream, demo
-> predictions, illustrative capacity curve). Nothing is invented.
+## Tech Stack
 
----
+- **Next.js 16** (App Router, Turbopack, Cache Components) + **TypeScript (strict)**
+- **Tailwind CSS v4** + semantic design tokens in `src/styles/tokens.css`
+- **Motion (`motion/react`)** + **Recharts** + **lucide-react** + **shadcn/ui (Radix)**
+- **Appwrite Web SDK (`TablesDB` + `Realtime`)**
 
-## Pages
-
-| Route              | Page                                                                                                                                                                    |
-| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/`                | Landing: abstract, research problem and question, background, methods, hardware, materials, applications, SDGs, status, future directions, conclusion, team, references |
-| `/dashboard`       | Live monitoring: KPI row, live spline charts, device status                                                                                                             |
-| `/fault-diagnosis` | Track 1: pipeline status, 6 candidate classes, safety note, demo prediction card                                                                                        |
-| `/rul`             | Track 2: EOL thresholds (1.4 / 1.6 Ah), RUL as a range, demo gauge and capacity curve                                                                                   |
-| `/models`          | Offline RUL results (NASA data), health & transfer, planned fault evaluation, edge tests                                                                                |
-| `/datasets`        | Datasets & evaluation: datasets with status, evaluation protocol and metrics                                                                                            |
-| `/calibration`     | Completed sensor calibration: per-sensor cards, before/after charts, results table                                                                                      |
-| `/business-model`  | Business Model Canvas: S1→S2→S3 stages, the nine blocks, customer segments                                                                                              |
-| `/settings`        | Theme, Appwrite connection ping, device info, project info, image credits                                                                                               |
-
-Every platform route has a `loading.tsx` skeleton. There is also a styled 404 page.
-
-## Tech stack (and why)
-
-| Tool                                                                    | Why                                                                                                 |
-| ----------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| **Next.js 16** (App Router, Cache Components) + **TypeScript (strict)** | File-based routing, server components for static parts, typed end to end                            |
-| **Tailwind CSS v4**                                                     | Design tokens via `@theme`, so the whole theme lives in one CSS file                                |
-| **shadcn/ui** (Radix)                                                   | Accessible primitives (menus, sheet, tooltip, switch), restyled to the design system                |
-| **Recharts**                                                            | Composable SVG charts, heavily customised (spline + gradient, pill tooltip, dashed reference lines) |
-| **Motion**                                                              | Subtle, performant animations. Honours `prefers-reduced-motion`                                     |
-| **lucide-react**                                                        | Thin outlined icons (stroke 1.5)                                                                    |
-| **next/image**                                                          | Optimised, responsive, lazy-loaded images                                                           |
-| **Appwrite Web SDK**                                                    | Auth, TablesDB (database), Realtime and Storage in one cloud backend                                |
-| **ESLint + Prettier**                                                   | Consistent, lint-clean code (`prettier-plugin-tailwindcss` sorts classes)                           |
-
-## Design system
-
-The three reference screenshots live in `design-references/`. Only their **style** was used:
-
-- **Reference A** (`ref-a-analytics.png`): data viz. Spline charts with gradient fill, pill tooltip, dashed reference line, KPI row with dividers, progress bars, tinted-header tables, tablet icon rail.
-- **Reference B** (`ref-b-flux.png`): layout. Dark charcoal sidebar with a white active pill, lime badges and a lime promo card, light rounded content shell, huge bold titles, one dark feature card per page, hatched bar charts, dot matrix.
-- **Reference C** (`ref-c-mobile.png`): mobile and hero metrics. Floating circular bottom nav, huge thin numbers, dark score orb with dotted rings and floating chips, orange semicircle gauge, pill list items.
-
-**Tokens**: everything is in **`src/styles/tokens.css`** (colors, radii, spacing, shadows, type scale, motion), for light and dark.
-
-| Token                                      | Light                             | Dark                  |
-| ------------------------------------------ | --------------------------------- | --------------------- |
-| `--bg`                                     | `#E7E7E4`                         | `#111111`             |
-| `--surface`                                | `#FFFFFF`                         | `#1C1C1C`             |
-| `--ink` (sidebar / feature cards)          | `#1E1E1E` / `#232323`             | `#0A0A0A` / `#262628` |
-| `--lime` (highlight only, dark text on it) | `#D9F26B`                         | same                  |
-| `--lavender`                               | `#B8B0F5`                         | same                  |
-| `--indigo`                                 | `#3B3BD4`                         | `#7C7CF0`             |
-| `--ok` / `--warn` / `--fault`              | `#22A45D` / `#F2600C` / `#E5484D` | lightened             |
-
-Status colors also have AA-safe `-text` variants for small text. Typeface: **Plus Jakarta Sans**
-(next/font). Live numbers use `tabular-nums`. Cards are 26px radius, the shell is 32px, controls are pills.
-
-**Responsive:** ≥1280px dark sidebar · 768–1279px collapsible icon rail · <768px floating bottom
-nav plus a "More" sheet. Checked at 360, 390, 768, 1024, 1280, 1440 and 1920 px with no horizontal scroll.
-
-## Getting started
+## Local Development
 
 Requirements: Node.js 20+ and npm.
 
 ```bash
-git clone https://github.com/RadwanYahyaMohamed/battery-pdm-ai-platform.git
-cd battery-pdm-ai-platform
 npm install
-cp .env.example .env.local   # then edit if needed
-npm run dev                  # http://localhost:3000
-```
-
-Other scripts:
-
-```bash
+cp .env.example .env.local
+npm run dev          # http://localhost:3000
+npm run check        # tsc --noEmit && eslint && prettier --check .
 npm run build        # production build
-npm run start        # serve the production build
-npm run lint         # ESLint
-npm run typecheck    # tsc --noEmit
-npm run format       # Prettier (write)
-npm run check        # typecheck + lint + format check
 ```
 
-### Environment variables
+### Environment Variables
 
-| Variable                            | Example                            | Purpose                                                                         |
-| ----------------------------------- | ---------------------------------- | ------------------------------------------------------------------------------- |
-| `NEXT_PUBLIC_APPWRITE_ENDPOINT`     | `https://fra.cloud.appwrite.io/v1` | Appwrite API endpoint                                                           |
-| `NEXT_PUBLIC_APPWRITE_PROJECT_ID`   | `6ad3b32900096a76a144`             | Appwrite project                                                                |
-| `NEXT_PUBLIC_APPWRITE_PROJECT_NAME` | `"My first project"`               | Display only                                                                    |
-| `NEXT_PUBLIC_USE_MOCK_DATA`         | `true`                             | `true` = clearly-labelled demo data, `false` = read from Appwrite               |
-| `APPWRITE_API_KEY`                  | (unset)                            | **Future, server-only.** Put it only in `.env.local`. Never commit or expose it |
+| Variable                            | Purpose                                                                                           |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_APPWRITE_ENDPOINT`     | Appwrite Cloud API endpoint (`https://fra.cloud.appwrite.io/v1`)                                  |
+| `NEXT_PUBLIC_APPWRITE_PROJECT_ID`   | Appwrite project identifier (public client ID)                                                    |
+| `NEXT_PUBLIC_APPWRITE_PROJECT_NAME` | Appwrite project display name                                                                     |
+| `NEXT_PUBLIC_USE_MOCK_DATA`         | `true` = standby ingestion (Offline Replay default); `false` = live Appwrite ingestion & Realtime |
 
-`.env.local` is git-ignored. Only `.env.example` (public values) is committed.
+Never commit `.env.local` or server API keys (`APPWRITE_API_KEY`). Write-scoped API keys stay exclusively on the Raspberry Pi 5 uploader.
 
-### Appwrite setup
+## Deployment (Appwrite Sites)
 
-Already done in project **My first project** (`6ad3b32900096a76a144`):
-
-- Database `battery_pdm` with five tables, created exactly as in [`docs/appwrite-schema.md`](docs/appwrite-schema.md).
-  All tables are public **read-only** (`read("any")`). The browser cannot create, update or delete.
-- Web platforms (CORS): `localhost` and the deployed site domain.
-
-The **Settings** page pings Appwrite and shows whether the app can reach it.
-
-## Deployment
-
-**Live site:** https://battery-pdm-dashboard.appwrite.network (demo data)
-
-The site is hosted on **Appwrite Sites** (site ID `battery-pdm-dashboard`, project **My first project**),
-connected to this GitHub repository.
-
-### How auto-deploy works
-
-- Every push to **`main`** builds a new deployment and activates it automatically. Nothing else to do.
-- To push without deploying, put `[skip appwrite]` in the commit message.
-- Build settings: framework **Next.js** (SSR), runtime **Node 22**, install `npm install`,
-  build `npm run build`, output `./.next`.
-- Build logs: Appwrite Console → **Sites** → _Battery PdM dashboard_ → **Deployments** → click a deployment.
-
-### Site environment variables
-
-Set in Appwrite Console → **Sites** → _Battery PdM dashboard_ → **Settings** → **Environment variables**:
-
-| Variable                            | Value                                          |
-| ----------------------------------- | ---------------------------------------------- |
-| `NEXT_PUBLIC_APPWRITE_ENDPOINT`     | `https://fra.cloud.appwrite.io/v1`             |
-| `NEXT_PUBLIC_APPWRITE_PROJECT_ID`   | `6ad3b32900096a76a144`                         |
-| `NEXT_PUBLIC_APPWRITE_PROJECT_NAME` | `My first project`                             |
-| `NEXT_PUBLIC_USE_MOCK_DATA`         | `true` (the deployed site shows the demo data) |
-
-`NEXT_PUBLIC_*` values are baked in **at build time**. After changing one, you must **redeploy**
-(Deployments → ⋯ on the active deployment → **Redeploy**, or push a commit to `main`).
-Never add secrets as `NEXT_PUBLIC_*` variables.
-
-### Rolling back
-
-Appwrite Console → **Sites** → _Battery PdM dashboard_ → **Overview** → **Instant rollback** →
-choose an earlier _ready_ deployment → **Rollback**. This switches what visitors see instantly,
-without rebuilding or deleting anything.
-
-### Switching from demo data to real data (later)
-
-1. Make sure real rows exist: the Raspberry Pi uploader writes to `sensor_readings`
-   (and `fault_predictions`, `rul_estimates`, `devices`, `calibration_records`). Check them in
-   Appwrite Console → **Databases** → `battery_pdm` → each table → **Rows**.
-2. In the site's **Environment variables**, change `NEXT_PUBLIC_USE_MOCK_DATA` to `false`.
-3. **Redeploy** the active deployment (or push to `main`). The variable is only read at build time.
-4. Open the live site: the top bar shows **Live · Appwrite**, the "Demo data" badges disappear on
-   cards fed by Appwrite, and new readings appear on the dashboard without reloading (Realtime).
-5. To test locally first, set the same variable in `.env.local` and restart `npm run dev`.
-
-To go back to demo data, set the variable to `true` and redeploy (or use **Instant rollback**).
-Model-evaluation metrics and the capacity-fade curve keep their demo badge until real results
-are added to the code.
-
-## Folder structure
-
-```
-src/
-  app/
-    (platform)/            route group with the app shell
-      dashboard/ fault-diagnosis/ rul/ models/ datasets/ calibration/ business-model/ settings/
-        page.tsx, loading.tsx
-    page.tsx               landing
-    not-found.tsx, loading.tsx, layout.tsx, globals.css
-  components/
-    ui/                    shadcn/ui (restyled through tokens)
-    layout/                Sidebar, Rail, BottomNav, Topbar, PageHeader, PlatformShell, Brand, ThemeToggle
-    dashboard/             Panel, KpiRow, StatusDot, DemoBadge, ScoreOrb, DataTable, PillTabs, LiveDashboard …
-    charts/                SplineChart, HatchedBarChart, SemiGauge, DotMatrix, ProgressList
-    landing/               Hero, Abstract, Research*, Methods, Hardware, Materials, Applications, Outlook, Team, References …
-    business/              Business Model Canvas view
-    fault/ rul/ models/ datasets/ calibration/ settings/   page views (fault and RUL kept separate)
-  hooks/                   useService, useLiveReadings, useNow
-  lib/
-    appwrite.ts            the single Appwrite client (Client, Account, TablesDB, Storage, Realtime)
-    services/              typed data layer: readings, faults, rul, calibration, devices, health
-    config.ts nav.ts format.ts images.ts utils.ts
-  data/                    REAL content (typed): project.ts (poster text, materials, references),
-                           rul-results.ts, fault-plan.ts, calibration.ts, business-model.ts
-  mock/                    ALL demo data + the mock stream (delete in one step later)
-  styles/tokens.css        the whole theme
-  types/                   SensorReading, FaultPrediction, RulEstimate, CalibrationRecord, Device …
-public/images/{hero,sections,business,illustrations,placeholders}/
-design-references/
-docs/                      appwrite-schema.md, image-credits.md, source/ (ISEF poster + BMC PDFs)
-```
-
-**Data flow rule:** pages and components never import `appwrite` directly. They call
-`src/lib/services`, which return `{ data, source }`. `source === "mock"` makes the Demo badge
-appear automatically.
-
-## Images
-
-All photos are free-license (CC0, Public Domain Mark, CC BY 2.0, Unsplash License). Each license was verified on its
-source page. See [`docs/image-credits.md`](docs/image-credits.md). The credits are also shown on
-the Settings/About page. Placeholders mark where the real test-rig photos and team photos go.
-
-## Roadmap
-
-- [x] Create the Appwrite database and tables (done 2026-11-16)
-- [ ] Switch `NEXT_PUBLIC_USE_MOCK_DATA` to `false` once real measurements exist
-- [ ] Raspberry Pi 5 uploader (Python) writing `sensor_readings`, `fault_predictions`, `rul_estimates`
-- [x] Offline RUL and health results from the poster (done 2026-11-17)
-- [x] Sensor calibration results from the poster (done 2026-11-17); per-point readings still to add in `src/data/calibration.ts`
-- [ ] Fault classifier metrics (accuracy, macro-F1, balanced accuracy, confusion matrix) once trained
-- [ ] Real capacity-fade data from the rig (EOL thresholds are set: 1.4 Ah and 1.6 Ah)
-- [ ] Edge tests on the Pi 5: latency, throughput, memory (target: result within 2 s)
-- [ ] Real team and test-rig photos; supervisor name (`PROJECT.supervision.supervisor` in `src/data/project.ts`)
-- [ ] Authentication for admin actions (Appwrite Account)
-- [ ] Alerts / notifications on fault predictions
-- [ ] Data export (CSV) for the ISEF evidence pack
-- [x] Production deployment on Appwrite Sites, domain registered as a web platform (done 2026-11-16)
+Hosted on **Appwrite Sites** (`battery-pdm-dashboard`), connected to `main` on GitHub (`RadwanYahyaMohamed/battery-pdm-ai-platform`). Pushing to `main` triggers automatic Next.js SSR builds (Node 22, `npm install`, `npm run build`, output `./.next`).

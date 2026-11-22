@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 import { Brand } from "./brand";
 import { PromoIllustration } from "./promo-illustration";
 
-/** Desktop (≥1280px) dark sidebar, Reference B. */
+/** Desktop (≥1280px) dark sidebar. */
 export function Sidebar() {
   const pathname = usePathname();
   return (
@@ -47,19 +47,18 @@ export function Sidebar() {
         </ul>
       </nav>
 
-      {/* Lime promo card, Reference B */}
+      {/* Verified engineering status highlight card */}
       <div className="relative mt-4 overflow-hidden rounded-card bg-lime p-5 text-on-lime">
-        <p className="text-lg leading-tight font-bold tracking-tight">ISEF evidence</p>
-        <p className="mt-1.5 text-[13px] leading-snug text-on-lime/75">
-          Offline RUL error 8.7 vs 12.6 cycles (baseline). Calibration completed. Fault model and Pi
-          5 timing in progress.
+        <p className="text-lg leading-tight font-bold tracking-tight">Verified Benchmarks</p>
+        <p className="mt-1.5 text-[13px] leading-snug text-on-lime/80">
+          25R RUL 23.1 EFC (ANN) · INA219 R² 0.99995 (n=235) · NumPy parity ≤ 1.14e-12.
         </p>
         <PromoIllustration className="mx-auto my-2 h-24 w-auto" />
         <Link
-          href="/models"
-          className="flex h-12 items-center justify-center gap-1.5 rounded-pill bg-ink text-sm font-semibold text-on-ink transition-transform duration-150 hover:scale-[1.02] active:scale-[0.98]"
+          href="/calibration"
+          className="flex h-11 items-center justify-center gap-1.5 rounded-pill bg-ink text-sm font-semibold text-on-ink transition-transform duration-150 hover:scale-[1.02] active:scale-[0.98]"
         >
-          Open evaluation
+          Calibration Lab
           <ArrowUpRight aria-hidden className="size-4" strokeWidth={1.75} />
         </Link>
       </div>

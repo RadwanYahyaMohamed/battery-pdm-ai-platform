@@ -3,8 +3,8 @@ import type { Status } from "@/data/project";
 import { cn } from "@/lib/utils";
 
 /**
- * Companion to <DemoBadge>: marks content that is REAL (offline result, completed work)
- * or states its progress honestly (in progress, planned, pending).
+ * Companion to <DemoBadge>: marks verified offline results, lab-calibrated measurements,
+ * or explicitly states pending / in-progress engineering milestones.
  */
 export type EvidenceKind = Status | "offline";
 
@@ -16,37 +16,37 @@ const KINDS: Record<
     light: "bg-indigo-soft text-fg",
     dark: "bg-indigo text-on-indigo",
     icon: Database,
-    defaultLabel: "Offline result · NASA PCoE data",
+    defaultLabel: "Verified Offline Benchmark",
   },
   completed: {
     light: "bg-ok-soft text-ok-text",
     dark: "bg-ok text-ink",
     icon: CheckCircle2,
-    defaultLabel: "Completed",
+    defaultLabel: "Verified",
   },
   "partially-evidenced": {
     light: "bg-lime text-on-lime",
     dark: "bg-lime text-on-lime",
     icon: ShieldCheck,
-    defaultLabel: "Partially evidenced",
+    defaultLabel: "Pre-Deployment Verified",
   },
   "in-progress": {
     light: "bg-warn-soft text-warn-text",
     dark: "bg-warn text-ink",
     icon: Loader,
-    defaultLabel: "In progress",
+    defaultLabel: "In Progress",
   },
   planned: {
     light: "bg-surface-muted text-fg-muted",
     dark: "bg-ink-muted text-on-ink",
     icon: CircleDashed,
-    defaultLabel: "Planned",
+    defaultLabel: "Next Milestone",
   },
   "planned-verify": {
     light: "bg-surface-muted text-fg-muted",
     dark: "bg-ink-muted text-on-ink",
     icon: CircleDashed,
-    defaultLabel: "Planned / verify",
+    defaultLabel: "Scheduled",
   },
   pending: {
     light: "bg-surface-muted text-fg-muted",
@@ -71,7 +71,7 @@ export function EvidenceBadge({
   return (
     <span
       className={cn(
-        "inline-flex shrink-0 items-center gap-1 rounded-pill px-2.5 py-1 text-[11px] leading-none font-semibold tracking-wide whitespace-nowrap uppercase",
+        "inline-flex max-w-full shrink-0 items-center gap-1 rounded-pill px-2.5 py-1 text-[11px] leading-tight font-semibold tracking-wide whitespace-normal uppercase sm:whitespace-nowrap",
         tone === "dark" ? k.dark : k.light,
         className,
       )}

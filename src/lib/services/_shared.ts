@@ -8,9 +8,6 @@ export const result = <T>(data: T, source: DataSource = currentSource): ServiceR
   source,
 });
 
-/** Simulated network latency so loading states are visible with mock data. */
-export const mockDelay = (ms = 350) => new Promise((r) => setTimeout(r, ms));
-
 export const num = (v: unknown): number | null =>
   typeof v === "number" && Number.isFinite(v) ? v : null;
 

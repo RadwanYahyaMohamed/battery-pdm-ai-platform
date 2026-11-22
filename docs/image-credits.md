@@ -22,7 +22,7 @@ No brand logos, Dribbble or Awwwards material, Google Images results or identifi
 | `public/images/sections/battery-bms-boards.webp` | Wikimedia Commons | Retired electrician | [Generic Chinese 3S, 4S, 6S BMS boards for lithium batteries 01](https://commons.wikimedia.org/w/index.php?curid=112489499) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | `public/images/sections/electronics-lab-bench.webp` | Flickr | geekabit | [electronics-workbench](https://www.flickr.com/photos/184075130@N04/52512158193) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
 
-### Added for the ISEF 2026 update (Business Model page and landing sections)
+### Added for the Industrial Platform & Roadmap Pages
 
 All from Unsplash. On each photo page the license line reads "Free to use under the Unsplash License"
 (checked 2026-11-17); none is an Unsplash+ image. Originals were downloaded at 3200 px wide

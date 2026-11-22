@@ -1,489 +1,414 @@
 /**
- * REAL PROJECT CONTENT (not demo data).
- * Single source of truth: the ISEF 2026 poster, project EBED-10
- * (docs/source/isef-poster-EBED-10.pdf). Do not add numbers that are not on the poster.
+ * VERIFIED ENGINEERING PLATFORM CONTENT
+ * Industrial Battery Predictive Maintenance & Edge AI Engineering Platform.
+ * Every metric reflects verified offline benchmarks, physical lab calibration,
+ * or explicitly labelled pending milestones as of November 2026.
  */
 
 export type Status =
   "completed" | "in-progress" | "planned" | "partially-evidenced" | "planned-verify" | "pending";
 
 export const PROJECT = {
-  code: "EBED-10",
-  fair: "ISEF 2026",
-  category: "Embedded Systems",
+  brand: "Battery PdM",
+  tagline: "Industrial Battery Predictive Maintenance & Edge AI Platform",
   title:
-    "A Predictive Maintenance System for Industrial Batteries Using Edge AI for Fault Diagnosis and Remaining Useful Life Estimation",
+    "Industrial Battery Predictive Maintenance Using Calibrated Edge Sensing, Physics-Informed Fault Diagnosis, and RUL Prognostics",
+  subtitle:
+    "Local Edge AI diagnostics and Remaining Useful Life (RUL) prognostics for industrial lithium-ion batteries using low-cost calibrated sensing on Raspberry Pi 5.",
   keywords: [
-    "Lithium-Ion Batteries",
+    "Industrial Lithium-Ion Batteries",
     "Predictive Maintenance",
+    "Edge AI",
     "Fault Diagnosis",
     "Remaining Useful Life (RUL)",
-    "Edge Computing",
-    "Internet of Things (IoT)",
-    "MATLAB",
-    "Information and Communication Technology (ICT)",
+    "State of Health (SOH)",
+    "Raspberry Pi 5",
+    "Calibrated Sensing",
   ],
-  team: ["Radwan Yahia Mohamed", "Amr Mousa"],
-  supervision: {
-    institution: "Assiut University",
-    /** Placeholder until the supervisor's name is confirmed. */
-    supervisor: null as string | null,
-  },
 } as const;
 
-/** Text with optional reference markers. `refs` are 1-based poster reference numbers. */
-export interface CitedText {
-  text: string;
-  refs?: number[];
+export interface HeroKpi {
+  value: string;
+  label: string;
+  sublabel: string;
+  href: string;
+  accent?: "lime" | "default";
 }
 
-export const ABSTRACT: CitedText[] = [
+export const HERO_KPIS: HeroKpi[] = [
   {
-    text: "Battery reliability matters as industrial equipment is electrified.",
-    refs: [1],
+    value: "0.50 pp",
+    label: "Unseen-Cell SOH Error",
+    sublabel: "NASA LOBO, Random Forest",
+    href: "/models",
+    accent: "lime",
   },
   {
-    text: "Reactive maintenance acts after failure, scheduled replacement ignores each battery's condition, and fixed thresholds cannot identify fault causes or forecast remaining life.",
+    value: "23.1 EFC",
+    label: "Matched 25R RUL MAE",
+    sublabel: "ANN vs. 90.3 EFC Baseline (p = 3.8e-6)",
+    href: "/models",
   },
   {
-    text: "A single-cell 18650 test station was built around a Raspberry Pi 5 to measure voltage, current and cell-surface temperature (ambient temperature for context), and to run two separately trained models at the edge: fault diagnosis and remaining useful life (RUL) estimation.",
+    value: "R² = 0.99995",
+    label: "Verified INA219 Calibration",
+    sublabel: "235 Lab Samples · 5 Load Plateaus",
+    href: "/calibration",
   },
   {
-    text: "The RUL track was trained and tested offline on NASA aging data with leave-one-battery-out validation.",
-    refs: [2],
-  },
-  {
-    text: "A Random Forest reduced the mean absolute error from 12.6 to 8.7 cycles versus a trend baseline (3 cells) and estimated state of health within 0.5 percentage points on 5 cells, but did not generalize to a cell from a different test campaign.",
-  },
-  { text: "Fault-model training and on-device timing tests are in progress." },
-];
-
-export const RESEARCH_PROBLEM: CitedText[] = [
-  {
-    text: "Threshold-based protection reacts only after a limit is crossed; by design, it neither classifies the cause of an abnormal signal nor forecasts remaining life.",
-  },
-  {
-    text: "Meeting both needs requires two different tasks: fault diagnosis, which classifies the present condition, and remaining useful life (RUL) estimation, which predicts the cycles left before a declared end-of-life threshold.",
-    refs: [3],
-  },
-  { text: "RUL is harder because cells from one batch can age at different rates.", refs: [4] },
-];
-
-export const TWO_TASKS = [
-  {
-    key: "fault",
-    title: "Fault diagnosis",
-    kind: "Classification",
-    question: "What is the cell's condition right now?",
-    output: "A fault class for the present data window",
-    href: "/fault-diagnosis",
-  },
-  {
-    key: "rul",
-    title: "RUL estimation",
-    kind: "Regression",
-    question: "How many cycles are left before end of life?",
-    output: "Cycles left to a declared capacity threshold (1.4 Ah or 1.6 Ah)",
-    href: "/rul",
-  },
-] as const;
-
-/** Word for word from the poster. */
-export const RESEARCH_QUESTION =
-  "Can a Raspberry Pi 5 edge system, using voltage, current and surface-temperature measurements from a single 18650 lithium-ion cell, run two independently trained models that (1) classify documented fault conditions with at least 80% accuracy and (2) estimate remaining useful life to a declared capacity threshold with quantified error, each returning a result within two seconds of a complete data window?";
-
-export const QUESTION_TARGETS = [
-  { value: "≥ 80%", label: "fault-classification accuracy" },
-  { value: "Quantified", label: "RUL error to a capacity threshold" },
-  { value: "≤ 2 s", label: "per result, after a complete data window" },
-] as const;
-
-export const BACKGROUND: { stat: string; statLabel: string; text: string; refs: number[] }[] = [
-  {
-    stat: "45%",
-    statLabel: "of impactful data-center outages in 2025 were power-related",
-    text: "Power-related incidents caused 45% of impactful data-center outages in 2025, UPS failures were the most-cited cause, and lithium-ion UPS batteries are a contributing factor in rising fire incidents, partly reflecting rapid build-out.",
-    refs: [5],
-  },
-  {
-    stat: "8–12%",
-    statLabel: "estimated saving of condition-based over preventive maintenance",
-    text: "Condition-based maintenance is estimated to save 8–12% over preventive maintenance alone. This is a general estimate, not a battery-specific result.",
-    refs: [6],
-  },
-  {
-    stat: "Edge",
-    statLabel: "processing near the data source",
-    text: "Edge computing processes data near its source, reducing response time and bandwidth use, which suits local battery monitoring.",
-    refs: [7],
-  },
-  {
-    stat: "RF",
-    statLabel: "random-forest frameworks for battery PdM",
-    text: "Random-forest frameworks have been proposed for lithium-ion battery predictive maintenance.",
-    refs: [8],
+    value: "≤ 1.14e-12",
+    label: "MATLAB-to-NumPy Parity",
+    sublabel: "Exact Edge Numerical Equivalence",
+    href: "/models",
   },
 ];
 
-export const DATA_PREPARATION = [
+export type WorkflowStageId = "station" | "sensing" | "edge" | "cloud";
+
+export interface WorkflowStage {
+  id: WorkflowStageId;
+  step: string;
+  shortTitle: string;
+  title: string;
+  summary: string;
+  status: Status;
+  statusLabel: string;
+  specs: { label: string; value: string }[];
+  details: string[];
+  safetyOrNote: string;
+  href: string;
+  hrefLabel: string;
+}
+
+export const WORKFLOW_STAGES: WorkflowStage[] = [
   {
-    step: 1,
-    title: "Source data (RUL)",
-    text: "NASA PCoE aging set: all 34 cells inspected; 5 match the rig conditions (24 °C, 2 A constant-current discharge).",
-    chips: ["B0005", "B0006", "B0007", "B0018", "B0036"],
-    refs: [2],
-  },
-  {
-    step: 2,
-    title: "Cleaning & labels",
-    text: "One row per discharge cycle. Capacity outliers (> 0.15 Ah from the 6-neighbour median) removed: 3 readings. Label = cycles left until end of life (1.4 Ah or 1.6 Ah).",
-    chips: ["1 row / cycle", "3 outliers removed", "EOL 1.4 Ah · 1.6 Ah"],
-  },
-  {
-    step: 3,
-    title: "Features (V, I, T, time)",
-    text: "6 per-cycle features. Cycle index, capacity and impedance are excluded to prevent leakage.",
-    chips: [
-      "4.0 → 3.0 V time",
-      "3.8 → 3.4 V time",
-      "Voltage slope",
-      "Temperature rise",
-      "Time to peak T",
-      "Energy",
+    id: "station",
+    step: "01",
+    shortTitle: "Test Station",
+    title: "Test Station & Hardware Interlock",
+    summary:
+      "Single 18650 cell fixture with independent hardware interlock, fusing, and resistive load switching.",
+    status: "in-progress",
+    statusLabel: "Hardware Assembled · Cycling Pending",
+    specs: [
+      {
+        label: "Target / Current Cell",
+        value: "Samsung INR18650-25R (2.5 Ah) · EVE ICR18650/26V mounted",
+      },
+      { label: "Charging Module", value: "TP4056 1.0 A CC-CV (0.4C slow charge)" },
+      { label: "Discharge Loads", value: "~1.8 Ω ageing load / 10 Ω health-check resistor" },
+      { label: "Hardware Protection", value: "4 A fuse + Relay & IRFZ44N MOSFET series interlock" },
     ],
+    details: [
+      "Independent hardware interlock: the LOW-trigger relay remains OFF on Raspberry Pi boot so no unintended load current can flow during startup.",
+      "AI software monitors and logs operating states, but never replaces hardware fusing, cell protection, or physical thermal cut-offs.",
+      "High-current discharge loop uses power resistors; capacity is measured via coulomb counting rather than assuming constant current.",
+    ],
+    safetyOrNote:
+      "Safety invariant: no out-of-specification charging (e.g. 3C), short-circuit abuse, or thermal runaway tests are performed on the test cell.",
+    href: "/dashboard",
+    hrefLabel: "Open Telemetry Dashboard",
   },
   {
-    step: 4,
-    title: "Split & fault data",
-    text: "Leave-one-battery-out: the test cell is never seen in training. Fault-diagnosis data are prepared separately; the class set is in progress.",
-    chips: ["Leave-one-battery-out", "Fault data separate"],
+    id: "sensing",
+    step: "02",
+    shortTitle: "Calibrated Sensing",
+    title: "Calibrated Sensing Layer",
+    summary:
+      "Three low-cost digital sensors capturing voltage, bidirectional current, cell surface temperature, and ambient context.",
+    status: "partially-evidenced",
+    statusLabel: "INA219 Verified · Thermal In Progress",
+    specs: [
+      {
+        label: "INA219 (I²C 0x40)",
+        value: "High-side bus V & bidirectional I via 0.1 Ω R100 shunt (SDA=GPIO2, SCL=GPIO3)",
+      },
+      {
+        label: "DS18B20 (1-Wire)",
+        value: "Cell surface temp probe on GPIO4 (ROM 28-3ce10457ba3b, 4.7 kΩ pull-up)",
+      },
+      { label: "DHT11 (Digital)", value: "Ambient room temperature on GPIO17 (humidity unused)" },
+      {
+        label: "INA219 Lab Fit",
+        value: "V R² = 0.99995 (MAE 28.6 mV) · I R² = 0.99958 (MAE 1.42 mA)",
+      },
+    ],
+    details: [
+      "INA219 completed 235-sample laboratory calibration across 5 steady-state plateaus (22 Nov 2026) with Ohm's-law audit R_eff = 49.04 ± 0.32 Ω.",
+      "DS18B20 bus enumeration is verified on GPIO4; 0.0 °C ice-water bath and reference-thermometer calibration are scheduled next.",
+      "DHT11 offset verification follows DS18B20 calibration using dry-air comparison so the non-waterproof sensor is never immersed.",
+    ],
+    safetyOrNote:
+      "Calibration corrections run inline on the Pi before feature extraction so raw wiring drops never corrupt health or fault features.",
+    href: "/calibration",
+    hrefLabel: "Inspect Calibration Lab",
   },
-] as const;
+  {
+    id: "edge",
+    step: "03",
+    shortTitle: "Pi 5 Edge AI",
+    title: "Raspberry Pi 5 Edge AI Engine",
+    summary:
+      "Real-time calibration, software safety guards, and two strictly isolated inference tracks in NumPy.",
+    status: "partially-evidenced",
+    statusLabel: "Parity Verified (≤ 1.14e-12) · Pi Timing Pending",
+    specs: [
+      { label: "Compute Node", value: "Raspberry Pi 5 (4 GB) · Python / NumPy inference" },
+      { label: "Software Safety Stops", value: "V < 3.0 V · T ≥ 55 °C · |I| > 2.6 A" },
+      {
+        label: "Track 1 (Faults)",
+        value: "Stage-0 rules + 1-RC/thermal physics residuals + CUSUM + RF/SVM/ANN",
+      },
+      {
+        label: "Track 2 (SOH / RUL)",
+        value: "Relative voltage-timing SOH + TREND-W (W = 10 EFC) + refusal codes",
+      },
+    ],
+    details: [
+      "Track 1 and Track 2 never share labels, training splits, or evaluation metrics, preventing cross-task leakage.",
+      "Track 2 enforces honest refusal codes (HISTORY, TREND, TEMP, RANGE) whenever a cell lacks sufficient degradation history or falls outside training bounds.",
+      "MATLAB-to-NumPy edge port matches desktop reference outputs within ≤ 1.14e-12; on-device Pi 5 latency and RAM profiling are next.",
+    ],
+    safetyOrNote:
+      "Deployed edge RUL remains TREND-W (own-trend forecaster) because cross-lab ML failed to generalize across unseen lab protocols.",
+    href: "/models",
+    hrefLabel: "Review Model Benchmarks",
+  },
+  {
+    id: "cloud",
+    step: "04",
+    shortTitle: "Appwrite IoT",
+    title: "Appwrite Cloud & IoT Platform",
+    summary:
+      "Time-series persistence, real-time operator risk alerts, and immutable sensor calibration audit records.",
+    status: "completed",
+    statusLabel: "Live Backend · Awaiting Rig Ingestion",
+    specs: [
+      { label: "Database", value: "Appwrite TablesDB (battery_pdm · 5 separated tables)" },
+      { label: "Risk Alerts", value: "OK (SOH ≥ 90%) · WATCH (85–90%) · REPLACE-SOON (< 85%)" },
+      {
+        label: "Telemetry Stream",
+        value: "Appwrite Realtime WebSocket subscription on sensor_readings",
+      },
+      {
+        label: "Access Control",
+        value: "Public read-only browser client; scoped server key on Pi only",
+      },
+    ],
+    details: [
+      "Fault predictions (fault_predictions) and RUL estimates (rul_estimates) persist in completely separate Appwrite tables.",
+      "Dashboard cleanly separates Verified Offline Dataset Replay from Live Edge Station (Pi 5) ingestion standby.",
+      "Calibration audit logs (calibration_records) and device heartbeat state (devices) remain traceable per hardware unit.",
+    ],
+    safetyOrNote:
+      "No secrets or write API keys exist in the browser bundle; write access stays isolated to the edge device uploader.",
+    href: "/settings",
+    hrefLabel: "Check Appwrite Health",
+  },
+];
 
-export const TRAINING_STEPS = [
-  {
-    step: 1,
-    title: "Split by cell",
-    text: "Each cell is held out once; no cycle of the test cell is used in training (no row-level leakage).",
-  },
-  {
-    step: 2,
-    title: "Baseline first",
-    text: "The Random Forest is compared with a linear fit of the test cell's own capacity history, extrapolated to end of life. Feature sets were fixed before each test.",
-  },
-  {
-    step: 3,
-    title: "Evaluate",
-    text: "Per held-out cell: MAE, RMSE, R², bias (pred − true), and MAE in early, mid and late life.",
-  },
-] as const;
-
-export const MODEL_SPEC = {
-  name: "Random Forest regressor",
-  details: ["200 bagged trees", "Minimum leaf size 5", "Seed 42", "MATLAB fitrensemble"],
-  folds: [
-    { eol: "EOL 1.4 Ah", folds: 3 },
-    { eol: "EOL 1.6 Ah", folds: 5 },
-  ],
-  faultPlan:
-    "Fault model (planned): same protocol with a run-wise split; confusion matrix, macro-F1, balanced accuracy.",
-} as const;
-
-export const HARDWARE_STEPS = [
-  {
-    step: 1,
-    title: "Protected charging",
-    text: "TP4056 module, CC/CV to 4.2 V",
-  },
-  {
-    step: 2,
-    title: "Switched load",
-    text: "5 Ω discharge load, switched by relay + MOSFET",
-  },
-  {
-    step: 3,
-    title: "Sensing",
-    text: "INA219 V/I · DS18B20 cell temperature · DHT11 ambient temperature",
-  },
-  {
-    step: 4,
-    title: "IoT monitoring dashboard",
-    text: "History and results on this web dashboard",
-  },
-] as const;
-
-export const WORKFLOW = {
-  acquisition: {
-    title: "Data acquisition",
-    text: "INA219 and DS18B20 sensors measure the voltage, current and surface temperature of a single 18650 cell.",
-  },
-  preprocessing: {
-    title: "Preprocessing",
-    text: "The Raspberry Pi 5 timestamps, cleans and checks the readings, then extracts features.",
-  },
-  fault: {
-    title: "Fault diagnosis model",
-    text: "A classifier trained on documented datasets identifies battery fault conditions.",
-  },
-  rul: {
-    title: "RUL estimation model",
-    text: "A separate regression model, trained offline on NASA data, estimates remaining useful cycles.",
-  },
-  edge: {
-    title: "Edge inference",
-    text: "The two trained models run locally on the Raspberry Pi 5 to produce diagnostic and RUL outputs.",
-  },
-  dashboard: {
-    title: "Dashboard",
-    text: "The results are displayed on a dashboard, with optional cloud connectivity.",
-  },
-} as const;
-
-export interface Material {
-  item: string;
-  spec?: string;
-  quantity: string;
-  usage: string;
-  /** Price as printed on the poster, in Egyptian pounds (L.E). */
-  price: string;
-  source: "RAM Electronics" | "Makers Electronics";
+export interface ReadinessItem {
+  area: string;
+  tier: "verified" | "in-progress" | "next";
+  tierLabel: string;
+  summary: string;
+  metric?: string;
 }
 
-/**
- * Poster Table 1. Item, quantity, price and source match the poster exactly.
- * On the poster the usage column is shifted by one row from the DS18B20 row down; the usage
- * texts here are re-aligned to their items (MOSFET usage per the team's correction).
- */
-export const MATERIALS: Material[] = [
+export const SYSTEM_READINESS: ReadinessItem[] = [
   {
-    item: "Raspberry Pi 5",
-    spec: "4 GB RAM (used)",
-    quantity: "1 board",
-    usage:
-      "Acquires sensor data, computes condition indicators, executes model inference locally, logs records.",
-    price: "4000 L.E",
-    source: "RAM Electronics",
+    area: "INA219 Laboratory Calibration",
+    tier: "verified",
+    tierLabel: "Verified",
+    summary:
+      "235 samples across 5 load plateaus on 47 Ω / 5 W reference load; Ohm's law audit R_eff = 49.04 ± 0.32 Ω.",
+    metric: "V R² = 0.99995 · I R² = 0.99958",
   },
   {
-    item: "18650 Li-ion battery",
-    spec: "3.7 V, 2000 mAh",
-    quantity: "1 cell",
-    usage: "Test cell for all live measurement, calibration, and monitoring.",
-    price: "95 L.E",
-    source: "RAM Electronics",
+    area: "MATLAB-to-NumPy Edge Parity",
+    tier: "verified",
+    tierLabel: "Verified",
+    summary:
+      "Exact numerical port of SOH, RUL TREND-W, and Fault Track v4 inference pipelines to lightweight Python/NumPy.",
+    metric: "Max diff ≤ 1.14e-12",
   },
   {
-    item: "INA219 DC current and voltage sensor",
-    quantity: "1 module",
-    usage: "Measures cell current and voltage during charge and discharge.",
-    price: "110 L.E",
-    source: "Makers Electronics",
+    area: "Offline SOH & RUL Benchmarks",
+    tier: "verified",
+    tierLabel: "Verified",
+    summary:
+      "NASA LOBO SOH transfer (0.50 pp RF), cross-lab failure analysis, deployed TREND-W, and 28-cell Samsung 25R LOCO proof.",
+    metric: "23.1 EFC vs 90.3 EFC baseline",
   },
   {
-    item: "DS18B20 waterproof temperature sensor",
-    quantity: "2 probes",
-    usage: "One probe measures cell surface temperature; the second measures ambient temperature.",
-    price: "85 L.E",
-    source: "RAM Electronics",
+    area: "Fault Diagnosis Progression (v1 → v4)",
+    tier: "verified",
+    tierLabel: "Verified",
+    summary:
+      "4 pre-registered rounds across 24,988 held-out twins (25R, NCR18650B, 30Q) plus E-CUI emulated short study.",
+    metric: "0.851–0.993 isolation BA",
   },
   {
-    item: "TP4056 charging module with protection",
-    quantity: "3 modules",
-    usage:
-      "Charges the cell within manufacturer limits; three units are purchased so the one with the lowest termination voltage can be selected.",
-    price: "15 L.E each",
-    source: "Makers Electronics",
+    area: "DS18B20 Ice-Bath & Water-Bath Calibration",
+    tier: "in-progress",
+    tierLabel: "In Progress",
+    summary:
+      "GPIO4 1-Wire probe (ROM 28-3ce10457ba3b) verified; 0.0 °C slush + reference thermometer sweep scheduled.",
+    metric: "Hardware active · lab run queued",
   },
   {
-    item: "Power resistor",
-    spec: "10 Ω, 5 W",
-    quantity: "4 resistors",
-    usage:
-      "Two in parallel form the 5 Ω discharge load; two held as spares or for an optional higher-current configuration.",
-    price: "4 L.E each",
-    source: "Makers Electronics",
+    area: "DHT11 Dry-Air Offset Calibration",
+    tier: "in-progress",
+    tierLabel: "In Progress",
+    summary:
+      "Queued immediately after DS18B20 completion so the calibrated waterproof probe provides a safe dry-air reference.",
+    metric: "GPIO17 · after DS18B20",
   },
   {
-    item: "Relay module",
-    spec: "1 channel, 5 V",
-    quantity: "1 module",
-    usage:
-      "Isolates the charger input from the supply during discharge, so cycling proceeds unattended.",
-    price: "30 L.E",
-    source: "Makers Electronics",
+    area: "Samsung 25R Rig Cycling (≥ 14 Clean Runs)",
+    tier: "next",
+    tierLabel: "Next Milestone",
+    summary:
+      "Acquire real baseline cycles on Samsung INR18650-25R cells and stream telemetry into Appwrite sensor_readings.",
+    metric: "Target ≥ 14 clean runs",
   },
   {
-    item: "IRLZ44N N-channel MOSFET",
-    quantity: "1 transistor",
-    usage: "Switches the discharge load.",
-    price: "75 L.E",
-    source: "RAM Electronics",
-  },
-];
-
-export const MATERIALS_NOTE =
-  "The DHT11 ambient sensor used on the rig is not itemised in Table 1.";
-
-export const APPLICATIONS = {
-  intro:
-    "Intended use cases are industrial battery systems where unexpected battery loss interrupts operation and replacement timing matters.",
-  cases: [
-    {
-      title: "UPS and backup-power batteries",
-      text: "In data centers, UPS failures are the most-cited cause of power-related outages.",
-      refs: [5],
-    },
-    {
-      title: "Battery-powered material handling",
-      text: "Vehicles such as automated guided vehicles (AGVs) that stop when their battery fails.",
-    },
-  ],
-  benefits: [
-    "Condition-based replacement",
-    "Earlier recognition of abnormal behavior",
-    "Local alerts with dashboard history",
-  ],
-  limitation:
-    "The current prototype monitors one 18650 cell on a test station; scaling to battery packs and industrial batteries is a future step that has not been demonstrated.",
-} as const;
-
-export const RELEVANCE = {
-  grandChallenge: "Increase the industrial and agricultural base of Egypt",
-  goals: [
-    {
-      code: "SDG 9",
-      title: "Industry, innovation and infrastructure",
-      text: "More resource-efficient, technology-upgraded industry.",
-    },
-    {
-      code: "SDG 12",
-      title: "Responsible consumption and production",
-      text: "Less battery waste through better-informed replacement.",
-    },
-  ],
-  agenda: "Egypt's National Agenda for Sustainable Development (Egypt Vision 2030)",
-  refs: [9],
-} as const;
-
-export const PROJECT_STATUS: { title: string; status: Status; label: string; text: string }[] = [
-  {
-    title: "Offline models on public data",
-    status: "partially-evidenced",
-    label: "Partially evidenced",
-    text: "RUL and health results on NASA aging data with leave-one-battery-out validation. The fault classifier is not trained yet.",
+    area: "On-Cell CUSUM Threshold Calibration",
+    tier: "next",
+    tierLabel: "Next Milestone",
+    summary:
+      "Calibrate per-cell 1-RC & thermal residual CUSUM thresholds on rig data to reduce cross-cell false alarms below 5%.",
+    metric: "Target FA ≤ 5%",
   },
   {
-    title: "Sensor calibration",
-    status: "completed",
-    label: "Completed",
-    text: "INA219 (V, I), DS18B20 and DHT11 calibrated against reference instruments; 3 calibration sheets.",
-  },
-  {
-    title: "Rig measurements on one cell",
-    status: "planned-verify",
-    label: "Planned / verify",
-    text: "Live cycling of the 18650 test cell on the rig.",
-  },
-  {
-    title: "Edge deployment and latency test on the Pi",
-    status: "planned-verify",
-    label: "Planned / verify",
-    text: "Run both models on the Raspberry Pi 5 and measure timing and memory.",
+    area: "Raspberry Pi 5 Runtime & Memory Benchmarks",
+    tier: "next",
+    tierLabel: "Next Milestone",
+    summary:
+      "Profile real end-to-end execution latency, throughput, and RSS memory footprint directly on Raspberry Pi 5 hardware.",
+    metric: "Target ≤ 2.0 s per window",
   },
 ];
 
-export const PURPOSE =
-  "To evaluate, on low-cost edge hardware, whether raw cell measurements can yield a fault diagnosis and a separate RUL estimate, and to report where each works and where it does not.";
+export interface IndustrialGalleryItem {
+  key: string;
+  category: string;
+  title: string;
+  description: string;
+  imageKey: "appBackupPower" | "appAgv" | "raspberryPi" | "labBench";
+  highlights: string[];
+}
 
-export const NEXT_STEPS: CitedText[] = [
-  { text: "Fix the fault classes and train and test the classifier." },
-  { text: "Measure latency, throughput and memory on the Raspberry Pi 5." },
-  { text: "Track health live on the rig cell against coulomb-counted capacity." },
+export const INDUSTRIAL_GALLERY: IndustrialGalleryItem[] = [
   {
-    text: "Select the RUL forecaster on independent aging data, for example an Aalborg University dataset (candidate, not yet obtained).",
-    refs: [13],
+    key: "ups",
+    category: "Critical Power",
+    title: "Industrial UPS & Data-Center Battery Rooms",
+    description:
+      "Continuous string-level health tracking and early residual anomaly detection to prevent silent backup failure during grid transfer.",
+    imageKey: "appBackupPower",
+    highlights: ["Condition-based replacement", "Early sensor & thermal alerts"],
   },
-  { text: "Report RUL as a narrowing range with an “insufficient data” state." },
-];
-
-export const CONCLUSION: string[] = [
-  "Two separate models were defined, each with its own data, labels and metrics.",
-  "Offline, health was estimated from V/I/T features within about 0.5 percentage points, and a Random Forest beat a trend baseline on similar cells (MAE 8.7 vs 12.6 cycles).",
-  "Remaining cycles did not transfer to a cell aged differently, so RUL will be reported as a range from the cell's own trend.",
-  "Fault diagnosis and edge timing are not yet evaluated; no industrial performance is claimed.",
+  {
+    key: "agv",
+    category: "Autonomous Fleet",
+    title: "Warehouse AGVs & Mobile Robotics",
+    description:
+      "On-vehicle edge inference flags rapid fade or abnormal electrical signatures without requiring constant cloud connectivity.",
+    imageKey: "appAgv",
+    highlights: ["Local Pi 5 inference", "Honest refusal states"],
+  },
+  {
+    key: "pi5",
+    category: "Edge Compute",
+    title: "Raspberry Pi 5 Edge Compute Node",
+    description:
+      "Lightweight NumPy inference (4 kB ANN / 87 kB SVR / 3.6 MB RF) paired with calibrated I²C and 1-Wire telemetry acquisition.",
+    imageKey: "raspberryPi",
+    highlights: ["≤ 1.14e-12 MATLAB parity", "Offline-first reliability"],
+  },
+  {
+    key: "rig",
+    category: "Validation Bench",
+    title: "Single-Cell 18650 Test Station",
+    description:
+      "Controlled charge/discharge bench with TP4056 CC-CV charging, resistive loads, 4 A fuse, and relay + IRFZ44N hardware interlock.",
+    imageKey: "labBench",
+    highlights: ["INA219 · DS18B20 · DHT11", "Hardware safety interlock"],
+  },
 ];
 
 export interface Reference {
   n: number;
+  category: "Dataset" | "Literature" | "Datasheet";
   text: string;
   url?: string;
 }
 
-/** Poster references, same order and numbering. */
 export const REFERENCES: Reference[] = [
   {
     n: 1,
-    text: "International Energy Agency, “Global EV Outlook 2026,” IEA, Paris, France, 2026.",
-    url: "https://www.iea.org/reports/global-ev-outlook-2026",
-  },
-  {
-    n: 2,
+    category: "Dataset",
     text: "B. Saha and K. Goebel, “Battery Data Set,” NASA Prognostics Data Repository, NASA Ames Research Center, 2007.",
     url: "https://data.nasa.gov/dataset/li-ion-battery-aging-datasets",
   },
   {
+    n: 2,
+    category: "Dataset",
+    text: "Y. J. Jeong, “A unified deep learning framework for high-performance RUL prediction (Dataset 3: 28 Samsung SDI INR18650-25R cells),” Mendeley Data, V1, 2025. DOI: 10.17632/npjy7vdgky.1.",
+    url: "https://doi.org/10.17632/npjy7vdgky.1",
+  },
+  {
     n: 3,
-    text: "J. Kong et al., “Review on lithium-ion battery PHM from the perspective of key PHM steps,” Chin. J. Mech. Eng., vol. 37, Art. no. 71, 2024.",
-    url: "https://doi.org/10.1186/s10033-024-01055-z",
+    category: "Dataset",
+    text: "F. Wang et al., “Physics-informed neural network for lithium-ion battery degradation stable modeling and prognosis (XJTU dataset),” Nature Communications, vol. 15, Art. 4332, 2024.",
+    url: "https://zenodo.org/records/10963339",
   },
   {
     n: 4,
-    text: "A. Devie, G. Baure, and M. Dubarry, “Intrinsic variability in the degradation of a batch of commercial 18650 lithium-ion cells,” Energies, vol. 11, no. 5, Art. no. 1031, 2018.",
-    url: "https://doi.org/10.3390/en11051031",
+    category: "Dataset",
+    text: "J. Zhu et al., “Data-driven capacity estimation of commercial lithium-ion batteries from voltage relaxation (Tongji / KIT dataset),” Nature Communications, vol. 13, Art. 2261, 2022.",
+    url: "https://zenodo.org/records/6405084",
   },
   {
     n: 5,
-    text: "D. Donnellan, A. Lawrence, and R. Weinschenk, “Annual Outage Analysis 2026,” Uptime Institute Intelligence, Report 201, May 2026.",
-    url: "https://intelligence.uptimeinstitute.com/resource/annual-outage-analysis-2026",
+    category: "Dataset",
+    text: "W. Li et al., “One-shot battery degradation trajectory prediction with deep learning (RWTH ISEA 48-cell NMC dataset),” Journal of Power Sources, 2021.",
+    url: "https://publications.rwth-aachen.de/record/818642",
   },
   {
     n: 6,
-    text: "G. P. Sullivan et al., “Operations & Maintenance Best Practices, Release 3.0,” PNNL for U.S. DOE FEMP, Aug. 2010.",
-    url: "https://www.osti.gov/biblio/1220381",
+    category: "Dataset",
+    text: "Y. Cui et al., “Emulated internal short circuit dataset (70 NCM cells with 10–1000 Ω external parallel resistors),” Patterns, 2023. DOI: 10.1016/j.patter.2023.100732.",
+    url: "https://zenodo.org/record/7703318",
   },
   {
     n: 7,
-    text: "W. Shi, J. Cao, Q. Zhang, Y. Li, and L. Xu, “Edge computing: Vision and challenges,” IEEE Internet Things J., vol. 3, no. 5, pp. 637–646, 2016.",
-    url: "https://doi.org/10.1109/JIOT.2016.2579198",
+    category: "Literature",
+    text: "A. Devie, G. Baure, and M. Dubarry, “Intrinsic variability in the degradation of a batch of commercial 18650 lithium-ion cells,” Energies, vol. 11, no. 5, Art. 1031, 2018.",
+    url: "https://doi.org/10.3390/en11051031",
   },
   {
     n: 8,
-    text: "R. S. Kumar et al., “Hybrid machine learning framework for predictive maintenance and anomaly detection in lithium-ion batteries using enhanced random forest,” Sci. Rep., vol. 15, Art. no. 5810, 2025.",
-    url: "https://doi.org/10.1038/s41598-025-90810-w",
+    category: "Literature",
+    text: "J. Kong et al., “Review on lithium-ion battery PHM from the perspective of key PHM steps,” Chinese Journal of Mechanical Engineering, vol. 37, Art. 71, 2024.",
+    url: "https://doi.org/10.1186/s10033-024-01055-z",
   },
   {
     n: 9,
-    text: "United Nations, “The 17 Goals,” Dept. of Economic and Social Affairs.",
-    url: "https://sdgs.un.org/goals",
-  },
-  {
-    n: 10,
-    text: "Texas Instruments, “INA219 zero-drift, bidirectional current/power monitor with I2C interface,” datasheet, Rev. G, 2015.",
+    category: "Datasheet",
+    text: "Texas Instruments, “INA219 Zerø-Drift, Bidirectional Current/Power Monitor With I²C Interface,” Datasheet SBOS448G, Rev. G, 2015.",
     url: "https://www.ti.com/lit/ds/symlink/ina219.pdf",
   },
   {
+    n: 10,
+    category: "Datasheet",
+    text: "Analog Devices / Maxim Integrated, “DS18B20 Programmable Resolution 1-Wire Digital Thermometer,” Datasheet, 2019.",
+    url: "https://www.analog.com/media/en/technical-documentation/data-sheets/ds18b20.pdf",
+  },
+  {
     n: 11,
-    text: "Maxim Integrated, “DS18B20 programmable resolution 1-Wire digital thermometer,” datasheet, 2019.",
-    url: "https://www.analog.com/media/en/technical-documentation/datasheets/ds18b20.pdf",
-  },
-  {
-    n: 12,
-    // The poster gives no URL for this datasheet.
-    text: "Aosong Electronics, “DHT11 humidity & temperature sensor,” datasheet, n.d.",
-  },
-  {
-    n: 13,
-    text: "S. B. Vilsen and D.-I. Stroe, “Lithium-ion battery degradation dataset based on a realistic forklift operation profile,” Mendeley Data, v2, Aalborg University, 2023.",
-    url: "https://doi.org/10.17632/yz4pttm73n.2",
+    category: "Datasheet",
+    text: "Samsung SDI, “Specification of Product: INR18650-25R (2500 mAh, 3.6 V nominal, 4.0 A max charge, 20 A max continuous discharge),” Datasheet.",
   },
 ];

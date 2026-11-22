@@ -1,10 +1,9 @@
-/** Track 1: fault identification. Never mixed with RUL (see rul.ts). */
+/** Track 1: Fault Identification. Never mixed with Track 2 RUL (see rul.ts). */
 import { Query } from "appwrite";
 import type { FaultPrediction, ModelName, ServiceResult } from "@/types";
 import { appwriteConfig, tablesDB } from "@/lib/appwrite";
 import { USE_MOCK_DATA } from "@/lib/config";
-import { mockFaultPredictions } from "@/mock";
-import { asRaw, mockDelay, num, result, type RawRow } from "./_shared";
+import { asRaw, num, result, type RawRow } from "./_shared";
 
 function toFault(row: RawRow): FaultPrediction {
   return {
@@ -19,15 +18,17 @@ function toFault(row: RawRow): FaultPrediction {
 
 export async function getFaultPredictions(limit = 20): Promise<ServiceResult<FaultPrediction[]>> {
   if (USE_MOCK_DATA) {
-    await mockDelay();
-    return result(mockFaultPredictions().slice(0, limit));
+    return result([], "mock");
   }
   const res = await tablesDB.listRows({
     databaseId: appwriteConfig.databaseId,
     tableId: appwriteConfig.tables.faultPredictions,
     queries: [Query.orderDesc("timestamp"), Query.limit(limit)],
   });
-  return result(res.rows.map((r) => toFault(asRaw(r))));
+  return result(
+    res.rows.map((r) => toFault(asRaw(r))),
+    "appwrite",
+  );
 }
 
 export async function getLatestFaultPrediction(): Promise<ServiceResult<FaultPrediction | null>> {

@@ -1,29 +1,22 @@
 /**
- * Business Model Canvas content, from the team's ISEF 2026 BMC
- * (docs/source/isef-bmc.pdf). Wording kept as on the canvas; only the mentors line
- * now reads "STEM school mentors". This is a PROPOSED model: no customers, partners or
- * revenue exist yet.
+ * Industrial Deployment & Commercialization Roadmap (Business Model Canvas).
+ * Proposed model: no commercial customers, partners, or revenue exist yet.
  */
 
 export type Stage = "S1" | "S1–S2" | "S2" | "S2–S3" | "S3";
 export type BmcStatus = "Current" | "Potential" | "Proposed" | "Demonstrated" | "Expected";
 
 export interface BmcItem {
-  /** Bold lead-in, if any (e.g. "Data acquisition"). */
   lead?: string;
   text: string;
   stage?: Stage;
-  /** Put the stage pill after the text instead of after the lead-in. */
   stageEnd?: boolean;
-  /** Separator between lead-in and text (default ": "). */
   sep?: string;
 }
 
 export interface BmcGroup {
-  /** Optional sub-heading with a status word (e.g. "Current (academic, not commercial)"). */
   heading?: string;
   status?: BmcStatus;
-  /** Plain paragraph shown instead of / before a list. */
   paragraph?: string;
   items?: BmcItem[];
 }
@@ -44,12 +37,13 @@ export interface BmcBlock {
 }
 
 export const STAGES: { code: "S1" | "S2" | "S3"; title: string; current?: boolean }[] = [
-  { code: "S1", title: "Prototype validation", current: true },
-  { code: "S2", title: "Pilot deployment" },
-  { code: "S3", title: "Commercial expansion" },
+  { code: "S1", title: "Bench & Edge Validation", current: true },
+  { code: "S2", title: "Industrial Pilot Deployment" },
+  { code: "S3", title: "Commercial Fleet Expansion" },
 ];
 
-export const PROPOSED_NOTE = "Proposed model: no customers, partners or revenue yet.";
+export const PROPOSED_NOTE =
+  "Proposed industrial commercialization model: currently in Stage S1 (engineering & bench validation). No commercial customers or revenue exist yet.";
 
 export const BMC: Record<BmcBlock["key"], BmcBlock> = {
   partners: {
@@ -57,13 +51,12 @@ export const BMC: Record<BmcBlock["key"], BmcBlock> = {
     title: "Key Partnerships",
     groups: [
       {
-        heading: "Current (academic, not commercial)",
+        heading: "Current (technical validation)",
         status: "Current",
         items: [
           {
-            lead: "University supervision",
-            text: "(Assiut University) and STEM school mentors",
-            sep: " ",
+            lead: "Independent lab & engineering advisors",
+            text: "metrology verification, electrical safety review, and dataset benchmarking",
           },
         ],
       },
@@ -73,33 +66,29 @@ export const BMC: Record<BmcBlock["key"], BmcBlock> = {
         items: [
           {
             lead: "Li-ion battery & UPS suppliers",
-            text: "cell datasheets and aging data; sales channel",
+            text: "cell datasheets, aging data, and retrofit channel partnerships",
           },
           {
-            lead: "Industrial sites",
-            text: "pilot access to real duty cycles",
+            lead: "Industrial facility operators",
+            text: "pilot access to real UPS and backup duty cycles",
             stage: "S2",
             stageEnd: true,
           },
           {
             lead: "Battery maintenance firms",
-            text: "installation and field service",
+            text: "field installation, calibration, and preventive service",
             stage: "S2–S3",
             stageEnd: true,
           },
           {
-            lead: "AGV makers & integrators",
-            text: "fleet access, bundling",
+            lead: "AGV & mobile robotics integrators",
+            text: "fleet telemetry access and hardware bundling",
             stage: "S3",
             stageEnd: true,
           },
           {
-            lead: "Universities & test labs",
-            text: "independent validation and aging data (e.g. Aalborg University, suggested; not yet contacted)",
-          },
-          {
-            lead: "Cloud / IoT providers",
-            text: "hosted dashboard and secure telemetry, only where sites allow it",
+            lead: "Cloud / IoT infrastructure providers",
+            text: "hosted Appwrite telemetry and operator alert routing where site policy permits",
           },
         ],
       },
@@ -112,29 +101,45 @@ export const BMC: Record<BmcBlock["key"], BmcBlock> = {
       {
         items: [
           {
-            lead: "Data acquisition",
+            lead: "Calibrated acquisition",
             stage: "S1",
-            text: "V, I, T logging on the Pi 5 with data-quality checks",
-          },
-          { lead: "Sensor calibration", stage: "S1", text: "INA219, DS18B20, DHT11" },
-          {
-            lead: "RUL model",
-            stage: "S1",
-            text: "developed and evaluated offline; next, improve generalization on independent aging data",
+            text: "V, I, T logging on Raspberry Pi 5 with hardware interlock and software stops",
           },
           {
-            lead: "Fault diagnosis",
+            lead: "Sensor metrology",
             stage: "S1",
-            text: "taxonomy and dataset screening done; class selection and training in progress",
+            text: "INA219 verified (235 samples); DS18B20 ice-bath & DHT11 dry-air calibration in progress",
+          },
+          {
+            lead: "RUL & SOH prognostics",
+            stage: "S1",
+            text: "NASA LOBO SOH + matched Samsung 25R LOCO proof + TREND-W own-trend edge forecaster",
+          },
+          {
+            lead: "Fault diagnosis (v1–v4)",
+            stage: "S1",
+            text: "Stage-0 guards + 1-RC/thermal physics residuals + CUSUM calibration on ≥ 14 clean rig runs",
           },
           {
             lead: "Edge deployment",
             stage: "S1",
-            text: "inference on the Pi 5; measure latency and memory",
+            text: "NumPy edge parity verified (≤ 1.14e-12); on-device Pi 5 latency/memory profiling next",
           },
-          { lead: "Dashboard", stage: "S1–S2", text: "history, alerts, health reports" },
-          { lead: "Pilot installation", stage: "S2", text: "per-battery baseline on site" },
-          { lead: "Scale-up", stage: "S3", text: "multi-cell hardware, safety certification" },
+          {
+            lead: "IoT Platform",
+            stage: "S1–S2",
+            text: "Appwrite persistence, risk alerts, calibration audit trail",
+          },
+          {
+            lead: "Pilot installation",
+            stage: "S2",
+            text: "on-site per-string baseline and CUSUM calibration",
+          },
+          {
+            lead: "Scale-up",
+            stage: "S3",
+            text: "multi-cell sensing, industrial enclosure, safety certification",
+          },
         ],
       },
     ],
@@ -145,28 +150,40 @@ export const BMC: Record<BmcBlock["key"], BmcBlock> = {
     groups: [
       {
         paragraph:
-          "Problem: backup batteries fail without warning or are replaced while still healthy; alarms protect but cannot explain causes or forecast life.",
+          "Industrial backup and mobile-fleet batteries fail without warning or are replaced early on rigid calendars; basic BMS alarms protect hardware but cannot isolate fault causes or forecast remaining life.",
         items: [
           {
-            lead: "Early abnormality detection",
-            text: "flags abnormal conditions and probable type (in development)",
+            lead: "Physics-informed fault isolation",
+            text: "Stage-0 limits + 1-RC/thermal residuals + CUSUM + ML classification",
           },
-          { lead: "Health & RUL", text: "remaining life as a range for replacement planning" },
-          { lead: "Condition-based maintenance", text: "instead of fixed calendars" },
-          { lead: "Edge inference on site", text: "no continuous cloud link needed" },
-          { lead: "Retrofit add-on", text: "independent of the battery vendor" },
+          {
+            lead: "Honest SOH & RUL prognostics",
+            text: "remaining life as a 5–95% interval with explicit refusal codes (HISTORY / TREND / TEMP / RANGE)",
+          },
+          {
+            lead: "Condition-based maintenance",
+            text: "replaces blind calendar swaps with measured cell health",
+          },
+          {
+            lead: "Local edge inference",
+            text: "runs on-site on Raspberry Pi 5 without constant cloud dependency",
+          },
+          {
+            lead: "Vendor-agnostic retrofit",
+            text: "monitors existing battery strings independently of BMS vendor",
+          },
         ],
       },
       {
-        heading: "Demonstrated (offline, NASA data)",
+        heading: "Demonstrated (verified offline & lab)",
         status: "Demonstrated",
         paragraph:
-          "Health within ≈ 0.5 percentage points; RUL error 8.7 vs 12.6 cycles (baseline) on similar cells; not yet transferable to differently aged cells.",
+          "Unseen-cell SOH within 0.50 pp (NASA LOBO); matched 28-cell Samsung 25R RUL MAE 23.1 EFC (ANN) vs 90.3 EFC baseline (p = 3.8e-6); INA219 lab calibration R² = 0.99995 (n = 235); NumPy parity ≤ 1.14e-12.",
       },
       {
-        heading: "Expected (to verify in pilots)",
+        heading: "Expected (to verify in field pilots)",
         status: "Expected",
-        paragraph: "Fewer unplanned outages and premature replacements.",
+        paragraph: "Fewer unplanned UPS/AGV outages and lower battery replacement waste.",
       },
     ],
   },
@@ -176,9 +193,15 @@ export const BMC: Record<BmcBlock["key"], BmcBlock> = {
     groups: [
       {
         items: [
-          { lead: "Assisted onboarding", text: "installation, calibration, baseline cycles" },
-          { lead: "Dashboard", text: "alerts, periodic health reports" },
-          { lead: "Support contract", text: "remote updates" },
+          {
+            lead: "Assisted onboarding",
+            text: "sensor installation, bench calibration, and baseline cycling",
+          },
+          {
+            lead: "Operator platform",
+            text: "risk alerts (OK / WATCH / REPLACE-SOON) and health audit logs",
+          },
+          { lead: "Maintenance contract", text: "remote model calibration and firmware updates" },
           { lead: "Co-development pilots", text: "", stage: "S2" },
         ],
       },
@@ -193,17 +216,21 @@ export const BMC: Record<BmcBlock["key"], BmcBlock> = {
           {
             lead: "Beachhead",
             stage: "S2",
-            text: "industrial sites with Li-ion UPS or backup power for critical loads, without per-battery analytics",
+            text: "industrial sites with Li-ion UPS or backup power for critical loads lacking per-battery analytics",
           },
           {
-            lead: "Payer",
-            text: "plant maintenance / facility manager; operations and safety leads influence; technicians use it",
+            lead: "Decision makers",
+            text: "plant reliability / facility managers; operations & safety leads influence; maintenance technicians operate",
           },
-          { lead: "Next", stage: "S2–S3", text: "battery maintenance service providers" },
+          {
+            lead: "Next",
+            stage: "S2–S3",
+            text: "industrial battery maintenance & UPS service contractors",
+          },
           {
             lead: "Future",
             stage: "S3",
-            text: "Li-ion AGV and forklift fleets; data centres (incumbent systems, high entry bar)",
+            text: "warehouse AGV and autonomous mobile robot fleets; enterprise data centers",
           },
         ],
       },
@@ -215,19 +242,23 @@ export const BMC: Record<BmcBlock["key"], BmcBlock> = {
     groups: [
       {
         items: [
-          { lead: "Demonstrations", stage: "S1", text: "ISEF and industry events" },
+          {
+            lead: "Technical demonstrations",
+            stage: "S1",
+            text: "engineering showcases and live replay benchmarks",
+          },
           {
             lead: "Direct B2B pilots",
             stage: "S2",
-            text: "with plant maintenance teams",
+            text: "with industrial reliability and facility teams",
             sep: " ",
           },
           {
-            lead: "Resellers / installers",
+            lead: "Channel integrators",
             stage: "S2–S3",
-            text: "maintenance providers, UPS integrators",
+            text: "UPS service providers and electrical contractors",
           },
-          { lead: "OEM bundling", stage: "S3", text: "AGV integrators" },
+          { lead: "OEM bundling", stage: "S3", text: "AGV and mobile robotics manufacturers" },
         ],
       },
     ],
@@ -240,20 +271,25 @@ export const BMC: Record<BmcBlock["key"], BmcBlock> = {
         heading: "Proposed — no revenue or pricing yet",
         status: "Proposed",
         items: [
-          { lead: "One-time", text: "monitoring hardware + installation and calibration fee" },
           {
-            lead: "Recurring (core)",
-            text: "subscription per monitored battery or string (dashboard, alerts, reports, model updates)",
+            lead: "One-time hardware & commissioning",
+            text: "edge sensing node + calibration and installation fee",
           },
-          { lead: "Annual licence", text: "on-premise software for sites without cloud" },
           {
-            lead: "Service contracts",
+            lead: "Recurring monitoring subscription",
+            text: "per monitored battery string (platform alerts, health reports, model updates)",
+          },
+          {
+            lead: "On-premise annual license",
+            text: "air-gapped local deployment for restricted facilities",
+          },
+          {
+            lead: "Paid pilot & enterprise SLAs",
             sep: "; ",
-            text: "paid pilots and enterprise packages",
+            text: "field calibration and fleet integration packages",
             stage: "S2–S3",
             stageEnd: true,
           },
-          { lead: "R&D grants", text: "", stage: "S1" },
         ],
       },
     ],
@@ -265,25 +301,30 @@ export const BMC: Record<BmcBlock["key"], BmcBlock> = {
       {
         items: [
           {
-            lead: "R&D, one-time",
+            lead: "R&D & bench validation",
             stage: "S1",
-            text: "components and test cells, MATLAB licence, sensor calibration, safety testing",
+            text: "test cells, calibrated sensing hardware, offline training compute, safety interlock components",
           },
           {
-            lead: "Product engineering",
+            lead: "Productization",
             stage: "S2–S3",
-            text: "industrial sensors, enclosure, fusing and protection, multi-cell scaling, electrical-safety certification",
+            text: "industrial-grade sensors, enclosures, multi-cell isolation, electrical safety certification",
           },
-          { lead: "Per-unit cost of goods", text: "edge computer, sensors, enclosure, wiring" },
-          { lead: "Deployment", text: "installation, calibration, site visits, training" },
           {
-            lead: "Recurring operations",
-            text: "support, model updates, hosting where cloud is used",
+            lead: "Unit BOM",
+            text: "edge compute node, current/voltage/thermal sensing, harnessing",
           },
-          { lead: "Go-to-market", text: "demonstrations, pilots, documentation" },
           {
-            lead: "Main cost driver",
-            text: "field service grows with installed sites; the subscription must cover each site's cost to serve",
+            lead: "Deployment",
+            text: "site commissioning, reference calibration, operator training",
+          },
+          {
+            lead: "Operations",
+            text: "Appwrite cloud hosting, remote diagnostics, model maintenance",
+          },
+          {
+            lead: "Primary cost driver",
+            text: "field commissioning scales with installed sites; recurring subscription must cover service cost",
           },
         ],
       },
@@ -296,29 +337,25 @@ export const BMC: Record<BmcBlock["key"], BmcBlock> = {
       {
         items: [
           {
-            lead: "Hardware",
-            text: "Raspberry Pi 5 (4 GB) edge unit; INA219 (V, I), DS18B20 (cell temperature), DHT11 (ambient); single-cell 18650 test rig with protected charging",
+            lead: "Edge & sensing stack",
+            text: "Raspberry Pi 5 (4 GB), lab-calibrated INA219 (V/I), DS18B20 (cell T), DHT11 (ambient T), hardware relay + IRFZ44N interlock",
           },
           {
-            lead: "Models & data",
-            text: "Random Forest RUL model (offline, NASA aging data); fault-diagnosis model in development; screened fault datasets",
+            lead: "Verified models & benchmarks",
+            text: "MATLAB-to-NumPy SOH/RUL (TREND-W + 25R ANN/RF/SVR/Ensemble) and Fault Track v4 physics-residual + CUSUM pipeline",
           },
           {
-            lead: "Software",
-            text: "edge acquisition and inference pipeline; web IoT dashboard",
+            lead: "Platform software",
+            text: "Next.js 16 engineering platform integrated with Appwrite TablesDB and Realtime",
           },
           {
-            lead: "People",
-            text: "battery, machine-learning and embedded-systems skills; academic supervision",
+            lead: "Engineering methodology",
+            text: "strict track isolation, cell-wise pre-registered splits, independent metrology verification, honest refusal logic",
           },
           {
-            lead: "Know-how",
-            text: "two-model pipeline (diagnosis and RUL kept separate), sensor calibration procedure, leakage-safe validation",
-          },
-          {
-            lead: "Still needed",
+            lead: "Required for scale",
             stage: "S2–S3",
-            text: "pilot site access, multi-cell hardware, certification know-how, B2B sales",
+            text: "industrial pilot access, multi-cell pack hardware, safety certification, B2B field service",
           },
         ],
       },

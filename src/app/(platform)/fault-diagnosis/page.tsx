@@ -2,14 +2,14 @@ import type { Metadata } from "next";
 import { PageHeader } from "@/components/layout/page-header";
 import { FaultView } from "@/components/fault/fault-view";
 
-export const metadata: Metadata = { title: "Fault diagnosis" };
+export const metadata: Metadata = { title: "Fault Diagnosis" };
 
 export default function FaultDiagnosisPage() {
   return (
     <>
       <PageHeader
-        title="Fault Diagnosis"
-        subtitle="Track 1: classifying the cell's present condition. Taxonomy review and dataset screening are completed; class selection is in progress; the classifier is not trained yet. Kept fully separate from RUL estimation."
+        title="Fault Diagnosis (Track 1)"
+        subtitle="Pre-registered v1 → v4 physics-informed residual & CUSUM progression across 24,988 held-out twins (Samsung 25R, NCR18650B, Samsung 30Q). Kept strictly separate from RUL prognostics."
       />
       <FaultView />
     </>

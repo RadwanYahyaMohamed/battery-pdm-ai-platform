@@ -9,16 +9,25 @@ export function Footer() {
       <div className="rounded-shell bg-ink p-6 text-on-ink sm:p-10">
         <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-xl">
-            <p className="text-[clamp(1.75rem,1.2rem+2vw,3rem)] leading-[1.04] font-bold tracking-[-0.04em] text-balance">
-              Explore the research platform.
+            <p className="text-[clamp(1.65rem,1.1rem+1.8vw,2.6rem)] leading-[1.06] font-bold tracking-[-0.035em] text-balance">
+              Inspect verified offline telemetry &amp; INA219 calibration data.
             </p>
-            <Link
-              href="/dashboard"
-              className="mt-6 inline-flex h-12 items-center gap-2 rounded-pill bg-lime px-6 font-semibold text-on-lime transition-transform hover:scale-[1.03]"
-            >
-              Open the dashboard <ArrowRight aria-hidden className="size-4" />
-            </Link>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Link
+                href="/dashboard"
+                className="inline-flex h-11 items-center gap-2 rounded-pill bg-lime px-5 text-sm font-semibold text-on-lime transition-transform hover:scale-[1.02]"
+              >
+                Explore Dashboard <ArrowRight aria-hidden className="size-4" />
+              </Link>
+              <Link
+                href="/calibration"
+                className="inline-flex h-11 items-center rounded-pill bg-ink-muted px-5 text-sm font-semibold text-on-ink transition-colors hover:bg-on-ink/15"
+              >
+                Calibration Lab
+              </Link>
+            </div>
           </div>
+
           <nav aria-label="Platform pages">
             <ul className="grid grid-cols-2 gap-x-8 gap-y-2 text-sm">
               {PLATFORM_NAV_ITEMS.map((n) => (
@@ -34,10 +43,12 @@ export function Footer() {
             </ul>
           </nav>
         </div>
-        <div className="mt-10 flex flex-col gap-3 border-t border-on-ink/10 pt-6 text-xs text-on-ink-muted sm:flex-row sm:items-center sm:justify-between">
+
+        <div className="mt-8 flex flex-col gap-3 border-t border-on-ink/10 pt-5 text-xs text-on-ink-muted sm:flex-row sm:items-center sm:justify-between">
           <Brand />
           <p>
-            ISEF 2026 · Project EBED-10 · Photos: free-license, see{" "}
+            Industrial Battery Predictive Maintenance &amp; Edge AI Platform · Verified local
+            photography:{" "}
             <Link href="/settings" className="underline underline-offset-2 hover:text-on-ink">
               image credits
             </Link>

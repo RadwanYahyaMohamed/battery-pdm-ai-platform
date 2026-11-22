@@ -4,61 +4,60 @@ import { AppProviders } from "@/components/providers/app-providers";
 import "./globals.css";
 
 const jakarta = Plus_Jakarta_Sans({
-  variable: "--font-jakarta",
   subsets: ["latin"],
+  variable: "--font-jakarta",
   weight: ["300", "400", "500", "600", "700", "800"],
   display: "swap",
 });
 
-const SITE_TITLE = "Battery PdM · Edge AI for Fault Diagnosis and RUL · ISEF 2026 (EBED-10)";
+const SITE_TITLE = "Battery PdM · Industrial Battery Predictive Maintenance & Edge AI";
 const SITE_DESCRIPTION =
-  "ISEF 2026 research project EBED-10: a predictive maintenance system for industrial batteries using edge AI on a Raspberry Pi 5 for fault diagnosis and remaining useful life (RUL) estimation.";
+  "Industrial Battery Predictive Maintenance & Edge AI Engineering Platform: calibrated INA219/DS18B20/DHT11 sensing on Raspberry Pi 5, physics-informed fault diagnosis, and RUL prognostics.";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://battery-pdm-dashboard.appwrite.network"),
   title: {
     default: SITE_TITLE,
-    template: "%s · Battery PdM · ISEF 2026 (EBED-10)",
+    template: "%s · Battery PdM",
   },
   description: SITE_DESCRIPTION,
   keywords: [
-    "ISEF 2026",
-    "EBED-10",
-    "Embedded Systems",
-    "Lithium-ion batteries",
-    "Predictive maintenance",
-    "Fault diagnosis",
-    "Remaining useful life",
-    "Edge computing",
+    "Industrial Lithium-ion Batteries",
+    "Predictive Maintenance",
+    "Edge AI",
+    "Fault Diagnosis",
+    "Remaining Useful Life",
+    "State of Health",
     "Raspberry Pi 5",
-    "IoT",
+    "INA219 Calibration",
+    "UPS Backup Power",
+    "Warehouse AGVs",
   ],
-  authors: [{ name: "Radwan Yahia Mohamed" }, { name: "Amr Mousa" }],
   openGraph: {
-    type: "website",
-    siteName: "Battery PdM",
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
-    locale: "en_US",
+    siteName: "Battery PdM",
+    type: "website",
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
   },
 };
 
 export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#e7e7e4" },
     { media: "(prefers-color-scheme: dark)", color: "#111111" },
   ],
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={jakarta.variable} suppressHydrationWarning>
-      <body>
+      <body className="min-h-dvh antialiased">
         <AppProviders>{children}</AppProviders>
       </body>
     </html>

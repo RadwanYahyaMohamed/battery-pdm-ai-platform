@@ -1,27 +1,29 @@
 import Link from "next/link";
 import {
+  AlertTriangle,
   ArrowRight,
   BarChart3,
   Cpu,
-  FlaskConical,
   HeartPulse,
   Lightbulb,
-  ListChecks,
+  ShieldAlert,
   Sigma,
-  Target,
   Timer,
 } from "lucide-react";
 import {
-  EDGE_TESTS,
-  EVIDENCE,
+  CROSS_LAB_FINDINGS,
+  EDGE_BENCHMARKS,
   HEALTH_TRANSFER,
-  OFFLINE_SOURCE_LABEL,
-  RUL_DIRECT,
-  RUL_EOL16,
-  RUL_SUMMARY,
+  OFFLINE_25R_LABEL,
+  OFFLINE_NASA_LABEL,
+  RUL_DIRECT_NASA,
+  RUL_NASA_EOL16,
+  SAMSUNG_25R_META,
+  SAMSUNG_25R_RESULTS,
   type DirectRow,
+  type Samsung25rRow,
 } from "@/data/rul-results";
-import { FAULT_EVALUATION } from "@/data/fault-plan";
+import { ECUI_CASE_STUDY, FAULT_EVALUATION, FAULT_PROGRESSION } from "@/data/fault-plan";
 import { RESPONSE_TIME_TARGET_S } from "@/lib/config";
 import { fmtSigned } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -29,13 +31,48 @@ import { Panel } from "@/components/dashboard/panel";
 import { DataTable, type Column } from "@/components/dashboard/data-table";
 import { EvidenceBadge } from "@/components/dashboard/evidence-badge";
 import { PairedBarChart } from "@/components/charts/paired-bar-chart";
-import { Cite } from "@/components/landing/cite";
 import { DivergingBars } from "./diverging-bars";
 
-const offline = <EvidenceBadge kind="offline" label={OFFLINE_SOURCE_LABEL} />;
-const offlineDark = <EvidenceBadge kind="offline" label={OFFLINE_SOURCE_LABEL} tone="dark" />;
+const samsungColumns: Column<Samsung25rRow>[] = [
+  {
+    key: "model",
+    header: "Model",
+    hideOnCard: true,
+    cell: (r) => <span className="font-semibold">{r.model}</span>,
+  },
+  {
+    key: "mae",
+    header: "MAE (EFC)",
+    align: "right",
+    cell: (r) => <span className="num font-semibold">{r.maeEfc.toFixed(1)}</span>,
+  },
+  {
+    key: "bias",
+    header: "Bias (EFC)",
+    align: "right",
+    cell: (r) => <span className="num">{fmtSigned(r.biasEfc, 1)}</span>,
+  },
+  {
+    key: "r2",
+    header: "R²",
+    align: "right",
+    cell: (r) => <span className="num">{r.r2 !== null ? r.r2.toFixed(2) : "—"}</span>,
+  },
+  {
+    key: "size",
+    header: "Size",
+    align: "right",
+    cell: (r) => <span className="num text-fg-muted">{r.modelSize}</span>,
+  },
+  {
+    key: "latency",
+    header: "Desktop Latency",
+    align: "right",
+    cell: (r) => <span className="num text-fg-muted">{r.desktopLatencyMs}</span>,
+  },
+];
 
-const directColumns: Column<DirectRow>[] = [
+const nasaColumns: Column<DirectRow>[] = [
   {
     key: "cell",
     header: "Held-out cell",
@@ -61,12 +98,6 @@ const directColumns: Column<DirectRow>[] = [
     cell: (r) => <span className="num font-semibold">{r.rfMae.toFixed(1)}</span>,
   },
   {
-    key: "rmse",
-    header: "RF RMSE",
-    align: "right",
-    cell: (r) => <span className="num">{r.rfRmse.toFixed(1)}</span>,
-  },
-  {
     key: "r2",
     header: "RF R²",
     align: "right",
@@ -74,135 +105,95 @@ const directColumns: Column<DirectRow>[] = [
   },
   {
     key: "bias",
-    header: "RF bias",
+    header: "RF Bias",
     align: "right",
     cell: (r) => <span className="num">{r.biasText ?? fmtSigned(r.rfBias ?? 0, 1)}</span>,
   },
 ];
 
 export function ModelsView() {
-  const directRows = [...RUL_DIRECT.rows, RUL_DIRECT.mean];
+  const nasaDirectRows = [...RUL_DIRECT_NASA.rows, RUL_DIRECT_NASA.mean];
 
   return (
     <div className="flex flex-col gap-10">
-      {/* Headline result */}
-      <section aria-labelledby="headline" className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        <div className="relative flex flex-col overflow-hidden rounded-card bg-lime p-card text-on-lime shadow-1 lg:col-span-4">
-          <div className="flex flex-wrap items-center gap-2">
-            <Sigma aria-hidden className="size-5" strokeWidth={1.5} />
-            <h2 id="headline" className="font-semibold">
-              RUL error, Random Forest
-            </h2>
-          </div>
-          <p className="mt-6 flex items-baseline gap-2">
-            <span className="num text-hero-metric leading-[0.85] font-extralight tracking-tighter">
-              8.7
-            </span>
-            <span className="text-xl">cycles</span>
-          </p>
-          <p className="mt-4 max-w-xs text-sm text-on-lime/80">
-            Mean absolute error over 3 held-out cells (EOL 1.4 Ah), versus{" "}
-            <strong className="font-semibold">12.6 cycles</strong> for a linear trend baseline.
-          </p>
-          <p className="mt-auto pt-5">
-            <span className="inline-flex rounded-pill bg-ink px-3.5 py-2 text-xs font-semibold text-on-ink">
-              {OFFLINE_SOURCE_LABEL}
-            </span>
-          </p>
-        </div>
-
-        <Panel
-          title="RUL metrics summary"
-          icon={ListChecks}
-          badge={offline}
-          menu={false}
-          className="lg:col-span-8"
-        >
-          <p className="-mt-1 mb-4 text-sm text-fg-muted">
-            Mean of 3 leave-one-battery-out folds, EOL 1.4 Ah, 6 features.
-          </p>
-          <dl className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 xl:grid-cols-3">
-            {RUL_SUMMARY.map((m) => (
-              <div key={m.metric} className="rounded-inner bg-surface-muted p-4">
-                <dt className="text-xs text-fg-muted">{m.metric}</dt>
-                <dd className="mt-1">
-                  <span className="num text-xl font-semibold tracking-tight">{m.rf}</span>
-                  {m.baseline && (
-                    <span className="num ml-2 text-sm text-fg-muted">baseline {m.baseline}</span>
-                  )}
-                  {"note" in m && (
-                    <span className="mt-1 block text-xs text-fg-muted">{m.note}</span>
-                  )}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </Panel>
-      </section>
-
-      {/* A. Direct estimation */}
-      <section aria-labelledby="a" className="flex flex-col gap-5">
-        <TrackHeading id="a" kicker="RUL · A" title="Direct estimation (EOL 1.4 Ah)" />
+      {/* Section A: Matched 28-Cell Samsung INR18650-25R Proof */}
+      <section aria-labelledby="samsung-25r" className="flex flex-col gap-5">
+        <TrackHeading
+          id="samsung-25r"
+          kicker="Track 2 · Matched Cohort"
+          title="Samsung INR18650-25R (28-Cell LOCO Proof)"
+        />
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+          <div className="flex flex-col justify-between rounded-card bg-lime p-card text-on-lime shadow-1 lg:col-span-4">
+            <div className="flex items-center gap-2">
+              <Sigma aria-hidden className="size-5" strokeWidth={1.6} />
+              <p className="font-semibold">Best Matched-Cohort Model (ANN)</p>
+            </div>
+            <p className="mt-5 flex items-baseline gap-2">
+              <span className="num text-hero-metric leading-[0.85] font-extralight tracking-tighter">
+                23.1
+              </span>
+              <span className="text-xl font-medium">EFC</span>
+            </p>
+            <p className="mt-4 text-sm text-on-lime/85">
+              MAE across <strong>1,849 rows</strong> (28 held-out Samsung 25R cells, R² = 0.89, 4 kB
+              model, 0.013 ms desktop latency) versus <strong>90.3 EFC</strong> linear baseline (
+              {SAMSUNG_25R_META.winRate}, Wilcoxon p = 3.8×10⁻⁶).
+            </p>
+            <p className="mt-5">
+              <span className="inline-flex rounded-pill bg-ink px-3.5 py-2 text-xs font-semibold text-on-ink">
+                {OFFLINE_25R_LABEL}
+              </span>
+            </p>
+          </div>
+
           <Panel
-            title="Per held-out cell"
-            icon={Sigma}
-            badge={offline}
+            title="All 6 Evaluated Systems (Same-Lab LOCO)"
+            icon={BarChart3}
+            badge={<EvidenceBadge kind="offline" label="Jeong 2025 · Dataset 3" />}
             menu={false}
-            className="lg:col-span-7"
+            className="lg:col-span-8"
           >
             <DataTable
-              columns={directColumns}
-              rows={directRows}
-              rowKey={(r) => r.cell}
-              cardTitle={(r) => <span className="num">{r.cell}</span>}
-              caption="RUL direct estimation per held-out cell, EOL 1.4 Ah, 6 features, leave-one-battery-out"
+              columns={samsungColumns}
+              rows={SAMSUNG_25R_RESULTS}
+              rowKey={(r) => r.model}
+              cardTitle={(r) => <span className="font-semibold">{r.model}</span>}
+              caption="Samsung INR18650-25R leave-one-cell-out RUL errors in EFC across 1,849 rows"
             />
-            <p className="mt-4 text-xs text-fg-muted">
-              All errors in cycles. Bias = predicted − true. Baseline = linear fit of the test
-              cell&apos;s own capacity history, extrapolated to end of life.
-            </p>
-          </Panel>
-          <Panel
-            tone="dark"
-            title="MAE: baseline vs. Random Forest"
-            icon={BarChart3}
-            badge={offlineDark}
-            menu={false}
-            className="lg:col-span-5"
-          >
-            <PairedBarChart
-              ariaLabel="Mean absolute error in cycles per held-out cell: trend baseline versus Random Forest"
-              unit="cycles"
-              digits={1}
-              aLabel="Baseline MAE"
-              bLabel="RF MAE"
-              height={220}
-              bars={directRows.map((r) => ({
-                key: r.cell,
-                label: r.cell,
-                a: r.baselineMae,
-                b: r.rfMae,
-              }))}
-            />
+            <div className="mt-4 rounded-inner bg-warn-soft p-4">
+              <p className="flex items-center gap-2 text-xs font-bold text-warn-text uppercase">
+                <AlertTriangle aria-hidden className="size-4 shrink-0" />
+                Documented Scientific Limits
+              </p>
+              <ul className="mt-2 flex flex-col gap-1 text-xs leading-relaxed text-fg-muted">
+                {SAMSUNG_25R_META.limits.map((lim) => (
+                  <li key={lim}>• {lim}</li>
+                ))}
+              </ul>
+            </div>
           </Panel>
         </div>
       </section>
 
-      {/* B. Health & transfer */}
-      <section aria-labelledby="b" className="flex flex-col gap-5">
-        <TrackHeading id="b" kicker="RUL · B" title="Health & transfer (EOL 1.6 Ah)" />
+      {/* Section B: Cross-Lab Transfer & NASA PCoE Findings */}
+      <section aria-labelledby="nasa-transfer" className="flex flex-col gap-5">
+        <TrackHeading
+          id="nasa-transfer"
+          kicker="Track 2 · SOH & Transfer"
+          title="Health Transfers Across Labs; Ageing Pace Does Not"
+        />
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
           <Panel
             tone="dark"
-            title="RF RUL error per held-out cell"
+            title="NASA EOL 1.6 Ah · Cross-Campaign RUL Breakdown"
             icon={BarChart3}
-            badge={offlineDark}
+            badge={<EvidenceBadge kind="offline" label={OFFLINE_NASA_LABEL} tone="dark" />}
             menu={false}
             className="lg:col-span-7"
           >
             <DivergingBars
-              rows={RUL_EOL16.map((r) => ({
+              rows={RUL_NASA_EOL16.map((r) => ({
                 key: r.cell,
                 label: r.otherCampaign ? `${r.cell}*` : r.cell,
                 mae: r.mae,
@@ -211,27 +202,29 @@ export function ModelsView() {
               limit={100}
             />
             <p className="mt-4 text-xs text-on-ink-muted">
-              MAE and bias (pred − true) in cycles, 5 leave-one-battery-out folds. *B0036 comes from
-              another test campaign.
+              MAE and bias (pred − true) in cycles across 5 LOBO folds. *B0036 comes from a separate
+              test campaign (−77.6 cycle bias), proving direct RUL does not transfer across
+              campaigns.
             </p>
           </Panel>
 
           <Panel
-            title="Health estimated from V/I/T features"
+            title="Unseen-Cell SOH Error (NASA LOBO)"
             icon={HeartPulse}
-            badge={offline}
+            badge={<EvidenceBadge kind="offline" label={OFFLINE_NASA_LABEL} />}
             menu={false}
             className="lg:col-span-5"
           >
             <p className="-mt-1 mb-4 text-sm text-fg-muted">
-              Mean absolute health (capacity) error for unseen cells, in {HEALTH_TRANSFER.unit}.
+              Mean absolute SOH error from relative voltage-timing features ({HEALTH_TRANSFER.unit}
+              ).
             </p>
             <dl className="grid grid-cols-2 gap-2.5">
               <HealthStat label="Random Forest" value={HEALTH_TRANSFER.similar.rf} highlight />
               <HealthStat label="Linear model" value={HEALTH_TRANSFER.similar.linear} />
             </dl>
             <p className="mt-5 text-xs font-semibold text-fg-muted">
-              {HEALTH_TRANSFER.otherCampaign.cell}, from another test campaign
+              Unseen campaign cell ({HEALTH_TRANSFER.otherCampaign.cell})
             </p>
             <dl className="mt-2 grid grid-cols-2 gap-2.5">
               <HealthStat label="Random Forest" value={HEALTH_TRANSFER.otherCampaign.rf} />
@@ -240,93 +233,141 @@ export function ModelsView() {
           </Panel>
 
           <Panel
-            title="What the evidence shows"
+            title="NASA EOL 1.4 Ah Subset (3 Cells · Early Benchmark)"
+            icon={Sigma}
+            badge={<EvidenceBadge kind="offline" label={OFFLINE_NASA_LABEL} />}
+            menu={false}
+            className="lg:col-span-7"
+          >
+            <DataTable
+              columns={nasaColumns}
+              rows={nasaDirectRows}
+              rowKey={(r) => r.cell}
+              cardTitle={(r) => <span className="num">{r.cell}</span>}
+              caption="NASA PCoE direct RUL estimation at EOL 1.4 Ah across 3 cells"
+            />
+          </Panel>
+
+          <Panel
+            tone="dark"
+            title="NASA Baseline vs. RF MAE (Cycles)"
+            icon={BarChart3}
+            badge={<EvidenceBadge kind="offline" label="3 Cells · EOL 1.4 Ah" tone="dark" />}
+            menu={false}
+            className="lg:col-span-5"
+          >
+            <PairedBarChart
+              ariaLabel="NASA PCoE mean absolute error in cycles: trend baseline versus Random Forest"
+              unit="cycles"
+              digits={1}
+              aLabel="Baseline MAE"
+              bLabel="RF MAE"
+              height={210}
+              bars={nasaDirectRows.map((r) => ({
+                key: r.cell,
+                label: r.cell,
+                a: r.baselineMae,
+                b: r.rfMae,
+              }))}
+            />
+          </Panel>
+
+          <Panel
+            title="Engineering Takeaways"
             icon={Lightbulb}
             menu={false}
             className="lg:col-span-12"
           >
-            <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
-              {EVIDENCE.map((e) => (
+            <ul className="grid grid-cols-1 gap-3 md:grid-cols-3">
+              {CROSS_LAB_FINDINGS.map((e) => (
                 <li key={e.title} className="rounded-inner bg-surface-muted p-4">
-                  <p className="font-semibold">{e.title}</p>
-                  <p className="mt-1 text-sm text-fg-muted">
-                    {e.text}
-                    {"refs" in e && <Cite refs={e.refs} />}
-                  </p>
+                  <p className="num text-xs font-semibold text-indigo">{e.metric}</p>
+                  <p className="mt-1 font-semibold">{e.title}</p>
+                  <p className="mt-1.5 text-xs leading-relaxed text-fg-muted">{e.text}</p>
                 </li>
               ))}
             </ul>
-            <p className="mt-4 text-sm">
-              Consequence: RUL will be reported as a range from the cell&apos;s own trend.{" "}
-              <Link href="/rul" className="font-semibold underline underline-offset-4">
-                See RUL estimation
-              </Link>
-              .
-            </p>
           </Panel>
         </div>
       </section>
 
-      {/* C. Fault model: planned, no numbers */}
-      <section aria-labelledby="c" className="flex flex-col gap-5">
-        <TrackHeading id="c" kicker="Fault model" title="Planned evaluation" />
+      {/* Section C: Track 1 Fault Diagnosis Progression (v1 -> v4) */}
+      <section aria-labelledby="fault-bench" className="flex flex-col gap-5">
+        <TrackHeading
+          id="fault-bench"
+          kicker="Track 1 · Fault Identification"
+          title="Physics-Residual & CUSUM Progression (v1 → v4)"
+        />
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-          <div className="flex flex-col gap-4 rounded-card border-2 border-dashed border-line-strong p-card lg:col-span-8">
-            <div className="flex flex-wrap items-center gap-3">
-              <span className="grid size-10 place-items-center rounded-full bg-surface-muted">
-                <FlaskConical aria-hidden className="size-[18px]" strokeWidth={1.5} />
-              </span>
-              <p className="font-semibold">{FAULT_EVALUATION.status}</p>
-              <EvidenceBadge kind="planned" />
-            </div>
-            <ul className="flex flex-wrap gap-2" aria-label="Planned metrics">
-              {FAULT_EVALUATION.metrics.map((m) => (
-                <li key={m} className="rounded-pill bg-surface px-3 py-1.5 text-sm shadow-1">
-                  {m}
-                </li>
+          <Panel
+            title="Four Pre-Registered Rounds (24,988 Held-Out Twins)"
+            icon={ShieldAlert}
+            badge={<EvidenceBadge kind="in-progress" label="CUSUM Calibration Pending" />}
+            menu={false}
+            className="lg:col-span-8"
+          >
+            <p className="-mt-1 mb-4 text-xs text-fg-muted">{FAULT_EVALUATION.cohorts}</p>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {FAULT_PROGRESSION.map((r) => (
+                <div key={r.version} className="rounded-inner bg-surface-muted p-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="num rounded-pill bg-ink px-2.5 py-0.5 text-xs font-bold text-lime">
+                      {r.version}
+                    </span>
+                    <EvidenceBadge kind={r.status} />
+                  </div>
+                  <p className="mt-2 text-sm font-semibold">{r.title}</p>
+                  <p className="num mt-0.5 text-xs font-semibold text-indigo">{r.headlineMetric}</p>
+                  <p className="mt-1.5 text-xs leading-relaxed text-fg-muted">{r.outcome}</p>
+                </div>
               ))}
-              <li className="rounded-pill bg-surface px-3 py-1.5 text-sm shadow-1">
-                {FAULT_EVALUATION.split}
-              </li>
-            </ul>
+            </div>
             <Link
               href="/fault-diagnosis"
-              className="inline-flex items-center gap-1.5 self-start text-sm font-semibold"
+              className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold"
             >
-              Fault-diagnosis pipeline and candidate classes
+              Inspect Stage-0 rules &amp; Fault pipeline{" "}
               <ArrowRight aria-hidden className="size-4" />
             </Link>
-          </div>
-          <div className="flex flex-col justify-between gap-4 rounded-card bg-ink-card p-card text-on-ink shadow-2 lg:col-span-4">
-            <Target aria-hidden className="size-6 text-lime" strokeWidth={1.5} />
-            <div>
-              <p className="text-xs text-on-ink-muted">Target from the research question</p>
-              <p className="num mt-1 text-metric leading-none font-light">
-                {FAULT_EVALUATION.target}
+          </Panel>
+
+          <div className="flex flex-col gap-4 lg:col-span-4">
+            <div className="rounded-card bg-ink-card p-card text-on-ink shadow-2">
+              <p className="text-xs font-semibold text-lime">Offline Emulated Short Study</p>
+              <p className="mt-2 text-lg font-bold">{ECUI_CASE_STUDY.code} · Cui et al.</p>
+              <p className="num mt-2 text-2xl font-bold text-lime">0.93–0.98 BA</p>
+              <p className="mt-1 text-xs text-on-ink-muted">
+                10–100 Ω whole-cycle detection across 70 NCM cells.
+              </p>
+              <p className="mt-3 rounded-inner bg-ink-muted p-3 text-xs leading-relaxed text-on-ink/85">
+                {ECUI_CASE_STUDY.caveat}
               </p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* D. Edge tests */}
-      <section aria-labelledby="d" className="flex flex-col gap-5">
-        <TrackHeading id="d" kicker="Edge" title="Metrics & edge tests on the Raspberry Pi 5" />
+      {/* Section D: Numerical Parity & Pending Pi 5 Edge Benchmarks */}
+      <section aria-labelledby="edge-bench" className="flex flex-col gap-5">
+        <TrackHeading
+          id="edge-bench"
+          kicker="Edge Runtime"
+          title="MATLAB-to-NumPy Parity & Raspberry Pi 5 Profiling"
+        />
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-          <Panel title="Edge tests" icon={Cpu} menu={false} className="lg:col-span-8">
-            <div className="hidden md:block">
-              <table className="w-full border-separate border-spacing-0 text-sm">
-                <caption className="sr-only">Edge test metrics for both models</caption>
+          <Panel title="Edge Verification Matrix" icon={Cpu} menu={false} className="lg:col-span-8">
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[460px] border-separate border-spacing-0 text-sm">
                 <thead>
                   <tr>
-                    {["Metric", "RUL model (Random Forest)", "Fault model"].map((h, i) => (
+                    {["Metric", "Track 2 (SOH / RUL)", "Track 1 (Faults)"].map((h, i, a) => (
                       <th
                         key={h}
                         scope="col"
                         className={cn(
                           "bg-surface-sunken px-4 py-3 text-left text-xs font-medium text-fg-muted",
                           i === 0 && "rounded-l-control",
-                          i === 2 && "rounded-r-control",
+                          i === a.length - 1 && "rounded-r-control",
                         )}
                       >
                         {h}
@@ -335,7 +376,7 @@ export function ModelsView() {
                   </tr>
                 </thead>
                 <tbody>
-                  {EDGE_TESTS.map((e) => (
+                  {EDGE_BENCHMARKS.map((e) => (
                     <tr key={e.metric}>
                       <th
                         scope="row"
@@ -343,39 +384,19 @@ export function ModelsView() {
                       >
                         {e.metric}
                       </th>
-                      <td className="border-b border-line px-4 py-3">
-                        <EdgeValue value={e.rul} />
-                      </td>
-                      <td className="border-b border-line px-4 py-3">
-                        <EdgeValue value={e.fault} />
-                      </td>
+                      <td className="num border-b border-line px-4 py-3 text-xs">{e.rul}</td>
+                      <td className="num border-b border-line px-4 py-3 text-xs">{e.fault}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
-            <ul className="flex flex-col gap-2.5 md:hidden" aria-label="Edge test metrics">
-              {EDGE_TESTS.map((e) => (
-                <li key={e.metric} className="rounded-inner bg-surface-muted p-4">
-                  <p className="mb-2 font-semibold">{e.metric}</p>
-                  <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-sm">
-                    <dt className="text-xs text-fg-muted">RUL model</dt>
-                    <dt className="text-xs text-fg-muted">Fault model</dt>
-                    <dd>
-                      <EdgeValue value={e.rul} />
-                    </dd>
-                    <dd>
-                      <EdgeValue value={e.fault} />
-                    </dd>
-                  </dl>
-                </li>
-              ))}
-            </ul>
           </Panel>
-          <div className="flex flex-col justify-between gap-6 rounded-card bg-lime p-card text-on-lime shadow-1 lg:col-span-4">
+
+          <div className="flex flex-col justify-between gap-5 rounded-card bg-lime p-card text-on-lime shadow-1 lg:col-span-4">
             <div className="flex items-center gap-2">
-              <Timer aria-hidden className="size-5" strokeWidth={1.5} />
-              <p className="font-semibold">Response-time target</p>
+              <Timer aria-hidden className="size-5" strokeWidth={1.6} />
+              <p className="font-semibold">On-Device Latency Target</p>
             </div>
             <p className="flex items-baseline gap-2">
               <span className="num text-hero-metric leading-[0.85] font-extralight tracking-tighter">
@@ -384,8 +405,9 @@ export function ModelsView() {
               <span className="text-xl">s</span>
             </p>
             <p className="text-sm text-on-lime/80">
-              Each model must return a result within two seconds of a complete data window. Not
-              measured yet: pending the Raspberry Pi 5 test.
+              MATLAB-to-NumPy parity is verified within <strong>≤ 1.14 × 10⁻¹²</strong>. Direct
+              Raspberry Pi 5 hardware timing and peak RSS memory remain{" "}
+              <strong>not measured yet</strong>.
             </p>
           </div>
         </div>
@@ -427,10 +449,4 @@ function HealthStat({
       </dd>
     </div>
   );
-}
-
-function EdgeValue({ value }: { value: string }) {
-  if (value === "Pending") return <EvidenceBadge kind="pending" />;
-  const pending = value.startsWith("Pending") || value.startsWith("Not");
-  return <span className={cn(pending ? "text-fg-muted" : "font-medium")}>{value}</span>;
 }

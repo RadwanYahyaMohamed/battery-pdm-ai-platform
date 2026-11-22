@@ -1,14 +1,8 @@
 import { LandingNav } from "@/components/landing/landing-nav";
 import { Hero } from "@/components/landing/hero";
-import { Abstract } from "@/components/landing/abstract";
-import { Background, ResearchProblem, ResearchQuestion } from "@/components/landing/research";
-import { Methods } from "@/components/landing/methods";
-import { Hardware } from "@/components/landing/hardware";
-import { Materials } from "@/components/landing/materials";
-import { Applications, Relevance } from "@/components/landing/applications";
-import { Conclusion, FutureDirections, ProjectStatus } from "@/components/landing/outlook";
-import { Features } from "@/components/landing/features";
-import { Team } from "@/components/landing/team";
+import { WorkflowDiagram } from "@/components/landing/workflow-diagram";
+import { BenchmarksShowcase } from "@/components/landing/benchmarks-showcase";
+import { IndustrialGallery } from "@/components/landing/industrial-gallery";
 import { References } from "@/components/landing/references";
 import { Footer } from "@/components/landing/footer";
 
@@ -22,22 +16,11 @@ export default function Home() {
         Skip to content
       </a>
       <LandingNav />
-      <main id="main" className="flex flex-col gap-24 pb-24 sm:gap-32">
+      <main id="main" className="flex flex-col gap-16 pb-20 sm:gap-24">
         <Hero />
-        <Abstract />
-        <ResearchProblem />
-        <ResearchQuestion />
-        <Background />
-        <Methods />
-        <Hardware />
-        <Materials />
-        <Applications />
-        <Relevance />
-        <ProjectStatus />
-        <FutureDirections />
-        <Conclusion />
-        <Features />
-        <Team />
+        <WorkflowDiagram />
+        <BenchmarksShowcase />
+        <IndustrialGallery />
         <References />
       </main>
       <Footer />

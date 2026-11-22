@@ -3,18 +3,10 @@
 import { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
 import { useTheme } from "next-themes";
-import {
-  Cloud,
-  Cpu,
-  ExternalLink,
-  GraduationCap,
-  ImageIcon,
-  Palette,
-  RefreshCw,
-} from "lucide-react";
+import { Cloud, Cpu, ExternalLink, ImageIcon, Layers, Palette, RefreshCw } from "lucide-react";
 import { getDevice, pingAppwrite, type HealthResult } from "@/lib/services";
 import { appwriteConfig, USE_MOCK_DATA } from "@/lib/config";
-import { CREDITED_IMAGES, IMAGES } from "@/lib/images";
+import { CREDITED_IMAGES } from "@/lib/images";
 import { useService } from "@/hooks/use-service";
 import { fmtDateTime, fmtTime, PLACEHOLDER } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -32,7 +24,7 @@ export function SettingsView() {
       <ConnectionCard />
       <AppearanceCard />
       <DeviceCard />
-      <ProjectCard />
+      <PlatformCard />
       <CreditsCard />
     </div>
   );
@@ -63,7 +55,7 @@ function ConnectionCard() {
   return (
     <Panel
       tone="dark"
-      title="Appwrite connection"
+      title="Appwrite Cloud Connection"
       icon={Cloud}
       className="lg:col-span-7"
       menu={false}
@@ -102,7 +94,7 @@ function ConnectionCard() {
           </p>
           <p className="truncate text-sm text-on-ink-muted">
             {health === null
-              ? "Pinging the Appwrite endpoint"
+              ? "Pinging Appwrite endpoint"
               : health.ok
                 ? `Round trip ${health.latencyMs} ms · checked ${fmtTime(health.checkedAt)}`
                 : health.message}
@@ -112,20 +104,17 @@ function ConnectionCard() {
 
       <dl className="mt-6 grid grid-cols-1 gap-2.5 text-sm sm:grid-cols-2">
         <DarkStat label="Project" value={appwriteConfig.projectName || PLACEHOLDER} />
-        <DarkStat label="Project ID" value={appwriteConfig.projectId || PLACEHOLDER} mono />
+        <DarkStat label="Database ID" value={appwriteConfig.databaseId} mono />
         <DarkStat label="Endpoint" value={appwriteConfig.endpoint || PLACEHOLDER} mono />
         <DarkStat
-          label="Data mode"
-          value={
-            USE_MOCK_DATA ? "Demo data (NEXT_PUBLIC_USE_MOCK_DATA=true)" : "Live Appwrite data"
-          }
+          label="Ingestion Mode"
+          value={USE_MOCK_DATA ? "Standby (Replay Default)" : "Live Appwrite Ingestion"}
         />
       </dl>
       {!health?.ok && health !== null && (
         <p className="mt-4 rounded-inner bg-ink-muted p-3 text-xs text-on-ink-muted">
-          Tip: add this site (e.g. <span className="text-on-ink">localhost</span>) as a{" "}
-          <span className="text-on-ink">Web platform</span> in the Appwrite console, otherwise the
-          browser blocks requests (CORS).
+          Tip: verify that this hostname is registered as a{" "}
+          <span className="text-on-ink">Web platform</span> in Appwrite Console (CORS).
         </p>
       )}
     </Panel>
@@ -163,7 +152,7 @@ function AppearanceCard() {
         />
       </div>
       <p className="mt-4 text-sm text-fg-muted">
-        Light mode is the primary theme. Both themes use the same design tokens from{" "}
+        Both light and dark themes share semantic design tokens defined in{" "}
         <code className="rounded bg-surface-muted px-1.5 py-0.5 text-xs">
           src/styles/tokens.css
         </code>
@@ -187,28 +176,35 @@ function AppearanceCard() {
   );
 }
 
-/* ── Device ─────────────────────────────────────────────────── */
+/* ── Hardware Station ───────────────────────────────────────── */
 
 function DeviceCard() {
   const { data, source, loading } = useService(fetchDevice);
   const hardware = [
     ["Edge computer", "Raspberry Pi 5 (4 GB)"],
-    ["Voltage / current", "INA219"],
-    ["Cell surface temperature", "DS18B20 (waterproof)"],
-    ["Ambient temperature", "DHT11 (temperature only)"],
-    ["Cell under test", "Single 18650 Li-ion"],
+    ["Voltage / current", "INA219 (I²C 0x40, 0.1 Ω R100 · Verified)"],
+    ["Cell surface temp", "DS18B20 (GPIO4 1-Wire · ROM 28-3ce10457ba3b)"],
+    ["Ambient temp", "DHT11 (GPIO17 · temperature only)"],
+    ["Protection & loads", "4 A fuse · Relay + IRFZ44N · ~1.8 Ω / 10 Ω"],
+    ["Target / Mounted cell", "Samsung INR18650-25R · EVE 26V mounted"],
   ];
   return (
-    <Panel title="Device" icon={Cpu} source={source} className="lg:col-span-5">
+    <Panel
+      title="Edge Test Station"
+      icon={Cpu}
+      source={source}
+      menu={false}
+      className="lg:col-span-5"
+    >
       <div className="flex items-center gap-3 rounded-inner bg-surface-muted p-4">
         <StatusDot status={data?.status ?? "unknown"} />
         <div className="min-w-0">
           <p className="truncate font-semibold">
-            {loading ? "Loading…" : (data?.name ?? PLACEHOLDER)}
+            {loading ? "Checking…" : (data?.name ?? PLACEHOLDER)}
           </p>
           <p className="num truncate text-xs text-fg-muted">
             {data?.deviceId ?? PLACEHOLDER} · {STATUS_LABELS[data?.status ?? "unknown"]} · last seen{" "}
-            {data?.lastSeen ? fmtDateTime(data.lastSeen) : PLACEHOLDER}
+            {data?.lastSeen ? fmtDateTime(data.lastSeen) : "Awaiting cycling"}
           </p>
         </div>
       </div>
@@ -216,56 +212,31 @@ function DeviceCard() {
         {hardware.map(([k, v]) => (
           <div key={k} className="flex justify-between gap-4 py-2.5">
             <dt className="text-fg-muted">{k}</dt>
-            <dd className="text-right font-medium">{v}</dd>
+            <dd className="text-right text-xs font-medium">{v}</dd>
           </div>
         ))}
-        <div className="flex justify-between gap-4 py-2.5">
-          <dt className="text-fg-muted">Firmware / model version</dt>
-          <dd className="font-medium text-fg-muted">TBD</dd>
-        </div>
       </dl>
     </Panel>
   );
 }
 
-/* ── Project ────────────────────────────────────────────────── */
+/* ── Platform Summary ───────────────────────────────────────── */
 
-function ProjectCard() {
+function PlatformCard() {
   return (
-    <Panel title="About the project" icon={GraduationCap} className="lg:col-span-7" menu={false}>
+    <Panel title="About the Platform" icon={Layers} className="lg:col-span-7" menu={false}>
       <p className="text-lg leading-snug font-semibold tracking-tight text-balance">
-        A Predictive Maintenance System for Industrial Batteries Using Edge AI for Fault Diagnosis
-        and Remaining Useful Life Estimation
+        Industrial Battery Predictive Maintenance &amp; Edge AI Engineering Platform
       </p>
-      <p className="mt-3 text-sm text-fg-muted">
-        ISEF 2026 research project EBED-10 (Embedded Systems). A single-cell 18650 test station is
-        built around a Raspberry Pi 5, which measures voltage, current and temperature and is
-        designed to run two separately trained models at the edge: fault diagnosis and RUL
-        estimation. Results can be sent to Appwrite for this dashboard.
+      <p className="mt-3 text-sm leading-relaxed text-fg-muted">
+        End-to-end telemetry, sensor calibration audit, physics-informed fault isolation (Track 1),
+        and SOH / RUL prognostics (Track 2) for industrial lithium-ion batteries running locally on
+        a Raspberry Pi 5 edge compute node and synchronized with Appwrite TablesDB &amp; Realtime.
       </p>
-      <div className="mt-5 flex flex-wrap items-center gap-3">
-        <ul className="flex -space-x-3" aria-label="Team members">
-          {[0, 1].map((i) => (
-            <li key={i}>
-              <Image
-                src={IMAGES.avatarPlaceholder.src}
-                alt=""
-                width={44}
-                height={44}
-                unoptimized
-                className="size-11 rounded-full ring-4 ring-surface"
-              />
-            </li>
-          ))}
-        </ul>
-        <span className="text-sm text-fg-muted">
-          Radwan Yahia Mohamed and Amr Mousa · Academic supervision: Assiut University
-        </span>
-      </div>
       <div className="mt-5 flex flex-wrap gap-2">
-        <StatusPill tone="info">ICT · IoT · AI</StatusPill>
-        <StatusPill tone="neutral">Wireless cloud transfer</StatusPill>
-        <StatusPill tone="lime">ISEF 2026 · EBED-10</StatusPill>
+        <StatusPill tone="ok">INA219 Lab Calibrated (n=235)</StatusPill>
+        <StatusPill tone="info">MATLAB-to-NumPy Parity ≤ 1.14e-12</StatusPill>
+        <StatusPill tone="lime">Appwrite TablesDB + Realtime</StatusPill>
       </div>
     </Panel>
   );
@@ -275,11 +246,15 @@ function ProjectCard() {
 
 function CreditsCard() {
   return (
-    <Panel title="Image credits" icon={ImageIcon} className="lg:col-span-12" menu={false}>
+    <Panel
+      title="Local Photography Credits"
+      icon={ImageIcon}
+      className="lg:col-span-12"
+      menu={false}
+    >
       <p className="-mt-1 mb-4 text-sm text-fg-muted">
-        All photos are free-license images (CC0, Public Domain Mark, CC BY or the Unsplash License).
-        Licenses were verified on each source page. Images were resized and converted to WebP. Full
-        list in{" "}
+        All technical photography is stored locally in WebP format under verified free licenses
+        (CC0, Public Domain Mark, CC BY 2.0, Unsplash License). Full log in{" "}
         <code className="rounded bg-surface-muted px-1.5 py-0.5 text-xs">
           docs/image-credits.md
         </code>
