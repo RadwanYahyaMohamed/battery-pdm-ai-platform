@@ -8,7 +8,12 @@ export interface ImageCredit {
   title: string;
   pageUrl: string;
   license:
-    "CC0 1.0" | "Public Domain Mark 1.0" | "CC BY 2.0" | "Unsplash License" | "Project asset";
+    | "CC0 1.0"
+    | "Public Domain Mark 1.0"
+    | "CC BY 2.0"
+    | "CC BY 4.0"
+    | "Unsplash License"
+    | "Project asset";
   licenseUrl?: string;
   /** True when the license asks for attribution (shown on the About page). */
   attributionRequired: boolean;
@@ -242,6 +247,105 @@ export const IMAGES = {
       "Intricate metallic surface resembling a microchip or cityscape",
       "https://unsplash.com/photos/intricate-metallic-surface-resembling-a-microchip-or-cityscape-IeNCTos8cGw",
     ),
+  },
+  oscilloscope: {
+    src: "/images/sections/oscilloscope-instrumentation.webp",
+    alt: "Mixed-signal digital oscilloscope displaying a crisp lime waveform trace on a dark bench",
+    width: 1600,
+    height: 984,
+    credit: {
+      author: "Ordercrazy",
+      source: "Wikimedia Commons",
+      title: "Hameg Oscilloscope HMO3004 Series",
+      pageUrl: "https://commons.wikimedia.org/wiki/File:Hameg_Oscilloscope_HMO3004_Series.jpg",
+      license: "CC0 1.0",
+      licenseUrl: CC0,
+      attributionRequired: false,
+    },
+  },
+  calibBenchWiring: {
+    src: "/images/calibration/ina219-bench-wiring.webp",
+    alt: "Overhead photograph of the Raspberry Pi 5 INA219 calibration bench with GW Instek DC power supply, breadboard, and 47 ohm ceramic load resistor",
+    width: 960,
+    height: 1280,
+    credit: {
+      author: "Project team",
+      source: "Project team (self-made)",
+      title: "INA219 Calibration Bench & Wiring (22 Nov 2026)",
+      pageUrl: "",
+      license: "Project asset",
+      attributionRequired: false,
+    },
+  },
+  calibPicalibLive: {
+    src: "/images/calibration/picalib-plateau5-live.webp",
+    alt: "Live PiCalib acquisition dashboard at Plateau P5 showing 11.692 V, 238.0 mA, and 49.1 ohm beside the GW Instek 12.1 V / 0.24 A laboratory power supply",
+    width: 1800,
+    height: 1350,
+    credit: {
+      author: "Project team",
+      source: "Project team (self-made)",
+      title: "Live PiCalib Acquisition at Plateau P5 (22 Nov 2026)",
+      pageUrl: "",
+      license: "Project asset",
+      attributionRequired: false,
+    },
+  },
+  calibBusSweep: {
+    src: "/images/calibration/picalib-bus-acquisition.webp",
+    alt: "Operator logging calibration snapshots on PiCalib with the Raspberry Pi 5 I2C 0x40 INA219 bus monitor active and live dual-axis traces",
+    width: 720,
+    height: 1280,
+    credit: {
+      author: "Project team",
+      source: "Project team (self-made)",
+      title: "PiCalib Sweep Acquisition & I²C Bus Monitor (22 Nov 2026)",
+      pageUrl: "",
+      license: "Project asset",
+      attributionRequired: false,
+    },
+  },
+  problemSocVsSoh: {
+    src: "/images/problem/soc-vs-soh-cells.webp",
+    alt: "Four 18650 lithium-ion cells in a four-slot charger showing full 100 percent charge indicator LEDs",
+    width: 1200,
+    height: 1680,
+    credit: {
+      author: "Retired electrician",
+      source: "Wikimedia Commons",
+      title: "Four 18650 lithium cells in a Liitokala PL4 charger",
+      pageUrl:
+        "https://commons.wikimedia.org/wiki/File:Four_18650_lithium_cells_in_a_Liitokala_PL4_charger.jpg",
+      license: "CC0 1.0",
+      licenseUrl: CC0,
+      attributionRequired: false,
+    },
+  },
+  problemAmbiguousAlarms: {
+    src: "/images/problem/ambiguous-electrical-cabinet.webp",
+    alt: "Gloved electrical technician probing industrial cabinet contactors with multimeter test leads",
+    width: 1400,
+    height: 1050,
+    credit: unsplash(
+      "Toolmash Expo",
+      "Electrician testing electrical panel with multimeter",
+      "https://unsplash.com/photos/electrician-testing-electrical-panel-with-multimeter-PkHf7BUWbtk",
+    ),
+  },
+  problemUpsForesight: {
+    src: "/images/problem/ups-rack-foresight.webp",
+    alt: "High-density data center server and power equipment racks illuminated by status LEDs",
+    width: 1400,
+    height: 933,
+    credit: {
+      author: "NOIRLab/NSF/AURA/T. Slovinský",
+      source: "Wikimedia Commons",
+      title: "NOIRLab HQ Server Racks (6V6A0404-CC)",
+      pageUrl: "https://commons.wikimedia.org/wiki/File:NOIRLab_HQ_Server_Racks_(6V6A0404-CC).jpg",
+      license: "CC BY 4.0",
+      licenseUrl: "https://creativecommons.org/licenses/by/4.0/",
+      attributionRequired: true,
+    },
   },
   rigPlaceholder: {
     src: "/images/placeholders/test-rig-photo-placeholder.svg",

@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import {
   AlertTriangle,
@@ -26,6 +27,7 @@ import {
 import { ECUI_CASE_STUDY, FAULT_EVALUATION, FAULT_PROGRESSION } from "@/data/fault-plan";
 import { RESPONSE_TIME_TARGET_S } from "@/lib/config";
 import { fmtSigned } from "@/lib/format";
+import { IMAGES } from "@/lib/images";
 import { cn } from "@/lib/utils";
 import { Panel } from "@/components/dashboard/panel";
 import { DataTable, type Column } from "@/components/dashboard/data-table";
@@ -332,16 +334,33 @@ export function ModelsView() {
           </Panel>
 
           <div className="flex flex-col gap-4 lg:col-span-4">
-            <div className="rounded-card bg-ink-card p-card text-on-ink shadow-2">
-              <p className="text-xs font-semibold text-lime">Offline Emulated Short Study</p>
-              <p className="mt-2 text-lg font-bold">{ECUI_CASE_STUDY.code} · Cui et al.</p>
-              <p className="num mt-2 text-2xl font-bold text-lime">0.93–0.98 BA</p>
-              <p className="mt-1 text-xs text-on-ink-muted">
-                10–100 Ω whole-cycle detection across 70 NCM cells.
-              </p>
-              <p className="mt-3 rounded-inner bg-ink-muted p-3 text-xs leading-relaxed text-on-ink/85">
-                {ECUI_CASE_STUDY.caveat}
-              </p>
+            <div className="overflow-hidden rounded-card bg-ink-card text-on-ink shadow-2">
+              <div className="relative aspect-[16/8] w-full overflow-hidden bg-ink">
+                <Image
+                  src={IMAGES.bms.src}
+                  alt={IMAGES.bms.alt}
+                  fill
+                  sizes="(min-width: 1024px) 30vw, 100vw"
+                  className="object-cover"
+                />
+                <div
+                  aria-hidden
+                  className="absolute inset-0 bg-gradient-to-t from-ink-card via-ink/35 to-transparent"
+                />
+                <span className="absolute bottom-3 left-4 rounded-pill bg-lime px-3 py-1 text-[11px] font-bold text-on-lime">
+                  Offline Emulated Short Study
+                </span>
+              </div>
+              <div className="p-card">
+                <p className="text-lg font-bold">{ECUI_CASE_STUDY.code} · Cui et al.</p>
+                <p className="num mt-2 text-2xl font-bold text-lime">0.93–0.98 BA</p>
+                <p className="mt-1 text-xs text-on-ink-muted">
+                  10–100 Ω whole-cycle detection across 70 NCM cells.
+                </p>
+                <p className="mt-3 rounded-inner bg-ink-muted p-3 text-xs leading-relaxed text-on-ink/85">
+                  {ECUI_CASE_STUDY.caveat}
+                </p>
+              </div>
             </div>
           </div>
         </div>
@@ -393,10 +412,21 @@ export function ModelsView() {
             </div>
           </Panel>
 
-          <div className="flex flex-col justify-between gap-5 rounded-card bg-lime p-card text-on-lime shadow-1 lg:col-span-4">
-            <div className="flex items-center gap-2">
-              <Timer aria-hidden className="size-5" strokeWidth={1.6} />
-              <p className="font-semibold">On-Device Latency Target</p>
+          <div className="relative flex flex-col justify-between gap-5 overflow-hidden rounded-card bg-lime p-card text-on-lime shadow-1 lg:col-span-4">
+            <div className="relative flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Timer aria-hidden className="size-5" strokeWidth={1.6} />
+                <p className="font-semibold">On-Device Latency Target</p>
+              </div>
+              <div className="relative size-11 shrink-0 overflow-hidden rounded-full border-2 border-ink/20">
+                <Image
+                  src={IMAGES.raspberryPi.src}
+                  alt={IMAGES.raspberryPi.alt}
+                  fill
+                  sizes="44px"
+                  className="object-cover"
+                />
+              </div>
             </div>
             <p className="flex items-baseline gap-2">
               <span className="num text-hero-metric leading-[0.85] font-extralight tracking-tighter">

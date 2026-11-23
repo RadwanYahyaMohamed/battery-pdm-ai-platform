@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import {
   AlertTriangle,
   GitCommitHorizontal,
@@ -12,6 +13,7 @@ import { faultLabel, type FaultPrediction } from "@/types";
 import { getFaultPredictions } from "@/lib/services";
 import { useService } from "@/hooks/use-service";
 import { fmtDateTime, fmtPercent, PLACEHOLDER } from "@/lib/format";
+import { IMAGES } from "@/lib/images";
 import { cn } from "@/lib/utils";
 import {
   CANDIDATE_CLASSES,
@@ -121,28 +123,46 @@ export function FaultView() {
       <div className="flex flex-col gap-5 lg:col-span-4">
         <section
           aria-labelledby="safety"
-          className="flex flex-col gap-3 rounded-card bg-ink-card p-card text-on-ink shadow-2"
+          className="flex flex-col overflow-hidden rounded-card bg-ink-card text-on-ink shadow-2"
         >
-          <div className="flex items-center gap-3">
-            <span className="grid size-10 place-items-center rounded-full bg-lime text-on-lime">
-              <ShieldCheck aria-hidden className="size-5" strokeWidth={1.6} />
+          <div className="relative aspect-[16/8] w-full overflow-hidden bg-ink">
+            <Image
+              src={IMAGES.oscilloscope.src}
+              alt={IMAGES.oscilloscope.alt}
+              fill
+              sizes="(min-width: 1024px) 30vw, 100vw"
+              className="object-cover"
+            />
+            <div
+              aria-hidden
+              className="absolute inset-0 bg-gradient-to-t from-ink-card via-ink/35 to-transparent"
+            />
+            <span className="absolute bottom-3 left-4 rounded-pill bg-lime px-3 py-1 text-[11px] font-bold text-on-lime">
+              1-RC &amp; Thermal Physics Guards
             </span>
-            <h2 id="safety" className="text-lg font-bold tracking-tight">
-              Stage-0 Interlock &amp; Safety
-            </h2>
           </div>
-          <p className="text-xs leading-relaxed text-on-ink-muted">{SAFETY_NOTE}</p>
-          <ul className="mt-1 flex flex-col gap-2 text-xs">
-            {STAGE0_RULES.map((rule) => (
-              <li key={rule.rule} className="rounded-inner bg-ink-muted p-3">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-semibold text-on-ink">{rule.rule}</span>
-                  <span className="num font-bold text-lime">{rule.threshold}</span>
-                </div>
-                <p className="mt-1 text-[11px] text-on-ink-muted">{rule.action}</p>
-              </li>
-            ))}
-          </ul>
+          <div className="flex flex-col gap-3 p-card">
+            <div className="flex items-center gap-3">
+              <span className="grid size-10 place-items-center rounded-full bg-lime text-on-lime">
+                <ShieldCheck aria-hidden className="size-5" strokeWidth={1.6} />
+              </span>
+              <h2 id="safety" className="text-lg font-bold tracking-tight">
+                Stage-0 Interlock &amp; Safety
+              </h2>
+            </div>
+            <p className="text-xs leading-relaxed text-on-ink-muted">{SAFETY_NOTE}</p>
+            <ul className="mt-1 flex flex-col gap-2 text-xs">
+              {STAGE0_RULES.map((rule) => (
+                <li key={rule.rule} className="rounded-inner bg-ink-muted p-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-semibold text-on-ink">{rule.rule}</span>
+                    <span className="num font-bold text-lime">{rule.threshold}</span>
+                  </div>
+                  <p className="mt-1 text-[11px] text-on-ink-muted">{rule.action}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
         </section>
 
         <article className="rounded-card bg-warn-soft p-5">

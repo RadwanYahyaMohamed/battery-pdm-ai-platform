@@ -4,6 +4,7 @@ import { useState } from "react";
 import {
   Activity,
   BarChart3,
+  Camera,
   CheckCircle2,
   ClipboardCheck,
   Clock,
@@ -28,6 +29,7 @@ import {
 } from "recharts";
 import {
   INA219_CALIBRATION,
+  INA219_LAB_PHOTOS,
   THERMAL_SENSORS,
   type Ina219Plateau,
   type ThermalSensorCalibration,
@@ -38,6 +40,7 @@ import { DataTable, type Column } from "@/components/dashboard/data-table";
 import { EvidenceBadge } from "@/components/dashboard/evidence-badge";
 import { PairedBarChart } from "@/components/charts/paired-bar-chart";
 import { PillTabs } from "@/components/dashboard/pill-tabs";
+import { LabPhotoGallery } from "./lab-photo-gallery";
 
 type CurveMode = "voltage" | "current";
 
@@ -196,6 +199,9 @@ export function CalibrationView() {
           </dl>
         </div>
       </section>
+
+      {/* Real Lab Photo Evidence — INA219 Session (22 Nov 2026) with Lightbox */}
+      <LabPhotoGallery photos={INA219_LAB_PHOTOS} />
 
       {/* OLS Fit & Software Correction Cards (Voltage + Current) */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
@@ -594,23 +600,40 @@ function ThermalSensorCard({ sensor }: { sensor: ThermalSensorCalibration }) {
         </ol>
       </div>
 
-      {/* Clean ready-to-populate placeholder box (zero fake calibration numbers) */}
-      <div className="mt-5 flex flex-col items-center justify-center rounded-inner border border-dashed border-line-strong bg-surface-muted/50 px-4 py-6 text-center">
-        <span className="grid size-9 place-items-center rounded-full bg-surface shadow-1">
-          {sensor.points.length > 0 ? (
-            <CheckCircle2 className="size-4 text-ok" />
-          ) : (
-            <StatusIcon className="size-4 text-fg-muted" />
-          )}
-        </span>
-        <p className="mt-2.5 text-xs font-semibold">
-          Calibration Curve &amp; Residual Table Ready for Export
-        </p>
-        <p className="mt-1 max-w-md text-xs text-fg-muted">{sensor.metrologyNote}</p>
-        <span className="mt-3 inline-flex items-center gap-1.5 rounded-pill bg-surface px-3 py-1 text-[11px] font-medium text-fg-muted shadow-1">
-          <FlaskConical aria-hidden className="size-3" />0 lab points logged yet · Zero placeholder
-          values shown
-        </span>
+      {/* Clean ready-to-populate data + photo slots (zero fake calibration numbers) */}
+      <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div className="flex flex-col items-center justify-center rounded-inner border border-dashed border-line-strong bg-surface-muted/50 px-4 py-5 text-center">
+          <span className="grid size-9 place-items-center rounded-full bg-surface shadow-1">
+            {sensor.points.length > 0 ? (
+              <CheckCircle2 className="size-4 text-ok" />
+            ) : (
+              <StatusIcon className="size-4 text-fg-muted" />
+            )}
+          </span>
+          <p className="mt-2.5 text-xs font-semibold">Calibration Data Slot</p>
+          <p className="mt-1 text-[11px] text-fg-muted">
+            0 lab points logged yet · Zero placeholder values shown
+          </p>
+          <span className="mt-2 inline-flex items-center gap-1 rounded-pill bg-surface px-2.5 py-0.5 text-[10px] font-medium text-fg-muted shadow-1">
+            <FlaskConical aria-hidden className="size-3" />
+            {sensor.key === "ds18b20" ? "DS18B20_CALIBRATION" : "DHT11_CALIBRATION"}
+          </span>
+        </div>
+
+        <div className="flex flex-col items-center justify-center rounded-inner border border-dashed border-line-strong bg-surface-muted/50 px-4 py-5 text-center">
+          <span className="grid size-9 place-items-center rounded-full bg-surface shadow-1">
+            <Camera aria-hidden className="size-4 text-fg-muted" />
+          </span>
+          <p className="mt-2.5 text-xs font-semibold">Upload Tomorrow&apos;s Lab Photos</p>
+          <p className="mt-1 text-[11px] text-fg-muted">
+            {sensor.key === "ds18b20"
+              ? "Drop 0.0 °C ice-bath & water-bath photos into public/images/calibration/"
+              : "Drop dry-air side-by-side comparison photos into public/images/calibration/"}
+          </p>
+          <span className="mt-2 inline-flex items-center gap-1 rounded-pill bg-surface px-2.5 py-0.5 text-[10px] font-medium text-fg-muted shadow-1">
+            Ready for lightbox gallery
+          </span>
+        </div>
       </div>
 
       <p className="mt-3 flex items-center gap-1.5 text-[11px] text-fg-subtle">

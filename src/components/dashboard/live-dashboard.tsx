@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import {
@@ -27,6 +28,7 @@ import { REPLAY_PROFILES, type OperatorRisk } from "@/data/replay-profiles";
 import { REFUSAL_CODES } from "@/data/rul-results";
 import { STAGE0_RULES } from "@/data/fault-plan";
 import { appwriteConfig, DEFAULT_DEVICE_ID } from "@/lib/config";
+import { IMAGES } from "@/lib/images";
 import { pingAppwrite, type HealthResult } from "@/lib/services";
 import { useLiveReadings } from "@/hooks/use-live-readings";
 import { fmt, fmtTime, PLACEHOLDER } from "@/lib/format";
@@ -174,86 +176,99 @@ export function LiveDashboard() {
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
             className="flex flex-col gap-5"
           >
-            {/* Benchmark selector + cycle scrubber */}
-            <section className="rounded-card bg-ink p-5 text-on-ink shadow-2">
-              <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <EvidenceBadge kind="offline" label={profile.sourceLabel} tone="dark" />
-                    <span className="num rounded-pill bg-ink-muted px-3 py-1 text-xs font-semibold text-lime">
-                      Checkpoint: {cp.efc} EFC
-                    </span>
+            {/* Benchmark selector + cycle scrubber with subtle visual backdrop */}
+            <section className="relative overflow-hidden rounded-card bg-ink p-5 text-on-ink shadow-2">
+              <Image
+                src={profile.id === "samsung-25r" ? IMAGES.heroCells.src : IMAGES.oscilloscope.src}
+                alt=""
+                fill
+                sizes="100vw"
+                className="object-cover opacity-15"
+              />
+              <div
+                aria-hidden
+                className="absolute inset-0 bg-gradient-to-r from-ink via-ink/90 to-ink/75"
+              />
+              <div className="relative">
+                <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <EvidenceBadge kind="offline" label={profile.sourceLabel} tone="dark" />
+                      <span className="num rounded-pill bg-ink-muted px-3 py-1 text-xs font-semibold text-lime">
+                        Checkpoint: {cp.efc} EFC
+                      </span>
+                    </div>
+                    <h2 className="mt-2.5 text-lg font-bold tracking-tight sm:text-xl">
+                      {profile.name}
+                    </h2>
+                    <p className="mt-1 text-xs text-on-ink-muted">{profile.protocolSummary}</p>
                   </div>
-                  <h2 className="mt-2.5 text-lg font-bold tracking-tight sm:text-xl">
-                    {profile.name}
-                  </h2>
-                  <p className="mt-1 text-xs text-on-ink-muted">{profile.protocolSummary}</p>
+
+                  {/* Dataset toggle pills */}
+                  <div className="flex shrink-0 flex-wrap gap-2">
+                    {REPLAY_PROFILES.map((p) => (
+                      <button
+                        key={p.id}
+                        type="button"
+                        onClick={() => handleProfileChange(p.id)}
+                        className={cn(
+                          "rounded-pill px-4 py-2 text-xs font-semibold transition-colors",
+                          p.id === profile.id
+                            ? "bg-lime text-on-lime"
+                            : "bg-ink-muted text-on-ink hover:bg-on-ink/15",
+                        )}
+                      >
+                        {p.shortName}
+                      </button>
+                    ))}
+                  </div>
                 </div>
 
-                {/* Dataset toggle pills */}
-                <div className="flex shrink-0 flex-wrap gap-2">
-                  {REPLAY_PROFILES.map((p) => (
+                {/* Lifecycle scrubber */}
+                <div className="mt-5 flex flex-col gap-3 rounded-inner bg-ink-card p-4 sm:flex-row sm:items-center">
+                  <div className="flex items-center gap-2">
                     <button
-                      key={p.id}
                       type="button"
-                      onClick={() => handleProfileChange(p.id)}
-                      className={cn(
-                        "rounded-pill px-4 py-2 text-xs font-semibold transition-colors",
-                        p.id === profile.id
-                          ? "bg-lime text-on-lime"
-                          : "bg-ink-muted text-on-ink hover:bg-on-ink/15",
-                      )}
+                      aria-label="Previous lifecycle checkpoint"
+                      disabled={safeIdx <= 0}
+                      onClick={() => setCheckpointIdx((i) => Math.max(0, i - 1))}
+                      className="grid size-9 place-items-center rounded-full bg-ink-muted text-on-ink transition-colors hover:bg-on-ink/15 disabled:opacity-40"
                     >
-                      {p.shortName}
+                      <ChevronLeft className="size-4" />
                     </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Lifecycle scrubber */}
-              <div className="mt-5 flex flex-col gap-3 rounded-inner bg-ink-card p-4 sm:flex-row sm:items-center">
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    aria-label="Previous lifecycle checkpoint"
-                    disabled={safeIdx <= 0}
-                    onClick={() => setCheckpointIdx((i) => Math.max(0, i - 1))}
-                    className="grid size-9 place-items-center rounded-full bg-ink-muted text-on-ink transition-colors hover:bg-on-ink/15 disabled:opacity-40"
-                  >
-                    <ChevronLeft className="size-4" />
-                  </button>
-                  <button
-                    type="button"
-                    aria-label="Next lifecycle checkpoint"
-                    disabled={safeIdx >= profile.checkpoints.length - 1}
-                    onClick={() =>
-                      setCheckpointIdx((i) => Math.min(profile.checkpoints.length - 1, i + 1))
-                    }
-                    className="grid size-9 place-items-center rounded-full bg-ink-muted text-on-ink transition-colors hover:bg-on-ink/15 disabled:opacity-40"
-                  >
-                    <ChevronRight className="size-4" />
-                  </button>
-                </div>
-
-                <div className="flex flex-1 flex-col gap-1.5">
-                  <div className="flex items-center justify-between text-xs">
-                    <label htmlFor="replay-scrubber" className="font-medium text-on-ink-muted">
-                      Scrub Degradation Lifecycle ({profile.checkpoints[0].efc} →{" "}
-                      {profile.checkpoints[profile.checkpoints.length - 1].efc} EFC)
-                    </label>
-                    <span className="num font-semibold text-lime">
-                      SOH {cp.sohPct.toFixed(1)}% · Q = {cp.capacityAh.toFixed(3)} Ah
-                    </span>
+                    <button
+                      type="button"
+                      aria-label="Next lifecycle checkpoint"
+                      disabled={safeIdx >= profile.checkpoints.length - 1}
+                      onClick={() =>
+                        setCheckpointIdx((i) => Math.min(profile.checkpoints.length - 1, i + 1))
+                      }
+                      className="grid size-9 place-items-center rounded-full bg-ink-muted text-on-ink transition-colors hover:bg-on-ink/15 disabled:opacity-40"
+                    >
+                      <ChevronRight className="size-4" />
+                    </button>
                   </div>
-                  <input
-                    id="replay-scrubber"
-                    type="range"
-                    min={0}
-                    max={profile.checkpoints.length - 1}
-                    value={safeIdx}
-                    onChange={(e) => setCheckpointIdx(Number(e.target.value))}
-                    className="h-2 w-full cursor-pointer accent-lime"
-                  />
+
+                  <div className="flex flex-1 flex-col gap-1.5">
+                    <div className="flex items-center justify-between text-xs">
+                      <label htmlFor="replay-scrubber" className="font-medium text-on-ink-muted">
+                        Scrub Degradation Lifecycle ({profile.checkpoints[0].efc} →{" "}
+                        {profile.checkpoints[profile.checkpoints.length - 1].efc} EFC)
+                      </label>
+                      <span className="num font-semibold text-lime">
+                        SOH {cp.sohPct.toFixed(1)}% · Q = {cp.capacityAh.toFixed(3)} Ah
+                      </span>
+                    </div>
+                    <input
+                      id="replay-scrubber"
+                      type="range"
+                      min={0}
+                      max={profile.checkpoints.length - 1}
+                      value={safeIdx}
+                      onChange={(e) => setCheckpointIdx(Number(e.target.value))}
+                      className="h-2 w-full cursor-pointer accent-lime"
+                    />
+                  </div>
                 </div>
               </div>
             </section>
@@ -529,62 +544,102 @@ export function LiveDashboard() {
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
             className="flex flex-col gap-5"
           >
-            {/* Honest Live Edge Station Standby / Active Header */}
-            <section className="rounded-card bg-ink p-6 text-on-ink shadow-2">
-              <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-                <div className="max-w-2xl">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <StatusPill tone={hasLiveTelemetry ? "ok" : "warn"}>
-                      <span aria-hidden className="size-1.5 rounded-full bg-current" />
-                      {hasLiveTelemetry ? "Live Ingestion Active" : "Standby · Ready for Ingestion"}
-                    </StatusPill>
-                    <span className="num rounded-pill bg-ink-muted px-3 py-1 text-xs text-on-ink-muted">
-                      DB: {appwriteConfig.databaseId}
-                    </span>
+            {/* Honest Live Edge Station Standby / Active Visual Split Header */}
+            <section className="relative overflow-hidden rounded-card bg-ink p-6 text-on-ink shadow-2">
+              <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-center">
+                <div className="flex flex-col gap-4 lg:col-span-7">
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <StatusPill tone={hasLiveTelemetry ? "ok" : "warn"}>
+                        <span aria-hidden className="size-1.5 rounded-full bg-current" />
+                        {hasLiveTelemetry
+                          ? "Live Ingestion Active"
+                          : "Standby · Ready for Ingestion"}
+                      </StatusPill>
+                      <span className="num rounded-pill bg-ink-muted px-3 py-1 text-xs text-on-ink-muted">
+                        DB: {appwriteConfig.databaseId}
+                      </span>
+                    </div>
+                    <h2 className="mt-3 text-xl font-bold tracking-tight sm:text-2xl">
+                      {hasLiveTelemetry
+                        ? "Streaming Live Telemetry from Raspberry Pi 5"
+                        : "Awaiting Live Rig Telemetry — Samsung 25R Cycling Pending"}
+                    </h2>
+                    <p className="mt-2 text-sm text-on-ink-muted">
+                      {hasLiveTelemetry
+                        ? `Receiving live Appwrite Realtime rows from ${latest.deviceId}.`
+                        : "Appwrite tables (`sensor_readings`, `fault_predictions`, `rul_estimates`, `devices`) are provisioned and ready. Zero placeholder readings are displayed until physical Raspberry Pi 5 cycles are ingested."}
+                    </p>
                   </div>
-                  <h2 className="mt-3 text-xl font-bold tracking-tight sm:text-2xl">
-                    {hasLiveTelemetry
-                      ? "Streaming Live Telemetry from Raspberry Pi 5"
-                      : "Awaiting Live Rig Telemetry — Samsung 25R Cycling Pending"}
-                  </h2>
-                  <p className="mt-2 text-sm text-on-ink-muted">
-                    {hasLiveTelemetry
-                      ? `Receiving live Appwrite Realtime rows from ${latest.deviceId}.`
-                      : "Appwrite tables (`sensor_readings`, `fault_predictions`, `rul_estimates`, `devices`) are provisioned and ready. Zero placeholder readings are displayed until physical Raspberry Pi 5 cycles are ingested."}
-                  </p>
+
+                  <div className="flex flex-col items-start gap-2 rounded-inner bg-ink-card p-4 sm:max-w-md">
+                    <div className="flex w-full items-center justify-between gap-3">
+                      <span className="flex items-center gap-2 text-xs font-semibold">
+                        <Cloud aria-hidden className="size-4 text-lime" />
+                        Appwrite Backend
+                      </span>
+                      <button
+                        type="button"
+                        onClick={checkHealth}
+                        disabled={pinging}
+                        className="inline-flex items-center gap-1 rounded-pill bg-ink-muted px-2.5 py-1 text-[11px] font-semibold text-on-ink hover:bg-on-ink/15"
+                      >
+                        <RefreshCw className={cn("size-3", pinging && "animate-spin")} />
+                        Ping
+                      </button>
+                    </div>
+                    <div className="flex items-center gap-2 text-sm font-semibold">
+                      <StatusDot
+                        status={health === null ? "unknown" : health.ok ? "online" : "offline"}
+                      />
+                      {health === null
+                        ? "Checking endpoint…"
+                        : health.ok
+                          ? `Reachable (${health.latencyMs} ms)`
+                          : "Unreachable"}
+                    </div>
+                    <p className="num text-[11px] text-on-ink-muted">
+                      {health?.checkedAt
+                        ? `Last checked ${fmtTime(health.checkedAt)}`
+                        : appwriteConfig.endpoint || "Endpoint configured via env"}
+                    </p>
+                  </div>
                 </div>
 
-                <div className="flex shrink-0 flex-col items-start gap-2 rounded-inner bg-ink-card p-4 sm:min-w-[240px]">
-                  <div className="flex w-full items-center justify-between gap-3">
-                    <span className="flex items-center gap-2 text-xs font-semibold">
-                      <Cloud aria-hidden className="size-4 text-lime" />
-                      Appwrite Backend
-                    </span>
-                    <button
-                      type="button"
-                      onClick={checkHealth}
-                      disabled={pinging}
-                      className="inline-flex items-center gap-1 rounded-pill bg-ink-muted px-2.5 py-1 text-[11px] font-semibold text-on-ink hover:bg-on-ink/15"
-                    >
-                      <RefreshCw className={cn("size-3", pinging && "animate-spin")} />
-                      Ping
-                    </button>
-                  </div>
-                  <div className="flex items-center gap-2 text-sm font-semibold">
-                    <StatusDot
-                      status={health === null ? "unknown" : health.ok ? "online" : "offline"}
+                {/* Real Hardware Station Preview (Raspberry Pi 5 + Bench Fixture) */}
+                <div className="grid grid-cols-2 gap-3 lg:col-span-5">
+                  <figure className="group relative aspect-[4/3] overflow-hidden rounded-inner border border-white/10 bg-ink-card">
+                    <Image
+                      src={IMAGES.calibBenchWiring.src}
+                      alt={IMAGES.calibBenchWiring.alt}
+                      fill
+                      sizes="(min-width: 1024px) 18vw, 48vw"
+                      className="object-cover transition-transform duration-500 ease-out-soft group-hover:scale-[1.03] motion-reduce:transform-none"
                     />
-                    {health === null
-                      ? "Checking endpoint…"
-                      : health.ok
-                        ? `Reachable (${health.latencyMs} ms)`
-                        : "Unreachable"}
-                  </div>
-                  <p className="num text-[11px] text-on-ink-muted">
-                    {health?.checkedAt
-                      ? `Last checked ${fmtTime(health.checkedAt)}`
-                      : appwriteConfig.endpoint || "Endpoint configured via env"}
-                  </p>
+                    <div
+                      aria-hidden
+                      className="absolute inset-0 bg-gradient-to-t from-ink/85 via-transparent to-transparent"
+                    />
+                    <figcaption className="absolute right-2.5 bottom-2.5 left-2.5 text-[11px] font-semibold text-on-ink">
+                      18650 Test Bench
+                    </figcaption>
+                  </figure>
+                  <figure className="group relative aspect-[4/3] overflow-hidden rounded-inner border border-white/10 bg-ink-card">
+                    <Image
+                      src={IMAGES.raspberryPi.src}
+                      alt={IMAGES.raspberryPi.alt}
+                      fill
+                      sizes="(min-width: 1024px) 18vw, 48vw"
+                      className="object-cover transition-transform duration-500 ease-out-soft group-hover:scale-[1.03] motion-reduce:transform-none"
+                    />
+                    <div
+                      aria-hidden
+                      className="absolute inset-0 bg-gradient-to-t from-ink/85 via-transparent to-transparent"
+                    />
+                    <figcaption className="absolute right-2.5 bottom-2.5 left-2.5 text-[11px] font-semibold text-on-ink">
+                      Raspberry Pi 5 · {DEFAULT_DEVICE_ID}
+                    </figcaption>
+                  </figure>
                 </div>
               </div>
             </section>

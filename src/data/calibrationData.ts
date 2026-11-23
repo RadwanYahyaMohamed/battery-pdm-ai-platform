@@ -280,4 +280,53 @@ export const DHT11_CALIBRATION: ThermalSensorCalibration = {
   fit: null,
 };
 
+export interface CalibrationPhoto {
+  id: string;
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+  title: string;
+  caption: string;
+  tag: string;
+  featured?: boolean;
+}
+
+export const INA219_LAB_PHOTOS: CalibrationPhoto[] = [
+  {
+    id: "picalib-plateau5",
+    src: "/images/calibration/picalib-plateau5-live.webp",
+    alt: "Live PiCalib acquisition dashboard at Plateau P5 showing 11.692 V, 238.0 mA, and 49.1 ohm alongside the GW Instek 12.1 V / 0.24 A laboratory power supply",
+    width: 1800,
+    height: 1350,
+    title: "Live PiCalib Acquisition — Plateau P5 (12.1 V / 240 mA)",
+    caption:
+      "Real-time PiCalib dashboard logging Plateau P5 (11.692 V, 238.0 mA, R_eff = 49.1 Ω, 171 samples recorded) directly in front of the GW Instek GPD-3303D bench PSU (12.1 V / 0.24 A) and 47 Ω / 5 W ceramic load resistor.",
+    tag: "Plateau P5 · Live Capture",
+    featured: true,
+  },
+  {
+    id: "ina219-wiring",
+    src: "/images/calibration/ina219-bench-wiring.webp",
+    alt: "Overhead view of the INA219 breakout module, 47 ohm 5 watt ceramic load resistor, Raspberry Pi 5, cooling fan, and GW Instek bench DC power supply",
+    width: 960,
+    height: 1280,
+    title: "INA219 Module, 47 Ω / 5 W Load & Raspberry Pi 5 Bench",
+    caption:
+      "Overhead view of the physical test fixture: INA219 (I²C 0x40, R100 0.1 Ω shunt) wired in high-side series with the 47 Ω / 5 W ceramic load on the breadboard, driven by the GW Instek bench PSU and read by Raspberry Pi 5.",
+    tag: "Hardware Fixture · I²C 0x40",
+  },
+  {
+    id: "picalib-bus-sweep",
+    src: "/images/calibration/picalib-bus-acquisition.webp",
+    alt: "Operator logging manual CAL_PT snapshots on PiCalib with Raspberry Pi 5 GPIO bus monitor confirming I2C 0x40 INA219 active",
+    width: 720,
+    height: 1280,
+    title: "PiCalib Sweep Logging & Active I²C Bus Monitor",
+    caption:
+      "Operator capturing manual CAL_PT snapshots during multi-plateau sweep acquisition. Lower-left GPIO bus monitor confirms I²C 0x40 (INA219) active alongside live dual-axis voltage/current traces.",
+    tag: "CAL_PT Logging · 1 Hz Stream",
+  },
+];
+
 export const THERMAL_SENSORS: ThermalSensorCalibration[] = [DS18B20_CALIBRATION, DHT11_CALIBRATION];

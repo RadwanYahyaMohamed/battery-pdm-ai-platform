@@ -1,5 +1,6 @@
 import { LandingNav } from "@/components/landing/landing-nav";
 import { Hero } from "@/components/landing/hero";
+import { IndustrialChallenge } from "@/components/landing/industrial-challenge";
 import { WorkflowDiagram } from "@/components/landing/workflow-diagram";
 import { BenchmarksShowcase } from "@/components/landing/benchmarks-showcase";
 import { IndustrialGallery } from "@/components/landing/industrial-gallery";
@@ -18,6 +19,7 @@ export default function Home() {
       <LandingNav />
       <main id="main" className="flex flex-col gap-16 pb-20 sm:gap-24">
         <Hero />
+        <IndustrialChallenge />
         <WorkflowDiagram />
         <BenchmarksShowcase />
         <IndustrialGallery />

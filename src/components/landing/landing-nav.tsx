@@ -4,6 +4,7 @@ import { Brand } from "@/components/layout/brand";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 
 const LINKS = [
+  { href: "#challenge", label: "Challenge" },
   { href: "#architecture", label: "Architecture" },
   { href: "#benchmarks", label: "Benchmarks" },
   { href: "#applications", label: "Applications" },

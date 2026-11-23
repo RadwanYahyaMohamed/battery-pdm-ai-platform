@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Cpu, Ruler, ShieldCheck, Thermometer, Zap } from "lucide-react";
 import { IMAGES } from "@/lib/images";
-import { HERO_KPIS, PROJECT } from "@/data/project";
+import { HERO_KPIS } from "@/data/project";
 import { cn } from "@/lib/utils";
 import { Reveal } from "./reveal";
 
@@ -13,10 +13,22 @@ export function Hero() {
       className="relative mx-auto w-full max-w-[1440px] px-gutter pt-4"
     >
       <div className="relative overflow-hidden rounded-shell bg-ink text-on-ink shadow-2">
-        {/* Ambient radial highlights + subtle technical dot grid */}
+        {/* Moody industrial background photo layer with dark gradient mask */}
+        <Image
+          src={IMAGES.bizHero.src}
+          alt=""
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover opacity-20 mix-blend-luminosity"
+        />
         <div
           aria-hidden
-          className="absolute inset-0 bg-[radial-gradient(circle_at_82%_18%,rgb(184_176_245/0.22),transparent_44%),radial-gradient(circle_at_12%_92%,rgb(217_242_107/0.14),transparent_42%)]"
+          className="absolute inset-0 bg-[linear-gradient(120deg,rgb(18_18_18/0.96)_15%,rgb(24_24_24/0.82)_60%,rgb(18_18_18/0.92)_100%)]"
+        />
+        <div
+          aria-hidden
+          className="absolute inset-0 bg-[radial-gradient(circle_at_84%_18%,rgb(184_176_245/0.24),transparent_44%),radial-gradient(circle_at_12%_92%,rgb(217_242_107/0.16),transparent_42%)]"
         />
         <div
           aria-hidden
@@ -25,18 +37,18 @@ export function Hero() {
 
         <div className="relative p-6 sm:p-10 lg:p-12">
           <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-8">
-            <div className="lg:col-span-7">
+            <div className="lg:col-span-6">
               <Reveal>
-                <span className="inline-flex items-center gap-2 rounded-pill bg-ink-muted px-3.5 py-1.5 text-xs font-semibold text-on-ink">
+                <span className="inline-flex items-center gap-2 rounded-pill border border-on-ink/10 bg-ink-muted/80 px-3.5 py-1.5 text-xs font-semibold text-on-ink backdrop-blur">
                   <ShieldCheck aria-hidden className="size-3.5 text-lime" strokeWidth={1.75} />
-                  Industrial Battery Predictive Maintenance · Edge AI Platform
+                  Industrial Battery Predictive Maintenance · Edge AI
                 </span>
               </Reveal>
 
               <Reveal delay={0.05}>
                 <h1
                   id="hero-title"
-                  className="mt-5 text-[clamp(2.1rem,1.4rem+2.7vw,3.75rem)] leading-[1.01] font-bold tracking-[-0.04em] text-balance"
+                  className="mt-5 text-[clamp(2.1rem,1.4rem+2.6vw,3.6rem)] leading-[1.01] font-bold tracking-[-0.04em] text-balance"
                 >
                   Calibrated edge diagnostics &amp; RUL prognostics for{" "}
                   <span className="relative mx-[0.04em] inline-block">
@@ -51,10 +63,10 @@ export function Hero() {
               </Reveal>
 
               <Reveal delay={0.1}>
-                <p className="mt-5 max-w-2xl text-base leading-relaxed text-pretty text-on-ink-muted sm:text-lg">
-                  {PROJECT.subtitle} Built for UPS backup rooms, data centers, and autonomous
-                  warehouse fleets—keeping fault isolation, health estimation, and hardware
-                  protection strictly decoupled.
+                <p className="mt-4 max-w-xl text-base leading-relaxed text-pretty text-on-ink-muted">
+                  Local Raspberry Pi 5 inference for UPS battery rooms, data centers, and autonomous
+                  AGV fleets—keeping calibrated sensing, fault isolation, and RUL forecasting
+                  strictly decoupled.
                 </p>
               </Reveal>
 
@@ -69,7 +81,7 @@ export function Hero() {
                   </Link>
                   <Link
                     href="/calibration"
-                    className="inline-flex h-12 items-center gap-2 rounded-pill bg-ink-muted px-6 text-sm font-semibold text-on-ink transition-colors hover:bg-on-ink/15"
+                    className="inline-flex h-12 items-center gap-2 rounded-pill border border-on-ink/15 bg-ink-muted/80 px-6 text-sm font-semibold text-on-ink backdrop-blur transition-colors hover:bg-on-ink/15"
                   >
                     <Ruler aria-hidden className="size-4 text-lime" strokeWidth={1.75} />
                     View Calibration Lab
@@ -78,35 +90,89 @@ export function Hero() {
               </Reveal>
             </div>
 
-            <Reveal delay={0.08} className="relative lg:col-span-5">
-              <div className="relative aspect-[16/11] overflow-hidden rounded-card sm:aspect-[16/10] lg:aspect-[5/4]">
-                <Image
-                  src={IMAGES.heroCells.src}
-                  alt={IMAGES.heroCells.alt}
-                  fill
-                  priority
-                  sizes="(min-width: 1024px) 38vw, 100vw"
-                  className="object-cover"
-                />
-                <div
-                  aria-hidden
-                  className="absolute inset-0 bg-gradient-to-t from-ink/80 via-ink/15 to-transparent"
-                />
-                <ul className="absolute inset-x-3 bottom-3 flex flex-wrap gap-2 sm:inset-x-4 sm:bottom-4">
-                  {[
-                    { icon: Zap, label: "INA219 · I²C 0x40" },
-                    { icon: Thermometer, label: "DS18B20 · GPIO4" },
-                    { icon: Cpu, label: "Raspberry Pi 5" },
-                  ].map((c) => (
-                    <li
-                      key={c.label}
-                      className="inline-flex items-center gap-1.5 rounded-pill bg-surface/92 px-3 py-1.5 text-xs font-semibold text-fg shadow-2 backdrop-blur"
-                    >
-                      <c.icon aria-hidden className="size-3.5" strokeWidth={1.75} />
-                      {c.label}
-                    </li>
-                  ))}
-                </ul>
+            {/* Moody high-contrast hardware composition with glassmorphism telemetry overlay */}
+            <Reveal delay={0.08} className="relative lg:col-span-6">
+              <div className="grid grid-cols-12 gap-3">
+                {/* Main focal visual: 18650 lithium-ion cells + glassmorphism HUD */}
+                <div className="group relative col-span-12 aspect-[16/10] overflow-hidden rounded-card border border-on-ink/12 bg-ink-card shadow-2 sm:col-span-8 sm:aspect-[4/3]">
+                  <Image
+                    src={IMAGES.heroCells.src}
+                    alt={IMAGES.heroCells.alt}
+                    fill
+                    priority
+                    sizes="(min-width: 1024px) 32vw, 100vw"
+                    className="object-cover transition-transform duration-700 ease-out-soft group-hover:scale-[1.03] motion-reduce:transform-none"
+                  />
+                  <div
+                    aria-hidden
+                    className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/20 to-transparent"
+                  />
+                  {/* Glassmorphism telemetry badge top-left */}
+                  <div className="absolute top-3 left-3 inline-flex items-center gap-2 rounded-pill border border-white/15 bg-ink/65 px-3 py-1.5 text-[11px] font-semibold text-on-ink backdrop-blur-md">
+                    <span className="size-2 rounded-full bg-lime" />
+                    Samsung INR18650-25R · 2.5 Ah
+                  </div>
+                  {/* Floating glassmorphism channel pills bottom */}
+                  <ul className="absolute inset-x-3 bottom-3 flex flex-wrap gap-1.5">
+                    {[
+                      { icon: Zap, label: "INA219 · R² 0.99995" },
+                      { icon: Thermometer, label: "DS18B20 · GPIO4" },
+                    ].map((c) => (
+                      <li
+                        key={c.label}
+                        className="inline-flex items-center gap-1.5 rounded-pill border border-white/15 bg-ink/70 px-3 py-1.5 text-[11px] font-semibold text-on-ink backdrop-blur-md"
+                      >
+                        <c.icon aria-hidden className="size-3.5 text-lime" strokeWidth={1.75} />
+                        {c.label}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                {/* Side stacked visuals: Raspberry Pi 5 + Real INA219 Lab Bench */}
+                <div className="col-span-12 grid grid-cols-2 gap-3 sm:col-span-4 sm:grid-cols-1">
+                  <Link
+                    href="#architecture"
+                    className="group relative aspect-[4/3] overflow-hidden rounded-card border border-on-ink/12 bg-ink-card shadow-2 sm:aspect-auto sm:h-full"
+                  >
+                    <Image
+                      src={IMAGES.raspberryPi.src}
+                      alt={IMAGES.raspberryPi.alt}
+                      fill
+                      sizes="(min-width: 1024px) 16vw, 50vw"
+                      className="object-cover transition-transform duration-700 ease-out-soft group-hover:scale-[1.04] motion-reduce:transform-none"
+                    />
+                    <div
+                      aria-hidden
+                      className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/15 to-transparent"
+                    />
+                    <span className="absolute right-2.5 bottom-2.5 left-2.5 inline-flex items-center gap-1.5 rounded-pill border border-white/15 bg-ink/70 px-2.5 py-1 text-[11px] font-semibold text-on-ink backdrop-blur-md">
+                      <Cpu aria-hidden className="size-3 shrink-0 text-lime" />
+                      <span className="truncate">Raspberry Pi 5</span>
+                    </span>
+                  </Link>
+
+                  <Link
+                    href="/calibration"
+                    className="group relative aspect-[4/3] overflow-hidden rounded-card border border-lime/30 bg-ink-card shadow-2 sm:aspect-auto sm:h-full"
+                  >
+                    <Image
+                      src={IMAGES.calibPicalibLive.src}
+                      alt={IMAGES.calibPicalibLive.alt}
+                      fill
+                      sizes="(min-width: 1024px) 16vw, 50vw"
+                      className="object-cover transition-transform duration-700 ease-out-soft group-hover:scale-[1.04] motion-reduce:transform-none"
+                    />
+                    <div
+                      aria-hidden
+                      className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/15 to-transparent"
+                    />
+                    <span className="absolute right-2.5 bottom-2.5 left-2.5 inline-flex items-center justify-between gap-1 rounded-pill bg-lime px-2.5 py-1 text-[11px] font-bold text-on-lime">
+                      <span className="truncate">Live Lab Photos</span>
+                      <ArrowUpRight aria-hidden className="size-3 shrink-0" />
+                    </span>
+                  </Link>
+                </div>
               </div>
             </Reveal>
           </div>
@@ -126,7 +192,7 @@ export function Hero() {
                         "group flex h-full flex-col justify-between rounded-inner p-4 transition-transform duration-200 hover:-translate-y-0.5",
                         kpi.accent === "lime"
                           ? "bg-lime text-on-lime"
-                          : "bg-ink-muted/90 text-on-ink hover:bg-ink-muted",
+                          : "bg-ink-muted/85 text-on-ink backdrop-blur hover:bg-ink-muted",
                       )}
                     >
                       <div className="flex items-start justify-between gap-2">

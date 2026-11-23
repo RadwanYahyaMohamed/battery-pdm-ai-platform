@@ -21,6 +21,10 @@ No brand logos, Dribbble or Awwwards material, Google Images results or identifi
 | `public/images/sections/circuit-board-macro.webp` | Flickr | D Coetzee | [Macro shot of a circuit board](https://www.flickr.com/photos/29507259@N02/3777753546) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | `public/images/sections/battery-bms-boards.webp` | Wikimedia Commons | Retired electrician | [Generic Chinese 3S, 4S, 6S BMS boards for lithium batteries 01](https://commons.wikimedia.org/w/index.php?curid=112489499) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | `public/images/sections/electronics-lab-bench.webp` | Flickr | geekabit | [electronics-workbench](https://www.flickr.com/photos/184075130@N04/52512158193) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| `public/images/sections/oscilloscope-instrumentation.webp` | Wikimedia Commons | Ordercrazy | [Hameg Oscilloscope HMO3004 Series](https://commons.wikimedia.org/wiki/File:Hameg_Oscilloscope_HMO3004_Series.jpg) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| `public/images/problem/soc-vs-soh-cells.webp` | Wikimedia Commons | Retired electrician | [Four 18650 lithium cells in a Liitokala PL4 charger](https://commons.wikimedia.org/wiki/File:Four_18650_lithium_cells_in_a_Liitokala_PL4_charger.jpg) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| `public/images/problem/ambiguous-electrical-cabinet.webp` | Unsplash | Toolmash Expo | [Electrician testing electrical panel with multimeter](https://unsplash.com/photos/electrician-testing-electrical-panel-with-multimeter-PkHf7BUWbtk) | [Unsplash License](https://unsplash.com/license) |
+| `public/images/problem/ups-rack-foresight.webp` | Wikimedia Commons | NOIRLab/NSF/AURA/T. Slovinský | [NOIRLab HQ Server Racks (6V6A0404-CC)](https://commons.wikimedia.org/wiki/File:NOIRLab_HQ_Server_Racks_(6V6A0404-CC).jpg) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), **attribution required** |
 
 ### Added for the Industrial Platform & Roadmap Pages
 
@@ -54,6 +58,9 @@ Unsplash had suitable candidates whose license could be confirmed on each photo 
 
 | File | Notes |
 | --- | --- |
+| `public/images/calibration/ina219-bench-wiring.webp` | Real lab photo (22 Nov 2026): INA219 module, 47 Ω / 5 W load resistor, Raspberry Pi 5, and GW Instek DC power supply bench wiring. |
+| `public/images/calibration/picalib-plateau5-live.webp` | Real lab photo (22 Nov 2026): Live PiCalib acquisition dashboard at Plateau P5 (11.692 V / 238.0 mA / R = 49.1 Ω) alongside 12.1 V / 0.24 A bench PSU. |
+| `public/images/calibration/picalib-bus-acquisition.webp` | Real lab photo (22 Nov 2026): Live PiCalib sweep capture showing Raspberry Pi 5 I²C 0x40 INA219 bus monitor and dual-axis telemetry traces. |
 | `public/images/illustrations/battery-spark.svg` | 3D-style battery illustration for the sidebar promo card (also inlined as a React component). No suitable free-license 3D render could be verified, so it was drawn in the same visual style. |
 | `public/images/placeholders/team-avatar.svg` | Neutral team-member silhouette. Replace with real team photos. |
 | `public/images/placeholders/test-rig-photo-placeholder.svg` | Clearly marked placeholder. Replace with a real photo of our 18650 test rig. |

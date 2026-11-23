@@ -73,6 +73,8 @@ export interface WorkflowStage {
   summary: string;
   status: Status;
   statusLabel: string;
+  imageKey: "calibBenchWiring" | "oscilloscope" | "raspberryPi" | "calibPicalibLive";
+  imageCaption: string;
   specs: { label: string; value: string }[];
   details: string[];
   safetyOrNote: string;
@@ -87,25 +89,27 @@ export const WORKFLOW_STAGES: WorkflowStage[] = [
     shortTitle: "Test Station",
     title: "Test Station & Hardware Interlock",
     summary:
-      "Single 18650 cell fixture with independent hardware interlock, fusing, and resistive load switching.",
+      "Single 18650 cell fixture with 4 A fusing, resistive loads, and Relay + IRFZ44N interlock.",
     status: "in-progress",
     statusLabel: "Hardware Assembled · Cycling Pending",
+    imageKey: "calibBenchWiring",
+    imageCaption: "Physical bench fixture · GW Instek PSU, 47 Ω load & Raspberry Pi 5",
     specs: [
       {
-        label: "Target / Current Cell",
-        value: "Samsung INR18650-25R (2.5 Ah) · EVE ICR18650/26V mounted",
+        label: "Target / Mounted Cell",
+        value: "Samsung INR18650-25R (2.5 Ah) · EVE 26V mounted",
       },
       { label: "Charging Module", value: "TP4056 1.0 A CC-CV (0.4C slow charge)" },
       { label: "Discharge Loads", value: "~1.8 Ω ageing load / 10 Ω health-check resistor" },
       { label: "Hardware Protection", value: "4 A fuse + Relay & IRFZ44N MOSFET series interlock" },
     ],
     details: [
-      "Independent hardware interlock: the LOW-trigger relay remains OFF on Raspberry Pi boot so no unintended load current can flow during startup.",
-      "AI software monitors and logs operating states, but never replaces hardware fusing, cell protection, or physical thermal cut-offs.",
-      "High-current discharge loop uses power resistors; capacity is measured via coulomb counting rather than assuming constant current.",
+      "LOW-trigger relay stays OFF on boot, blocking unintended load current before software starts.",
+      "AI never replaces physical fusing, cell protection, or hardware cut-offs.",
+      "Coulomb counting integrates capacity cleanly across non-constant resistive discharges.",
     ],
     safetyOrNote:
-      "Safety invariant: no out-of-specification charging (e.g. 3C), short-circuit abuse, or thermal runaway tests are performed on the test cell.",
+      "No out-of-spec 3C charging, short-circuit abuse, or thermal runaway tests are run on the cell.",
     href: "/dashboard",
     hrefLabel: "Open Telemetry Dashboard",
   },
@@ -115,31 +119,33 @@ export const WORKFLOW_STAGES: WorkflowStage[] = [
     shortTitle: "Calibrated Sensing",
     title: "Calibrated Sensing Layer",
     summary:
-      "Three low-cost digital sensors capturing voltage, bidirectional current, cell surface temperature, and ambient context.",
+      "INA219 V/I (verified lab R² = 0.99995), DS18B20 surface temp, and DHT11 ambient context.",
     status: "partially-evidenced",
     statusLabel: "INA219 Verified · Thermal In Progress",
+    imageKey: "oscilloscope",
+    imageCaption: "Precision electrical verification · inline OLS software correction",
     specs: [
       {
         label: "INA219 (I²C 0x40)",
-        value: "High-side bus V & bidirectional I via 0.1 Ω R100 shunt (SDA=GPIO2, SCL=GPIO3)",
+        value: "High-side bus V & bidirectional I via 0.1 Ω R100 shunt",
       },
       {
         label: "DS18B20 (1-Wire)",
-        value: "Cell surface temp probe on GPIO4 (ROM 28-3ce10457ba3b, 4.7 kΩ pull-up)",
+        value: "Cell surface temp on GPIO4 (ROM 28-3ce10457ba3b)",
       },
-      { label: "DHT11 (Digital)", value: "Ambient room temperature on GPIO17 (humidity unused)" },
+      { label: "DHT11 (Digital)", value: "Ambient temp only on GPIO17 (humidity unused)" },
       {
         label: "INA219 Lab Fit",
-        value: "V R² = 0.99995 (MAE 28.6 mV) · I R² = 0.99958 (MAE 1.42 mA)",
+        value: "V R² = 0.99995 (28.6 mV MAE) · I R² = 0.99958 (1.42 mA)",
       },
     ],
     details: [
-      "INA219 completed 235-sample laboratory calibration across 5 steady-state plateaus (22 Nov 2026) with Ohm's-law audit R_eff = 49.04 ± 0.32 Ω.",
-      "DS18B20 bus enumeration is verified on GPIO4; 0.0 °C ice-water bath and reference-thermometer calibration are scheduled next.",
-      "DHT11 offset verification follows DS18B20 calibration using dry-air comparison so the non-waterproof sensor is never immersed.",
+      "INA219 verified across 235 samples & 5 plateaus (22 Nov 2026); Ohm's law R_eff = 49.04 ± 0.32 Ω.",
+      "DS18B20 ROM verified on GPIO4; 0.0 °C ice-bath & water-bath calibration queued next.",
+      "DHT11 dry-air verification follows DS18B20 so the non-waterproof sensor is never immersed.",
     ],
     safetyOrNote:
-      "Calibration corrections run inline on the Pi before feature extraction so raw wiring drops never corrupt health or fault features.",
+      "OLS calibration runs inline on the Pi before feature extraction so wiring drops never bias features.",
     href: "/calibration",
     hrefLabel: "Inspect Calibration Lab",
   },
@@ -149,28 +155,30 @@ export const WORKFLOW_STAGES: WorkflowStage[] = [
     shortTitle: "Pi 5 Edge AI",
     title: "Raspberry Pi 5 Edge AI Engine",
     summary:
-      "Real-time calibration, software safety guards, and two strictly isolated inference tracks in NumPy.",
+      "Real-time safety stops and two strictly isolated NumPy inference tracks (parity ≤ 1.14e-12).",
     status: "partially-evidenced",
-    statusLabel: "Parity Verified (≤ 1.14e-12) · Pi Timing Pending",
+    statusLabel: "Parity Verified · Pi Timing Pending",
+    imageKey: "raspberryPi",
+    imageCaption: "Raspberry Pi 5 (4 GB) · Python/NumPy local inference node",
     specs: [
       { label: "Compute Node", value: "Raspberry Pi 5 (4 GB) · Python / NumPy inference" },
       { label: "Software Safety Stops", value: "V < 3.0 V · T ≥ 55 °C · |I| > 2.6 A" },
       {
         label: "Track 1 (Faults)",
-        value: "Stage-0 rules + 1-RC/thermal physics residuals + CUSUM + RF/SVM/ANN",
+        value: "Stage-0 rules + 1-RC/thermal residuals + CUSUM + RF/SVM/ANN",
       },
       {
         label: "Track 2 (SOH / RUL)",
-        value: "Relative voltage-timing SOH + TREND-W (W = 10 EFC) + refusal codes",
+        value: "Voltage-timing SOH + TREND-W (W = 10 EFC) + refusal codes",
       },
     ],
     details: [
-      "Track 1 and Track 2 never share labels, training splits, or evaluation metrics, preventing cross-task leakage.",
-      "Track 2 enforces honest refusal codes (HISTORY, TREND, TEMP, RANGE) whenever a cell lacks sufficient degradation history or falls outside training bounds.",
-      "MATLAB-to-NumPy edge port matches desktop reference outputs within ≤ 1.14e-12; on-device Pi 5 latency and RAM profiling are next.",
+      "Track 1 and Track 2 never share labels, training splits, or evaluation metrics.",
+      "Honest refusal codes (HISTORY, TREND, TEMP, RANGE) prevent guessing on fresh or out-of-range cells.",
+      "MATLAB-to-NumPy port verified within ≤ 1.14e-12; on-hardware Pi 5 latency profiling next.",
     ],
     safetyOrNote:
-      "Deployed edge RUL remains TREND-W (own-trend forecaster) because cross-lab ML failed to generalize across unseen lab protocols.",
+      "Deployed edge RUL stays TREND-W because cross-lab ML failed across unseen lab protocols.",
     href: "/models",
     hrefLabel: "Review Model Benchmarks",
   },
@@ -180,28 +188,30 @@ export const WORKFLOW_STAGES: WorkflowStage[] = [
     shortTitle: "Appwrite IoT",
     title: "Appwrite Cloud & IoT Platform",
     summary:
-      "Time-series persistence, real-time operator risk alerts, and immutable sensor calibration audit records.",
+      "Time-series TablesDB persistence, operator risk alerts, and sensor calibration audit trail.",
     status: "completed",
     statusLabel: "Live Backend · Awaiting Rig Ingestion",
+    imageKey: "calibPicalibLive",
+    imageCaption: "Real-time acquisition capture · Plateau P5 (11.692 V / 238.0 mA)",
     specs: [
       { label: "Database", value: "Appwrite TablesDB (battery_pdm · 5 separated tables)" },
-      { label: "Risk Alerts", value: "OK (SOH ≥ 90%) · WATCH (85–90%) · REPLACE-SOON (< 85%)" },
+      { label: "Risk Alerts", value: "OK (≥ 90%) · WATCH (85–90%) · REPLACE-SOON (< 85%)" },
       {
         label: "Telemetry Stream",
-        value: "Appwrite Realtime WebSocket subscription on sensor_readings",
+        value: "Appwrite Realtime WebSocket on sensor_readings",
       },
       {
         label: "Access Control",
-        value: "Public read-only browser client; scoped server key on Pi only",
+        value: "Public read-only web client; write key on Pi only",
       },
     ],
     details: [
-      "Fault predictions (fault_predictions) and RUL estimates (rul_estimates) persist in completely separate Appwrite tables.",
-      "Dashboard cleanly separates Verified Offline Dataset Replay from Live Edge Station (Pi 5) ingestion standby.",
-      "Calibration audit logs (calibration_records) and device heartbeat state (devices) remain traceable per hardware unit.",
+      "Fault predictions and RUL estimates persist in completely separate Appwrite tables.",
+      "Dashboard cleanly separates Verified Offline Replay from Live Edge Station standby.",
+      "Calibration audit logs and device heartbeats remain traceable per hardware unit.",
     ],
     safetyOrNote:
-      "No secrets or write API keys exist in the browser bundle; write access stays isolated to the edge device uploader.",
+      "Zero secrets or write API keys exist in the browser bundle; write scope stays on the Pi.",
     href: "/settings",
     hrefLabel: "Check Appwrite Health",
   },
@@ -294,47 +304,65 @@ export interface IndustrialGalleryItem {
   key: string;
   category: string;
   title: string;
+  spec: string;
   description: string;
-  imageKey: "appBackupPower" | "appAgv" | "raspberryPi" | "labBench";
+  imageKey: "raspberryPi" | "heroCells" | "oscilloscope" | "appBackupPower" | "appAgv";
   highlights: string[];
+  wide?: boolean;
 }
 
 export const INDUSTRIAL_GALLERY: IndustrialGalleryItem[] = [
   {
+    key: "pi5",
+    category: "Edge Compute",
+    title: "Raspberry Pi 5 Edge Compute Node",
+    spec: "4 GB RAM · Python / NumPy · Parity ≤ 1.14e-12",
+    description:
+      "Runs calibrated telemetry acquisition, Stage-0 safety stops, and isolated Track 1 / Track 2 inference locally without cloud dependence.",
+    imageKey: "raspberryPi",
+    highlights: ["4 kB ANN / 87 kB SVR", "Offline-first reliability"],
+    wide: true,
+  },
+  {
+    key: "cells",
+    category: "Cell Chemistry",
+    title: "18650 Lithium-Ion Cells & Modules",
+    spec: "Samsung INR18650-25R (2.5 Ah) · 3.6 V Nominal",
+    description:
+      "Matched 28-cell LOCO RUL benchmark (23.1 EFC ANN vs 90.3 baseline) and physical single-cell test station with 4 A fuse protection.",
+    imageKey: "heroCells",
+    highlights: ["28/28 cells beat baseline", "TP4056 0.4C safe charge"],
+    wide: true,
+  },
+  {
+    key: "instrumentation",
+    category: "Bench Metrology",
+    title: "Calibrated Sensing & Instrumentation",
+    spec: "INA219 I²C 0x40 · DS18B20 GPIO4 · DHT11 GPIO17",
+    description:
+      "Verified 235-sample INA219 calibration (R² = 0.99995, R_eff = 49.04 ± 0.32 Ω) correcting raw shunt and wiring drops inline.",
+    imageKey: "oscilloscope",
+    highlights: ["MAE 266.6 → 28.6 mV", "1.42 mA current MAE"],
+  },
+  {
     key: "ups",
     category: "Critical Power",
-    title: "Industrial UPS & Data-Center Battery Rooms",
+    title: "Data-Center UPS Battery Racks",
+    spec: "Condition-Based String Health Monitoring",
     description:
-      "Continuous string-level health tracking and early residual anomaly detection to prevent silent backup failure during grid transfer.",
+      "Continuous SOH tracking and physics-residual alerts to catch silent cell fade before grid-transfer failure.",
     imageKey: "appBackupPower",
-    highlights: ["Condition-based replacement", "Early sensor & thermal alerts"],
+    highlights: ["OK / WATCH / REPLACE-SOON", "Vendor-agnostic retrofit"],
   },
   {
     key: "agv",
     category: "Autonomous Fleet",
-    title: "Warehouse AGVs & Mobile Robotics",
+    title: "Warehouse AGVs & Mobile Robots",
+    spec: "On-Vehicle Diagnostics & Refusal Logic",
     description:
-      "On-vehicle edge inference flags rapid fade or abnormal electrical signatures without requiring constant cloud connectivity.",
+      "Local edge inference flags abnormal electrical or thermal signatures on mobile fleets with honest refusal guards.",
     imageKey: "appAgv",
-    highlights: ["Local Pi 5 inference", "Honest refusal states"],
-  },
-  {
-    key: "pi5",
-    category: "Edge Compute",
-    title: "Raspberry Pi 5 Edge Compute Node",
-    description:
-      "Lightweight NumPy inference (4 kB ANN / 87 kB SVR / 3.6 MB RF) paired with calibrated I²C and 1-Wire telemetry acquisition.",
-    imageKey: "raspberryPi",
-    highlights: ["≤ 1.14e-12 MATLAB parity", "Offline-first reliability"],
-  },
-  {
-    key: "rig",
-    category: "Validation Bench",
-    title: "Single-Cell 18650 Test Station",
-    description:
-      "Controlled charge/discharge bench with TP4056 CC-CV charging, resistive loads, 4 A fuse, and relay + IRFZ44N hardware interlock.",
-    imageKey: "labBench",
-    highlights: ["INA219 · DS18B20 · DHT11", "Hardware safety interlock"],
+    highlights: ["HISTORY / TREND / RANGE", "Appwrite sync on dock"],
   },
 ];
 
@@ -410,5 +438,23 @@ export const REFERENCES: Reference[] = [
     n: 11,
     category: "Datasheet",
     text: "Samsung SDI, “Specification of Product: INR18650-25R (2500 mAh, 3.6 V nominal, 4.0 A max charge, 20 A max continuous discharge),” Datasheet.",
+  },
+  {
+    n: 12,
+    category: "Literature",
+    text: "Uptime Institute Intelligence, “Annual Outage Analysis 2026,” Report 201, 2026 (45% power-related impactful data-center outages in 2025; UPS #1 cause).",
+    url: "https://intelligence.uptimeinstitute.com/resource/annual-outage-analysis-2026",
+  },
+  {
+    n: 13,
+    category: "Literature",
+    text: "International Energy Agency (IEA), “Global EV Outlook 2026,” Paris, 2026 (1.2 TWh lithium-ion deployment in 2025, +30% YoY, >7× since 2020).",
+    url: "https://www.iea.org/reports/global-ev-outlook-2026",
+  },
+  {
+    n: 14,
+    category: "Literature",
+    text: "G. P. Sullivan et al., “Operations & Maintenance Best Practices, Release 3.0,” Pacific Northwest National Laboratory (PNNL) for U.S. DOE FEMP, 2010 (8–12% predictive vs. preventive O&M savings benchmark).",
+    url: "https://www.osti.gov/biblio/1220381",
   },
 ];

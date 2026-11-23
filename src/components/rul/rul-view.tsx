@@ -1,11 +1,13 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Gauge, History, Hourglass, ShieldAlert, TrendingDown } from "lucide-react";
 import { type RulEstimate } from "@/types";
 import { getCapacityFade, getRulEstimates } from "@/lib/services";
 import { useService } from "@/hooks/use-service";
 import { fmt, fmtDateTime } from "@/lib/format";
+import { IMAGES } from "@/lib/images";
 import {
   OFFLINE_25R_LABEL,
   REFUSAL_CODES,
@@ -54,7 +56,7 @@ export function RulView() {
 
   return (
     <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-      {/* Architecture Summary Cards */}
+      {/* Architecture Summary Cards + Cell Visual */}
       <Panel
         title="Deployed Edge Strategy & Matched-Cohort Evidence"
         icon={Hourglass}
@@ -62,7 +64,23 @@ export function RulView() {
         badge={<EvidenceBadge kind="offline" label={OFFLINE_25R_LABEL} />}
         className="lg:col-span-12"
       >
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
+          <figure className="relative aspect-[16/10] overflow-hidden rounded-inner bg-ink md:aspect-auto md:min-h-[150px]">
+            <Image
+              src={IMAGES.heroCells.src}
+              alt={IMAGES.heroCells.alt}
+              fill
+              sizes="(min-width: 1280px) 22vw, (min-width: 768px) 46vw, 100vw"
+              className="object-cover"
+            />
+            <div
+              aria-hidden
+              className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/20 to-transparent"
+            />
+            <figcaption className="absolute right-3 bottom-3 left-3 text-xs font-semibold text-on-ink">
+              Samsung INR18650-25R · 28-Cell LOCO Cohort
+            </figcaption>
+          </figure>
           <div className="rounded-inner bg-lime p-4 text-on-lime">
             <p className="text-xs font-semibold text-on-lime/75">Deployed Edge RUL Forecaster</p>
             <p className="num mt-1 text-2xl font-bold">TREND-W (W = 10 EFC)</p>

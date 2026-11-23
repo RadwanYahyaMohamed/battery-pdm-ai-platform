@@ -2,6 +2,7 @@ import Image from "next/image";
 import { Check } from "lucide-react";
 import { INDUSTRIAL_GALLERY } from "@/data/project";
 import { IMAGES } from "@/lib/images";
+import { cn } from "@/lib/utils";
 import { Reveal } from "./reveal";
 import { SectionHeading } from "./section-heading";
 
@@ -15,44 +16,66 @@ export function IndustrialGallery() {
       <Reveal>
         <SectionHeading
           id="applications-title"
-          kicker="Industrial Applications & Hardware"
-          title="Engineered for critical backup power and autonomous fleets."
-          lead="Built on low-cost calibrated sensing and local Raspberry Pi 5 compute. Current hardware validates single-cell 18650 physics; multi-cell pack scaling is a planned pilot phase."
+          kicker="Hardware Stack & Industrial Deployments"
+          title="Built on calibrated edge hardware for critical power & mobile fleets."
+          lead="Five core pillars—from the Raspberry Pi 5 compute node and 18650 bench instrumentation to UPS racks and warehouse AGVs."
         />
       </Reveal>
 
-      <ul className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
+      {/* Visual-first 5-pillar Bento Grid (2 wide split cards + 3 visual cards below) */}
+      <ul className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-6">
         {INDUSTRIAL_GALLERY.map((card, i) => {
           const img = IMAGES[card.imageKey];
+          const isWide = Boolean(card.wide);
           return (
-            <Reveal as="li" key={card.key} delay={i * 0.05}>
+            <Reveal
+              as="li"
+              key={card.key}
+              delay={i * 0.05}
+              className={cn(isWide ? "md:col-span-3" : "md:col-span-2")}
+            >
               <article className="group flex h-full flex-col overflow-hidden rounded-card bg-surface shadow-1 transition-all duration-300 hover:-translate-y-1 hover:shadow-2">
-                <div className="relative aspect-[16/11] overflow-hidden bg-ink">
+                <div
+                  className={cn(
+                    "relative overflow-hidden bg-ink",
+                    isWide ? "aspect-[16/10]" : "aspect-[16/11]",
+                  )}
+                >
                   <Image
                     src={img.src}
                     alt={img.alt}
                     fill
-                    sizes="(min-width: 1280px) 24vw, (min-width: 640px) 48vw, 100vw"
-                    className="object-cover transition-transform duration-700 ease-out-soft group-hover:scale-[1.04] motion-reduce:transform-none"
+                    sizes={
+                      isWide ? "(min-width: 768px) 48vw, 100vw" : "(min-width: 768px) 32vw, 100vw"
+                    }
+                    className="object-cover transition-transform duration-700 ease-out-soft group-hover:scale-[1.03] motion-reduce:transform-none"
                   />
                   <div
                     aria-hidden
-                    className="absolute inset-0 bg-gradient-to-t from-ink/75 via-ink/10 to-transparent"
+                    className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/20 to-transparent"
                   />
-                  <span className="absolute bottom-3 left-3 rounded-pill bg-lime px-3 py-1 text-[11px] font-bold text-on-lime shadow-1">
-                    {card.category}
-                  </span>
+                  <div className="absolute right-3 bottom-3 left-3 flex flex-wrap items-end justify-between gap-2">
+                    <span className="rounded-pill bg-lime px-3 py-1 text-[11px] font-bold text-on-lime shadow-1">
+                      {card.category}
+                    </span>
+                    <span className="num rounded-pill border border-white/15 bg-ink/70 px-2.5 py-1 text-[11px] font-medium text-on-ink backdrop-blur-md">
+                      {card.spec}
+                    </span>
+                  </div>
                 </div>
 
                 <div className="flex flex-1 flex-col p-5">
-                  <h3 className="text-base leading-snug font-bold tracking-tight">{card.title}</h3>
-                  <p className="mt-2 text-xs leading-relaxed text-fg-muted">{card.description}</p>
-                  <ul className="mt-auto flex flex-col gap-1.5 pt-4">
+                  <h3 className="text-base leading-snug font-bold tracking-tight sm:text-lg">
+                    {card.title}
+                  </h3>
+                  <p className="mt-1.5 text-xs leading-relaxed text-fg-muted">{card.description}</p>
+                  <ul className="mt-auto flex flex-wrap gap-2 pt-4">
                     {card.highlights.map((h) => (
-                      <li key={h} className="flex items-center gap-2 text-xs font-medium text-fg">
-                        <span className="grid size-4 shrink-0 place-items-center rounded-full bg-ok-soft text-ok-text">
-                          <Check aria-hidden className="size-2.5" strokeWidth={2.5} />
-                        </span>
+                      <li
+                        key={h}
+                        className="inline-flex items-center gap-1.5 rounded-pill bg-surface-muted px-2.5 py-1 text-[11px] font-semibold text-fg"
+                      >
+                        <Check aria-hidden className="size-3 text-ok-text" strokeWidth={2.5} />
                         {h}
                       </li>
                     ))}
