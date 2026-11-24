@@ -252,25 +252,25 @@ export function BenchmarksShowcase() {
                   </h3>
                   <dl className="mt-4 grid grid-cols-2 gap-2.5 text-xs">
                     <div className="rounded-inner bg-ink-muted p-3">
-                      <dt className="text-on-ink-muted">NCR18650B Stage-0 FA</dt>
-                      <dd className="num mt-1 text-lg font-bold text-lime">100% → 0%</dd>
+                      <dt className="text-on-ink-muted">25R Isolation BA</dt>
+                      <dd className="num mt-1 text-lg font-bold text-lime">99.3%</dd>
                     </div>
                     <div className="rounded-inner bg-ink-muted p-3">
-                      <dt className="text-on-ink-muted">Samsung 30Q Stage-0 FA</dt>
-                      <dd className="num mt-1 text-lg font-bold text-lime">53.7% → 5.6%</dd>
+                      <dt className="text-on-ink-muted">25R Det / FA</dt>
+                      <dd className="num mt-1 text-lg font-bold text-warn">64.1% / 6.9%</dd>
                     </div>
                     <div className="rounded-inner bg-ink-muted p-3">
-                      <dt className="text-on-ink-muted">Detection Rate</dt>
-                      <dd className="num mt-1 text-base font-bold">64.1–75.3%</dd>
+                      <dt className="text-on-ink-muted">NCR18650B Stage-0</dt>
+                      <dd className="num mt-1 text-base font-bold text-lime">100% → 0%</dd>
                     </div>
                     <div className="rounded-inner bg-ink-muted p-3">
-                      <dt className="text-on-ink-muted">Isolation BA</dt>
-                      <dd className="num mt-1 text-base font-bold">0.851–0.993</dd>
+                      <dt className="text-on-ink-muted">Samsung 30Q Stage-0</dt>
+                      <dd className="num mt-1 text-base font-bold text-lime">53.7% → 5.6%</dd>
                     </div>
                   </dl>
                   <p className="mt-4 text-xs leading-relaxed text-on-ink-muted">
-                    Remaining deployment target: calibrate per-cell CUSUM thresholds (currently
-                    6.9–27.8% cross-cell FA) on ≥ 14 clean rig cycles.
+                    Honest status: 64.1% detection and 6.9% FA remain below our ≥ 80% / ≤ 5% target
+                    bar until per-cell CUSUM thresholds are calibrated on ≥ 14 clean rig cycles.
                   </p>
                 </article>
 
@@ -318,7 +318,7 @@ export function BenchmarksShowcase() {
                   {
                     tier: "in-progress",
                     title: "In Progress",
-                    subtitle: "Scheduled metrology runs on active hardware",
+                    subtitle: "Endurance cycling & on-cell CUSUM tuning",
                     icon: Loader,
                     headerTone: "bg-warn-soft text-warn-text",
                   },

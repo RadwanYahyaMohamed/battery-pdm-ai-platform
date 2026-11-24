@@ -83,42 +83,42 @@ const STATUS_TONE: Record<BmcStatus, string> = {
 
 const USE_CASES: { image: SiteImage; stage: Stage; title: string; text: string }[] = [
   {
-    image: IMAGES.bizSwitchgear,
+    image: IMAGES.curatedUpsPdu,
     stage: "S2",
-    title: "Beachhead",
+    title: "Beachhead · UPS & Backup Power",
     text: "Industrial sites with Li-ion UPS or backup power for critical loads, without per-battery analytics.",
   },
   {
-    image: IMAGES.bizTechnician,
+    image: IMAGES.curatedTesvoltBess,
     stage: "S2–S3",
-    title: "Next",
-    text: "Battery maintenance service providers.",
+    title: "Next · Containerized BESS & O&M",
+    text: "Battery energy storage operators and maintenance service providers.",
   },
   {
-    image: IMAGES.appAgv,
+    image: IMAGES.curatedAgvFleet,
     stage: "S3",
-    title: "Future",
-    text: "Li-ion AGV and forklift fleets.",
+    title: "Future · Warehouse AGVs",
+    text: "Li-ion AGV and autonomous industrial forklift fleets.",
   },
   {
-    image: IMAGES.bizDataCenter,
+    image: IMAGES.curatedDatacenterAisle,
     stage: "S3",
-    title: "Future",
-    text: "Data centres (incumbent systems, high entry bar).",
+    title: "Future · Data Centres",
+    text: "Hyperscale & enterprise data centres (incumbent systems, high entry bar).",
   },
 ];
 
 export function BusinessModelView() {
   return (
     <div className="flex flex-col gap-5">
-      {/* Hero banner */}
+      {/* Hero panoramic BESS banner */}
       <section
         aria-labelledby="bmc-hero"
         className="relative isolate overflow-hidden rounded-shell bg-ink text-on-ink shadow-2"
       >
         <Image
-          src={IMAGES.bizHero.src}
-          alt={IMAGES.bizHero.alt}
+          src={IMAGES.curatedDesertBess.src}
+          alt={IMAGES.curatedDesertBess.alt}
           fill
           priority
           quality={85}

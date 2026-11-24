@@ -67,8 +67,8 @@ export function RulView() {
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
           <figure className="relative aspect-[16/10] overflow-hidden rounded-inner bg-ink md:aspect-auto md:min-h-[150px]">
             <Image
-              src={IMAGES.heroCells.src}
-              alt={IMAGES.heroCells.alt}
+              src={IMAGES.curatedSamsung25r.src}
+              alt={IMAGES.curatedSamsung25r.alt}
               fill
               sizes="(min-width: 1280px) 22vw, (min-width: 768px) 46vw, 100vw"
               className="object-cover"
@@ -93,8 +93,8 @@ export function RulView() {
             <p className="text-xs font-semibold text-fg-muted">Matched 28-Cell Samsung 25R Proof</p>
             <p className="num mt-1 text-2xl font-bold">23.1 EFC (ANN)</p>
             <p className="mt-1.5 text-xs text-fg-muted">
-              vs 90.3 EFC linear baseline ({SAMSUNG_25R_META.winRate}, Wilcoxon{" "}
-              {SAMSUNG_25R_META.pValue}). 4 kB model, 0.013 ms desktop latency.
+              RF 24.6 EFC · vs 90.3 EFC linear baseline ({SAMSUNG_25R_META.winRate}, Wilcoxon{" "}
+              {SAMSUNG_25R_META.pValue}). 4 kB ANN, 0.013 ms desktop latency.
             </p>
           </div>
           <div className="rounded-inner bg-surface-muted p-4">

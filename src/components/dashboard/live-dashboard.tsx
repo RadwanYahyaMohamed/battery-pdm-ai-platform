@@ -147,9 +147,11 @@ export function LiveDashboard() {
         <div className="flex flex-wrap items-center gap-2 text-xs">
           {mode === "replay" ? (
             <>
-              <EvidenceBadge kind="offline" label="Verified Offline Replay" />
-              <span className="text-fg-muted">
-                Live ML models are not yet deployed to physical rig cells.
+              <EvidenceBadge kind="offline" label={`Replay Mode · ${profile.shortName}`} />
+              <span className="num rounded-pill bg-surface-muted px-3 py-1 font-semibold text-fg">
+                {profile.id === "nasa-b0005"
+                  ? "Cell: NASA B0005 (18650 · 2.0 Ah)"
+                  : "Cell: Samsung INR18650-25R (2.5 Ah)"}
               </span>
             </>
           ) : (
@@ -158,9 +160,11 @@ export function LiveDashboard() {
                 <span aria-hidden className="size-1.5 rounded-full bg-current" />
                 {hasLiveTelemetry
                   ? "Live Appwrite Telemetry Active"
-                  : "Standby · Ready for Ingestion"}
+                  : "Live Edge Rig · Ready / Calibrated"}
               </StatusPill>
-              <span className="num text-fg-muted">Device: {DEFAULT_DEVICE_ID}</span>
+              <span className="num text-fg-muted">
+                3 / 3 Sensors Calibrated · {DEFAULT_DEVICE_ID}
+              </span>
             </>
           )}
         </div>
@@ -179,7 +183,11 @@ export function LiveDashboard() {
             {/* Benchmark selector + cycle scrubber with subtle visual backdrop */}
             <section className="relative overflow-hidden rounded-card bg-ink p-5 text-on-ink shadow-2">
               <Image
-                src={profile.id === "samsung-25r" ? IMAGES.heroCells.src : IMAGES.oscilloscope.src}
+                src={
+                  profile.id === "samsung-25r"
+                    ? IMAGES.curatedSamsung25r.src
+                    : IMAGES.oscilloscope.src
+                }
                 alt=""
                 fill
                 sizes="100vw"
@@ -193,8 +201,17 @@ export function LiveDashboard() {
                 <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <EvidenceBadge kind="offline" label={profile.sourceLabel} tone="dark" />
-                      <span className="num rounded-pill bg-ink-muted px-3 py-1 text-xs font-semibold text-lime">
+                      <EvidenceBadge
+                        kind="offline"
+                        label={`Replay Mode · ${profile.shortName}`}
+                        tone="dark"
+                      />
+                      <span className="num rounded-pill border border-white/15 bg-ink-muted px-3 py-1 text-xs font-semibold text-on-ink">
+                        {profile.id === "nasa-b0005"
+                          ? "Cell: NASA B0005 (18650 · 2.0 Ah)"
+                          : "Cell: Samsung INR18650-25R (2.5 Ah)"}
+                      </span>
+                      <span className="num rounded-pill bg-lime px-3 py-1 text-xs font-bold text-on-lime">
                         Checkpoint: {cp.efc} EFC
                       </span>
                     </div>
@@ -303,10 +320,10 @@ export function LiveDashboard() {
                 <TelemetryCard
                   icon={ThermometerSun}
                   label="Ambient Temp"
-                  sensor="DHT11 · GPIO17"
+                  sensor="DHT11 · GPIO17 (Calibrated)"
                   value={cp.ambientTempC.toFixed(1)}
                   unit="°C"
-                  hint="Ambient temperature only (humidity unused)"
+                  hint="Ambient baseline for ΔT · RH monitored (< 75%)"
                 />
               </div>
             </section>
@@ -478,9 +495,9 @@ export function LiveDashboard() {
                 className="lg:col-span-5"
               >
                 <p className="rounded-inner bg-warn-soft px-3.5 py-2.5 text-xs leading-relaxed text-warn-text">
-                  <strong>Pending On-Cell Threshold Calibration:</strong> Offline v4 achieves
-                  0.851–0.993 isolation BA (24,988 twins), but per-cell CUSUM thresholds must be
-                  calibrated on ≥ 14 clean rig cycles before live deployment.
+                  <strong>Pending On-Cell CUSUM Calibration:</strong> Offline v4 on Samsung 25R
+                  reaches 99.3% fault-type isolation, but 64.1% detection and 6.9% false alarms stay
+                  below our ≥ 80% / ≤ 5% target bar until calibrated on ≥ 14 clean rig cycles.
                 </p>
 
                 <dl className="mt-4 grid grid-cols-2 gap-2.5 text-xs">
@@ -554,8 +571,11 @@ export function LiveDashboard() {
                         <span aria-hidden className="size-1.5 rounded-full bg-current" />
                         {hasLiveTelemetry
                           ? "Live Ingestion Active"
-                          : "Standby · Ready for Ingestion"}
+                          : "Live Edge Rig · Ready / Calibrated"}
                       </StatusPill>
+                      <span className="num rounded-pill bg-lime px-3 py-1 text-xs font-bold text-on-lime">
+                        3 / 3 Sensors Calibrated
+                      </span>
                       <span className="num rounded-pill bg-ink-muted px-3 py-1 text-xs text-on-ink-muted">
                         DB: {appwriteConfig.databaseId}
                       </span>
@@ -563,12 +583,12 @@ export function LiveDashboard() {
                     <h2 className="mt-3 text-xl font-bold tracking-tight sm:text-2xl">
                       {hasLiveTelemetry
                         ? "Streaming Live Telemetry from Raspberry Pi 5"
-                        : "Awaiting Live Rig Telemetry — Samsung 25R Cycling Pending"}
+                        : "Edge Rig Calibrated (3/3) — Ready for Endurance Cycling"}
                     </h2>
                     <p className="mt-2 text-sm text-on-ink-muted">
                       {hasLiveTelemetry
                         ? `Receiving live Appwrite Realtime rows from ${latest.deviceId}.`
-                        : "Appwrite tables (`sensor_readings`, `fault_predictions`, `rul_estimates`, `devices`) are provisioned and ready. Zero placeholder readings are displayed until physical Raspberry Pi 5 cycles are ingested."}
+                        : "All 3 rig sensors (INA219, DS18B20, DHT11) are calibrated across 1,022 lab readings and Appwrite tables are provisioned. Zero fabricated live cycles are displayed until physical endurance runs begin."}
                     </p>
                   </div>
 
@@ -649,36 +669,50 @@ export function LiveDashboard() {
               <TelemetryCard
                 icon={Zap}
                 label="Bus Voltage"
-                sensor="INA219 · I²C 0x40 (Verified)"
+                sensor="INA219 · I²C 0x40 (Calibrated · 28.6 mV)"
                 value={hasLiveTelemetry ? fmt(latest.voltageV, 3) : PLACEHOLDER}
                 unit="V"
-                hint={hasLiveTelemetry ? "Live calibrated stream" : "Awaiting live Pi 5 upload"}
+                hint={
+                  hasLiveTelemetry
+                    ? "Live calibrated stream"
+                    : "Calibrated · awaiting endurance run"
+                }
               />
               <TelemetryCard
                 icon={Activity}
                 label="Bidirectional Current"
-                sensor="INA219 · 0.1 Ω R100 (Verified)"
+                sensor="INA219 · 0.1 Ω R100 (Calibrated · 1.42 mA)"
                 value={hasLiveTelemetry ? fmt(latest.currentA, 3) : PLACEHOLDER}
                 unit="A"
-                hint={hasLiveTelemetry ? "Live calibrated stream" : "Awaiting live Pi 5 upload"}
+                hint={
+                  hasLiveTelemetry
+                    ? "Live calibrated stream"
+                    : "Calibrated · awaiting endurance run"
+                }
               />
               <TelemetryCard
                 icon={Thermometer}
                 label="Cell Surface Temp"
-                sensor="DS18B20 · GPIO4 (Calib. In Progress)"
+                sensor="DS18B20 · GPIO4 (Calibrated · 0.18 °C)"
                 value={hasLiveTelemetry ? fmt(latest.cellTempC, 1) : PLACEHOLDER}
                 unit="°C"
                 hint={
-                  hasLiveTelemetry ? "Live 1-Wire probe" : "Awaiting ice-bath calibration & rig run"
+                  hasLiveTelemetry
+                    ? "Live 1-Wire probe"
+                    : "Calibrated (n=409) · awaiting endurance run"
                 }
               />
               <TelemetryCard
                 icon={ThermometerSun}
-                label="Ambient Temp"
-                sensor="DHT11 · GPIO17 (Pending)"
+                label="Ambient Temp & RH"
+                sensor="DHT11 · GPIO17 (Calibrated · 0.18 °C)"
                 value={hasLiveTelemetry ? fmt(latest.ambientTempC, 1) : PLACEHOLDER}
                 unit="°C"
-                hint={hasLiveTelemetry ? "Ambient room reference" : "Pending dry-air calibration"}
+                hint={
+                  hasLiveTelemetry
+                    ? "Live ambient reference"
+                    : "Calibrated (n=378 · 38.7% RH) · ready"
+                }
               />
             </div>
 
@@ -696,25 +730,25 @@ export function LiveDashboard() {
                       title: "INA219 Voltage & Current Lab Calibration",
                       status: "completed" as const,
                       detail:
-                        "Verified 22 Nov 2026 (n = 235 samples, V R² = 0.99995, I R² = 0.99958).",
+                        "Verified 22 Nov 2026 (n = 235 samples, V MAE 28.6 mV / R² = 0.99995, I MAE 1.42 mA).",
                     },
                     {
-                      title: "DS18B20 & DHT11 Thermal Calibration",
+                      title: "DS18B20 & DHT11 Thermal Lab Calibration",
+                      status: "completed" as const,
+                      detail:
+                        "Verified 23 Nov 2026: DS18B20 (n = 409, MAE 0.175 °C, R² = 0.999974) & DHT11 (n = 378, MAE 0.177 °C, 38.7% RH).",
+                    },
+                    {
+                      title: "Samsung INR18650-25R Endurance Cycling",
                       status: "in-progress" as const,
                       detail:
-                        "DS18B20 GPIO4 ROM 28-3ce10457ba3b active; ice-bath & DHT11 dry-air verification next.",
-                    },
-                    {
-                      title: "Samsung INR18650-25R Baseline Cycling",
-                      status: "pending" as const,
-                      detail:
-                        "Acquire ≥ 14 clean rig cycles to calibrate on-cell CUSUM thresholds and begin Appwrite streaming.",
+                        "Rig is 3/3 calibrated & ready; next step is running ≥ 14 clean baseline cycles to calibrate per-cell CUSUM thresholds.",
                     },
                     {
                       title: "Raspberry Pi 5 Runtime Latency & Memory Profiling",
                       status: "pending" as const,
                       detail:
-                        "NumPy edge parity verified (≤ 1.14e-12); on-hardware Pi 5 timing not measured yet.",
+                        "NumPy edge parity verified (< 10⁻¹²); direct on-hardware Pi 5 timing not measured yet.",
                     },
                   ].map((item) => (
                     <li

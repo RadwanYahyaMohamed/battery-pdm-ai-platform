@@ -50,11 +50,11 @@ export const FAULT_PROGRESSION: FaultRound[] = [
     version: "v4 (A1)",
     title: "Amendment A1 Stage-0 fixes & 24,988-twin benchmark",
     status: "partially-evidenced",
-    headlineMetric: "64.1–75.3% detection · 0.851–0.993 isolation BA",
+    headlineMetric: "99.3% isolation · 64.1% detection · 6.9% FA (25R)",
     summary:
-      "Fixed CV-charging and stale-window Stage-0 bugs across Samsung 25R (28 cells), NCR18650B (6 cells), and Samsung 30Q (6 cells) with exact NumPy parity (≤ 1.14e-12).",
+      "Fixed CV-charging and stale-window Stage-0 bugs across Samsung 25R (28 cells), NCR18650B (6 cells), and Samsung 30Q (6 cells) with exact NumPy parity (< 10⁻¹²).",
     outcome:
-      "Cut Stage-0 clean alarms from 100% → 0% on NCR18650B and 53.7% → 5.6% on 30Q. Pinpointed per-cell CUSUM threshold shift (6.9–27.8% FA) as the exact remaining target to calibrate on ≥ 14 clean rig runs.",
+      "Cut Stage-0 clean alarms from 100% → 0% on NCR18650B and 53.7% → 5.6% on 30Q. Primary 25R achieves 99.3% fault-type isolation, but 64.1% detection and 6.9% FA remain below our ≥ 80% / ≤ 5% deployment target until per-cell CUSUM thresholds are calibrated on ≥ 14 clean rig runs.",
   },
 ];
 

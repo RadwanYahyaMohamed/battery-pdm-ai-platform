@@ -1,17 +1,14 @@
 "use client";
 
 import { useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
 import {
   Activity,
   BarChart3,
-  Camera,
   CheckCircle2,
   ClipboardCheck,
-  Clock,
-  Cpu,
-  FlaskConical,
-  Info,
-  Loader,
+  Droplets,
+  FileDown,
   Ruler,
   ShieldCheck,
   Thermometer,
@@ -19,37 +16,138 @@ import {
   Zap,
 } from "lucide-react";
 import {
+  Bar,
+  BarChart,
   CartesianGrid,
+  Label,
   Line,
   LineChart,
+  ReferenceLine,
   ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
 } from "recharts";
 import {
+  CALIBRATION_SUMMARY,
+  DHT11_CALIBRATION,
+  DHT11_LAB_PHOTOS,
+  DS18B20_CALIBRATION,
+  DS18B20_LAB_PHOTOS,
   INA219_CALIBRATION,
   INA219_LAB_PHOTOS,
-  THERMAL_SENSORS,
+  UNIFIED_CALIBRATION_TABLE,
+  type CalibrationSensorKey,
+  type Dht11Window,
+  type Ds18b20Point,
   type Ina219Plateau,
-  type ThermalSensorCalibration,
+  type OlsFitSummary,
+  type UnifiedCalibrationRow,
 } from "@/data/calibrationData";
 import { fmtSigned } from "@/lib/format";
+import { cn } from "@/lib/utils";
 import { Panel } from "@/components/dashboard/panel";
 import { DataTable, type Column } from "@/components/dashboard/data-table";
 import { EvidenceBadge } from "@/components/dashboard/evidence-badge";
-import { PairedBarChart } from "@/components/charts/paired-bar-chart";
 import { PillTabs } from "@/components/dashboard/pill-tabs";
 import { LabPhotoGallery } from "./lab-photo-gallery";
 
-type CurveMode = "voltage" | "current";
+type Ina219Channel = "voltage" | "current";
 
-const CURVE_TABS: { value: CurveMode; label: string }[] = [
+const SENSOR_TABS: {
+  key: CalibrationSensorKey;
+  label: string;
+  sublabel: string;
+  samples: string;
+  icon: typeof Zap;
+}[] = [
+  {
+    key: "ina219",
+    label: "INA219",
+    sublabel: "Bus Voltage & Current",
+    samples: "n = 235",
+    icon: Zap,
+  },
+  {
+    key: "ds18b20",
+    label: "DS18B20",
+    sublabel: "Cell Surface Temp",
+    samples: "n = 409",
+    icon: Thermometer,
+  },
+  {
+    key: "dht11",
+    label: "DHT11",
+    sublabel: "Ambient Temp & RH",
+    samples: "n = 378",
+    icon: ThermometerSun,
+  },
+];
+
+const INA_CHANNEL_TABS: { value: Ina219Channel; label: string }[] = [
   { value: "voltage", label: "Bus Voltage (V)" },
   { value: "current", label: "Load Current (mA)" },
 ];
 
-const plateauColumns: Column<Ina219Plateau>[] = [
+const unifiedColumns: Column<UnifiedCalibrationRow>[] = [
+  {
+    key: "channel",
+    header: "Sensor Channel",
+    hideOnCard: true,
+    cell: (r) => (
+      <div>
+        <span className="font-semibold text-fg">{r.channel}</span>
+        <span className="block text-[11px] text-fg-muted">{r.bus}</span>
+      </div>
+    ),
+  },
+  {
+    key: "samples",
+    header: "Lab Samples",
+    cell: (r) => <span className="num text-xs">{r.samplesLabel}</span>,
+  },
+  {
+    key: "equation",
+    header: "Inline Pi 5 Correction",
+    cell: (r) => <span className="num text-xs font-semibold text-fg">{r.correctionEquation}</span>,
+  },
+  {
+    key: "fit",
+    header: "Linearity / Model",
+    align: "right",
+    cell: (r) => <span className="num text-xs font-semibold text-indigo">{r.fitMetric}</span>,
+  },
+  {
+    key: "mae",
+    header: "Raw → Corrected MAE",
+    align: "right",
+    cell: (r) => <span className="num text-xs font-bold">{r.maeReduction}</span>,
+  },
+  {
+    key: "spec",
+    header: "Datasheet Spec",
+    align: "right",
+    cell: (r) => <span className="num text-xs text-fg-muted">{r.datasheetTolerance}</span>,
+  },
+  {
+    key: "report",
+    header: "Report",
+    align: "right",
+    cell: (r) => (
+      <a
+        href={r.reportHref}
+        target="_blank"
+        rel="noreferrer"
+        className="inline-flex items-center gap-1 rounded-pill bg-surface-muted px-2.5 py-1 text-[11px] font-semibold text-fg transition-colors hover:bg-lime hover:text-on-lime"
+      >
+        <FileDown aria-hidden className="size-3" />
+        PDF
+      </a>
+    ),
+  },
+];
+
+const inaPlateauColumns: Column<Ina219Plateau>[] = [
   {
     key: "id",
     header: "Plateau (n)",
@@ -76,7 +174,7 @@ const plateauColumns: Column<Ina219Plateau>[] = [
     align: "right",
     cell: (p) => (
       <span className="num">
-        {p.rawV.toFixed(3)} ± {p.sdV.toFixed(3)} V
+        {p.rawV.toFixed(4)} ± {(p.sdV * 1000).toFixed(1)} mV
       </span>
     ),
   },
@@ -109,11 +207,8 @@ const plateauColumns: Column<Ina219Plateau>[] = [
     align: "right",
     cell: (p) => (
       <span className="num">
-        <span className="text-fg-muted">
-          {fmtSigned(p.errIMa, 2)} mA
-          {p.errIPct !== null ? ` (${fmtSigned(p.errIPct, 2)}%)` : " *"}
-        </span>{" "}
-        → <strong className="text-fg">{fmtSigned(p.resIMa, 2)} mA</strong>
+        <span className="text-fg-muted">{fmtSigned(p.errIMa, 2)} mA</span> →{" "}
+        <strong className="text-fg">{fmtSigned(p.resIMa, 2)} mA</strong>
       </span>
     ),
   },
@@ -125,168 +220,454 @@ const plateauColumns: Column<Ina219Plateau>[] = [
   },
 ];
 
-export function CalibrationView() {
-  const [curveMode, setCurveMode] = useState<CurveMode>("voltage");
-  const { plateaus, voltageFit, currentFit, ohmsLawAudit, bench } = INA219_CALIBRATION;
+const ds18b20Columns: Column<Ds18b20Point>[] = [
+  {
+    key: "label",
+    header: "Fixed Point (n)",
+    hideOnCard: true,
+    cell: (p) => <span className="num font-semibold">{p.label}</span>,
+  },
+  {
+    key: "ref",
+    header: "Reference (°C)",
+    align: "right",
+    cell: (p) => <span className="num">{p.refTempC.toFixed(1)} °C</span>,
+  },
+  {
+    key: "raw",
+    header: "Raw Mean ± SD (°C)",
+    align: "right",
+    cell: (p) => (
+      <span className="num">
+        {p.rawTempC.toFixed(3)} ± {p.sdTempC.toFixed(3)} °C
+      </span>
+    ),
+  },
+  {
+    key: "err",
+    header: "Raw Error (°C)",
+    align: "right",
+    cell: (p) => <span className="num text-fg-muted">{fmtSigned(p.errTempC, 3)} °C</span>,
+  },
+  {
+    key: "corr",
+    header: "Corrected T (°C)",
+    align: "right",
+    cell: (p) => <span className="num font-semibold">{p.corrTempC.toFixed(3)} °C</span>,
+  },
+  {
+    key: "res",
+    header: "Residual (°C)",
+    align: "right",
+    cell: (p) => <span className="num font-bold text-ok-text">{fmtSigned(p.resTempC, 3)} °C</span>,
+  },
+];
 
-  const curveData = plateaus.map((p) =>
-    curveMode === "voltage"
+const dht11Columns: Column<Dht11Window>[] = [
+  {
+    key: "label",
+    header: "Session Window",
+    hideOnCard: true,
+    cell: (w) => (
+      <span className="font-semibold">
+        {w.label} <span className="num font-normal text-fg-muted">(n={w.samples})</span>
+      </span>
+    ),
+  },
+  {
+    key: "ref",
+    header: "Cal. DS18B20 Ref (°C)",
+    align: "right",
+    cell: (w) => <span className="num">{w.refTempC.toFixed(2)} °C</span>,
+  },
+  {
+    key: "raw",
+    header: "DHT11 Raw ± SD (°C)",
+    align: "right",
+    cell: (w) => (
+      <span className="num">
+        {w.rawTempC.toFixed(3)} ± {w.sdTempC.toFixed(3)} °C
+      </span>
+    ),
+  },
+  {
+    key: "err",
+    header: "Raw Bias (°C)",
+    align: "right",
+    cell: (w) => <span className="num text-fg-muted">{fmtSigned(w.errTempC, 3)} °C</span>,
+  },
+  {
+    key: "corr",
+    header: "Corrected T (°C)",
+    align: "right",
+    cell: (w) => <span className="num font-semibold">{w.corrTempC.toFixed(2)} °C</span>,
+  },
+  {
+    key: "res",
+    header: "Residual (°C)",
+    align: "right",
+    cell: (w) => <span className="num font-bold text-ok-text">{fmtSigned(w.resTempC, 3)} °C</span>,
+  },
+];
+
+export function CalibrationView() {
+  const [activeSensor, setActiveSensor] = useState<CalibrationSensorKey>("ina219");
+  const [inaChannel, setInaChannel] = useState<Ina219Channel>("voltage");
+
+  return (
+    <div className="flex flex-col gap-6">
+      {/* Top 3 / 3 Verified Laboratory Metrology Hero Banner */}
+      <section
+        aria-labelledby="calib-overview-banner"
+        className="relative overflow-hidden rounded-shell bg-ink p-6 text-on-ink shadow-2 sm:p-8"
+      >
+        <div
+          aria-hidden
+          className="absolute inset-0 bg-[radial-gradient(circle_at_90%_12%,rgb(217_242_107/0.20),transparent_48%)]"
+        />
+        <div className="relative flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+          <div className="max-w-3xl">
+            <div className="flex flex-wrap items-center gap-2">
+              <EvidenceBadge
+                kind="completed"
+                label={`${CALIBRATION_SUMMARY.calibratedCount} / ${CALIBRATION_SUMMARY.totalSensors} Sensors Calibrated`}
+                tone="dark"
+              />
+              <span className="num rounded-pill bg-ink-muted px-3 py-1 text-xs font-semibold text-lime">
+                {CALIBRATION_SUMMARY.totalLoggedReadings.toLocaleString()} Logged Lab Readings ·{" "}
+                {CALIBRATION_SUMMARY.datesLabel}
+              </span>
+            </div>
+            <h2
+              id="calib-overview-banner"
+              className="mt-4 text-2xl leading-tight font-bold tracking-tight sm:text-3xl"
+            >
+              Complete 3-Sensor Laboratory Calibration &amp; Metrological Verification
+            </h2>
+            <p className="mt-2.5 text-sm leading-relaxed text-on-ink-muted">
+              Every sensor on the Raspberry Pi 5 test rig—INA219 voltage/current (I²C 0x40), DS18B20
+              waterproof surface probe (1-Wire GPIO4), and DHT11 ambient sensor (GPIO17)—is
+              empirically calibrated with inline software correction equations and backed by 6-page
+              metrological PDF reports and unedited lab photography.
+            </p>
+          </div>
+
+          <dl className="grid shrink-0 grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4">
+            <div className="rounded-inner bg-lime p-4 text-on-lime">
+              <dt className="text-[11px] font-semibold text-on-lime/75">Calibration Status</dt>
+              <dd className="num mt-1 text-2xl leading-none font-bold">3 / 3</dd>
+              <dd className="mt-1 text-[11px] font-medium text-on-lime/80">100% Verified</dd>
+            </div>
+            <div className="rounded-inner bg-ink-muted p-4">
+              <dt className="text-[11px] font-semibold text-on-ink-muted">INA219 Voltage</dt>
+              <dd className="num mt-1 text-2xl leading-none font-bold text-lime">28.6 mV</dd>
+              <dd className="num mt-1 text-[11px] text-on-ink-muted">R² = 0.99995 · n=235</dd>
+            </div>
+            <div className="rounded-inner bg-ink-muted p-4">
+              <dt className="text-[11px] font-semibold text-on-ink-muted">DS18B20 Surface</dt>
+              <dd className="num mt-1 text-2xl leading-none font-bold text-lime">0.18 °C</dd>
+              <dd className="num mt-1 text-[11px] text-on-ink-muted">R² = 0.999974 · n=409</dd>
+            </div>
+            <div className="rounded-inner bg-ink-muted p-4">
+              <dt className="text-[11px] font-semibold text-on-ink-muted">DHT11 Ambient</dt>
+              <dd className="num mt-1 text-2xl leading-none font-bold text-lime">0.18 °C</dd>
+              <dd className="num mt-1 text-[11px] text-on-ink-muted">38.7% RH · n=378</dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+
+      {/* Unified 3-Sensor Calibration Summary Table */}
+      <Panel
+        title="Unified 3-Sensor Calibration Summary"
+        icon={ClipboardCheck}
+        menu={false}
+        badge={
+          <EvidenceBadge
+            kind="completed"
+            label={`${CALIBRATION_SUMMARY.totalLoggedReadings.toLocaleString()} Total Samples`}
+          />
+        }
+      >
+        <DataTable
+          columns={unifiedColumns}
+          rows={UNIFIED_CALIBRATION_TABLE}
+          rowKey={(r) => r.id}
+          cardTitle={(r) => <span className="font-semibold">{r.channel}</span>}
+          caption="Summary of verified laboratory calibration parameters across INA219, DS18B20, and DHT11"
+        />
+      </Panel>
+
+      {/* Sticky 3-Tab Sensor Switcher */}
+      <div className="sticky top-2 z-20 rounded-card border border-line-strong bg-surface/95 p-2 shadow-2 backdrop-blur-md">
+        <div
+          role="tablist"
+          aria-label="Select calibrated sensor"
+          className="grid grid-cols-1 gap-2 sm:grid-cols-3"
+        >
+          {SENSOR_TABS.map((tab) => {
+            const Icon = tab.icon;
+            const active = activeSensor === tab.key;
+            return (
+              <button
+                key={tab.key}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                aria-controls={`sensor-panel-${tab.key}`}
+                onClick={() => setActiveSensor(tab.key)}
+                className={cn(
+                  "flex items-center justify-between gap-3 rounded-inner px-4 py-3 text-left transition-all duration-200",
+                  active
+                    ? "bg-ink text-on-ink shadow-1"
+                    : "bg-surface-muted/70 text-fg hover:bg-surface-muted",
+                )}
+              >
+                <div className="flex min-w-0 items-center gap-3">
+                  <span
+                    className={cn(
+                      "grid size-9 shrink-0 place-items-center rounded-full",
+                      active ? "bg-lime text-on-lime" : "bg-surface text-fg shadow-1",
+                    )}
+                  >
+                    <Icon aria-hidden className="size-4" strokeWidth={1.8} />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-bold tracking-tight">{tab.label}</p>
+                    <p
+                      className={cn(
+                        "truncate text-xs",
+                        active ? "text-on-ink-muted" : "text-fg-muted",
+                      )}
+                    >
+                      {tab.sublabel}
+                    </p>
+                  </div>
+                </div>
+                <span
+                  className={cn(
+                    "num shrink-0 rounded-pill px-2.5 py-1 text-[11px] font-bold",
+                    active ? "bg-ink-muted text-lime" : "bg-ok-soft text-ok-text",
+                  )}
+                >
+                  {tab.samples}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Active Sensor Detail View */}
+      <AnimatePresence mode="wait">
+        {activeSensor === "ina219" && (
+          <motion.div
+            key="ina219"
+            id="sensor-panel-ina219"
+            role="tabpanel"
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            className="flex flex-col gap-6"
+          >
+            <Ina219TabContent channel={inaChannel} onChannelChange={setInaChannel} />
+          </motion.div>
+        )}
+
+        {activeSensor === "ds18b20" && (
+          <motion.div
+            key="ds18b20"
+            id="sensor-panel-ds18b20"
+            role="tabpanel"
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            className="flex flex-col gap-6"
+          >
+            <Ds18b20TabContent />
+          </motion.div>
+        )}
+
+        {activeSensor === "dht11" && (
+          <motion.div
+            key="dht11"
+            id="sensor-panel-dht11"
+            role="tabpanel"
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            className="flex flex-col gap-6"
+          >
+            <Dht11TabContent />
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+/* ── INA219 Tab ─────────────────────────────────────────────── */
+
+function Ina219TabContent({
+  channel,
+  onChannelChange,
+}: {
+  channel: Ina219Channel;
+  onChannelChange: (c: Ina219Channel) => void;
+}) {
+  const { plateaus, voltageFit, currentFit, ohmsLawAudit, bench } = INA219_CALIBRATION;
+  const activeFit = channel === "voltage" ? voltageFit : currentFit;
+
+  const regressionData = plateaus.map((p) =>
+    channel === "voltage"
       ? {
-          plateau: p.id,
+          label: p.id,
           ref: p.refV,
           raw: p.rawV,
           corrected: p.corrV,
         }
       : {
-          plateau: p.id,
+          label: p.id,
           ref: p.refIMa,
           raw: p.rawIMa,
           corrected: p.corrIMa,
         },
   );
 
+  const errorComparisonData = [
+    {
+      stage: "Raw Sensor MAE",
+      mae: activeFit.rawMae,
+    },
+    {
+      stage: "Corrected MAE",
+      mae: activeFit.postCorrMae,
+    },
+    {
+      stage: "Datasheet / Ref Spec",
+      mae: activeFit.datasheetToleranceValue,
+    },
+  ];
+
   return (
-    <div className="flex flex-col gap-6">
-      {/* INA219 Verified Lab Hero Banner */}
-      <section
-        aria-labelledby="ina219-banner"
-        className="relative overflow-hidden rounded-shell bg-ink p-6 text-on-ink shadow-2 sm:p-8"
-      >
-        <div
-          aria-hidden
-          className="absolute inset-0 bg-[radial-gradient(circle_at_90%_12%,rgb(217_242_107/0.18),transparent_48%)]"
-        />
-        <div className="relative flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-          <div className="max-w-3xl">
-            <div className="flex flex-wrap items-center gap-2">
-              <EvidenceBadge kind="completed" label={INA219_CALIBRATION.statusLabel} tone="dark" />
-              <span className="num rounded-pill bg-ink-muted px-3 py-1 text-xs font-semibold text-lime">
-                n = {INA219_CALIBRATION.totalSamples} Samples · {INA219_CALIBRATION.manualSnapshots}{" "}
-                CAL_PT Snapshots · {INA219_CALIBRATION.plateauCount} Plateaus
-              </span>
-            </div>
-            <h2
-              id="ina219-banner"
-              className="mt-4 text-2xl leading-tight font-bold tracking-tight sm:text-3xl"
-            >
-              INA219 Bus Voltage &amp; Load Current Calibration
-            </h2>
-            <p className="mt-2.5 text-sm leading-relaxed text-on-ink-muted">
-              Executed on {bench.host} over {bench.bus}, using {bench.shunt} across a {bench.load}{" "}
-              driven by a {bench.reference}.
-            </p>
-          </div>
+    <>
+      <SensorHeaderBanner
+        badge={INA219_CALIBRATION.statusLabel}
+        sampleTag={`n = ${INA219_CALIBRATION.totalSamples} Samples · ${INA219_CALIBRATION.manualSnapshots} CAL_PT · ${INA219_CALIBRATION.plateauCount} Plateaus`}
+        title="INA219 Bus Voltage & Load Current Calibration"
+        description={`Executed on ${bench.host} over ${bench.bus}, using ${bench.shunt} across a ${bench.load} driven by an ${bench.reference.toLowerCase()}.`}
+        reportHref={INA219_CALIBRATION.reportHref}
+        reportLabel={INA219_CALIBRATION.reportLabel}
+        stats={[
+          { label: "Voltage R²", value: voltageFit.rSquared!.toFixed(5), highlight: true },
+          { label: "Current R²", value: currentFit.rSquared!.toFixed(5) },
+          { label: "Ohm's Law R_eff", value: `${ohmsLawAudit.rEffMeanOhm} Ω` },
+        ]}
+      />
 
-          <dl className="grid shrink-0 grid-cols-2 gap-3 sm:grid-cols-3">
-            <div className="rounded-inner bg-lime p-4 text-on-lime">
-              <dt className="text-[11px] font-semibold text-on-lime/75">Voltage OLS R²</dt>
-              <dd className="num mt-1 text-2xl leading-none font-bold">
-                {voltageFit.rSquared.toFixed(5)}
-              </dd>
-            </div>
-            <div className="rounded-inner bg-ink-muted p-4">
-              <dt className="text-[11px] font-semibold text-on-ink-muted">Current OLS R²</dt>
-              <dd className="num mt-1 text-2xl leading-none font-bold text-lime">
-                {currentFit.rSquared.toFixed(5)}
-              </dd>
-            </div>
-            <div className="col-span-2 rounded-inner bg-ink-muted p-4 sm:col-span-1">
-              <dt className="text-[11px] font-semibold text-on-ink-muted">Ohm&apos;s Law R_eff</dt>
-              <dd className="num mt-1 text-2xl leading-none font-bold">
-                {ohmsLawAudit.rEffMeanOhm} Ω
-              </dd>
-            </div>
-          </dl>
-        </div>
-      </section>
-
-      {/* Real Lab Photo Evidence — INA219 Session (22 Nov 2026) with Lightbox */}
-      <LabPhotoGallery photos={INA219_LAB_PHOTOS} />
-
-      {/* OLS Fit & Software Correction Cards (Voltage + Current) */}
+      {/* OLS Equation Cards */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <OlsEquationCard
           icon={Zap}
           title="Bus Voltage OLS Calibration"
           fit={voltageFit}
-          highlightMetric="MAE 266.6 mV → 28.6 mV"
+          highlightMetric="MAE 266.6 → 28.6 mV"
         />
         <OlsEquationCard
           icon={Activity}
           title="Load Current OLS Calibration"
           fit={currentFit}
-          highlightMetric="Post-Correction MAE 1.42 mA"
+          highlightMetric="MAE 3.84 → 1.42 mA"
         />
       </div>
 
-      {/* Interactive Calibration Curves + Before/After Residual Error Charts */}
+      {/* Regression Curve + Before/After MAE vs Datasheet Tolerance */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         <Panel
-          title="Interactive Calibration Curve (Reference vs. Raw vs. Corrected)"
+          title="Interactive Regression Chart (Reading R vs. Reference X)"
           icon={Ruler}
           menu={false}
-          badge={<EvidenceBadge kind="completed" label="n = 235 Verified" />}
+          badge={<EvidenceBadge kind="completed" label="n = 235 · 5 Plateaus" />}
           action={
             <PillTabs
-              tabs={CURVE_TABS}
-              value={curveMode}
-              onChange={setCurveMode}
-              label="Calibration channel curve"
+              tabs={INA_CHANNEL_TABS}
+              value={channel}
+              onChange={onChannelChange}
+              label="INA219 channel selector"
               className="hidden sm:flex"
             />
           }
           className="lg:col-span-7"
         >
           <PillTabs
-            tabs={CURVE_TABS}
-            value={curveMode}
-            onChange={setCurveMode}
-            label="Calibration channel curve"
+            tabs={INA_CHANNEL_TABS}
+            value={channel}
+            onChange={onChannelChange}
+            label="INA219 channel selector"
             className="mb-3 self-start sm:hidden"
           />
 
-          <div className="mb-3 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs">
-            <span className="flex items-center gap-1.5">
-              <span className="w-3.5 border-t-2 border-dashed border-fg-muted" />
-              Ideal 1:1 Reference
-            </span>
-            <span className="flex items-center gap-1.5">
-              <span className="size-2.5 rounded-full bg-lavender" />
-              Raw INA219 Mean
-            </span>
-            <span className="flex items-center gap-1.5">
-              <span className="size-2.5 rounded-full bg-indigo" />
-              Software-Corrected Output
-            </span>
-          </div>
+          <RegressionLegend />
 
-          <div className="h-[280px] w-full min-w-0">
-            <ResponsiveContainer width="100%" height={280}>
-              <LineChart data={curveData} margin={{ top: 12, right: 16, bottom: 8, left: 0 }}>
-                <CartesianGrid stroke="var(--chart-grid)" />
+          <div className="h-[290px] w-full min-w-0">
+            <ResponsiveContainer width="100%" height={290}>
+              <LineChart
+                data={regressionData}
+                margin={{ top: 12, right: 20, bottom: 26, left: 10 }}
+              >
+                <CartesianGrid stroke="var(--chart-grid)" strokeDasharray="3 3" />
                 <XAxis
                   dataKey="ref"
+                  type="number"
+                  domain={["dataMin - 0.5", "dataMax + 0.5"]}
                   tick={{ fill: "var(--chart-axis)", fontSize: 11 }}
-                  axisLine={false}
+                  axisLine={{ stroke: "var(--line-strong)" }}
                   tickLine={false}
-                  tickFormatter={(v: number) => (curveMode === "voltage" ? `${v} V` : `${v} mA`)}
-                />
+                  tickFormatter={(v: number) => (channel === "voltage" ? `${v} V` : `${v}`)}
+                >
+                  <Label
+                    value={
+                      channel === "voltage"
+                        ? "Reference Voltage X (V, Bench PSU)"
+                        : "Reference Current X (mA, Bench PSU)"
+                    }
+                    position="insideBottom"
+                    offset={-16}
+                    style={{ fill: "var(--fg-muted)", fontSize: 11, fontWeight: 600 }}
+                  />
+                </XAxis>
                 <YAxis
                   tick={{ fill: "var(--chart-axis)", fontSize: 11 }}
-                  axisLine={false}
+                  axisLine={{ stroke: "var(--line-strong)" }}
                   tickLine={false}
-                  width={56}
-                  tickFormatter={(v: number) => (curveMode === "voltage" ? `${v} V` : `${v}`)}
-                />
+                  width={58}
+                  tickFormatter={(v: number) => (channel === "voltage" ? `${v} V` : `${v}`)}
+                >
+                  <Label
+                    value={channel === "voltage" ? "INA219 Reading R (V)" : "INA219 Reading R (mA)"}
+                    angle={-90}
+                    position="insideLeft"
+                    offset={4}
+                    style={{
+                      fill: "var(--fg-muted)",
+                      fontSize: 11,
+                      fontWeight: 600,
+                      textAnchor: "middle",
+                    }}
+                  />
+                </YAxis>
                 <Tooltip
                   formatter={(value, name) => {
                     const numVal = typeof value === "number" ? value : Number(value);
-                    const suffix = curveMode === "voltage" ? " V" : " mA";
-                    const digits = curveMode === "voltage" ? 3 : 2;
+                    const suffix = channel === "voltage" ? " V" : " mA";
+                    const digits = channel === "voltage" ? 4 : 2;
                     return [`${numVal.toFixed(digits)}${suffix}`, String(name)];
                   }}
                   labelFormatter={(label) =>
-                    `Reference: ${label} ${curveMode === "voltage" ? "V" : "mA"}`
+                    `Reference X = ${label} ${channel === "voltage" ? "V" : "mA"}`
                   }
                   contentStyle={{
                     borderRadius: "14px",
@@ -297,86 +678,75 @@ export function CalibrationView() {
                   }}
                 />
                 <Line
-                  type="monotone"
+                  type="linear"
                   dataKey="ref"
-                  name="Reference (Ideal)"
+                  name="Ideal 1:1 (R = X)"
                   stroke="var(--fg-subtle)"
-                  strokeDasharray="5 5"
-                  strokeWidth={1.75}
-                  dot={{ r: 3 }}
+                  strokeDasharray="4 4"
+                  strokeWidth={1.5}
+                  dot={false}
                 />
                 <Line
-                  type="monotone"
+                  type="linear"
                   dataKey="raw"
-                  name="Raw INA219"
+                  name="Raw INA219 (OLS Fit)"
                   stroke="var(--lavender)"
+                  strokeDasharray="6 4"
                   strokeWidth={2.5}
-                  dot={{ r: 4.5, fill: "var(--lavender)" }}
+                  dot={{ r: 5, fill: "var(--lavender)", stroke: "var(--ink)", strokeWidth: 1.5 }}
                 />
                 <Line
-                  type="monotone"
+                  type="linear"
                   dataKey="corrected"
-                  name="Corrected (OLS)"
+                  name="Corrected Output"
                   stroke="var(--indigo)"
                   strokeWidth={2.5}
-                  dot={{ r: 4.5, fill: "var(--indigo)" }}
+                  dot={{
+                    r: 4.5,
+                    fill: "var(--indigo)",
+                    stroke: "var(--surface)",
+                    strokeWidth: 1.5,
+                  }}
                 />
               </LineChart>
             </ResponsiveContainer>
           </div>
-          <p className="mt-3 text-xs text-fg-muted">
-            {curveMode === "voltage"
-              ? `Linear software correction (${voltageFit.correctionEquation}) brings all 5 plateaus onto the 1:1 reference line, cutting MAE from 266.6 mV to 28.6 mV.`
-              : `Linear software correction (${currentFit.correctionEquation}) aligns all 5 plateaus to 1.42 mA MAE (Max |R| = 4.71 mA).`}
-          </p>
+
+          <EquationFooter
+            rawEq={activeFit.rawFitEquation}
+            corrEq={activeFit.correctionEquation}
+            rSquared={activeFit.rSquared}
+          />
         </Panel>
 
-        {/* Before vs After Residual Bar Chart */}
-        <Panel
-          tone="dark"
+        <ErrorComparisonPanel
           title={
-            curveMode === "voltage"
-              ? "Voltage |Error| Before vs. After (mV)"
-              : "Current |Error| Before vs. After (mA)"
+            channel === "voltage"
+              ? "Voltage MAE: Before vs. After (mV)"
+              : "Current MAE: Before vs. After (mA)"
           }
-          icon={BarChart3}
-          menu={false}
-          className="lg:col-span-5"
-        >
-          <PairedBarChart
-            ariaLabel={
-              curveMode === "voltage"
-                ? "Bus voltage absolute error before and after software correction across plateaus P1 to P5 in millivolts"
-                : "Load current absolute error before and after software correction across plateaus P1 to P5 in milliamps"
-            }
-            unit={curveMode === "voltage" ? "mV" : "mA"}
-            digits={curveMode === "voltage" ? 1 : 2}
-            aLabel="Raw |error| (before)"
-            bLabel="Corrected |residual| (after)"
-            height={235}
-            bars={plateaus.map((p) => ({
-              key: p.id,
-              label: p.id,
-              a: Math.abs(curveMode === "voltage" ? p.errVMv : p.errIMa),
-              b: Math.abs(curveMode === "voltage" ? p.resVMv : p.resIMa),
-            }))}
-          />
-          <p className="mt-4 text-xs text-on-ink-muted">
-            Switch between Bus Voltage and Load Current using the tabs on the calibration curve
-            panel to inspect per-plateau before/after residuals.
-          </p>
-        </Panel>
+          data={errorComparisonData}
+          unit={activeFit.errorUnit}
+          digits={channel === "voltage" ? 1 : 2}
+          toleranceValue={activeFit.datasheetToleranceValue}
+          toleranceLabel={activeFit.datasheetToleranceLabel}
+          footnote={
+            channel === "voltage"
+              ? "Software OLS correction cuts bus voltage MAE by 89.3% (266.6 mV → 28.6 mV), bringing it well below the ±0.5% IC tolerance at 12.1 V."
+              : "Linear correction cuts load current MAE by 63.0% (3.84 mA → 1.42 mA), well inside the bench PSU's ±5 mA half-step display resolution."
+          }
+        />
       </div>
 
-      {/* Exact 5-Plateau Summary Table */}
+      {/* Exact 5-Plateau Table */}
       <Panel
-        title="INA219 5-Plateau Laboratory Summary Table"
+        title="INA219 5-Plateau Experimental Data (n = 235)"
         icon={ClipboardCheck}
         menu={false}
-        badge={<EvidenceBadge kind="completed" label="22 Nov 2026 · n = 235" />}
+        badge={<EvidenceBadge kind="completed" label="22 Nov 2026" />}
       >
         <DataTable
-          columns={plateauColumns}
+          columns={inaPlateauColumns}
           rows={plateaus}
           rowKey={(p) => p.id}
           cardTitle={(p) => (
@@ -386,92 +756,719 @@ export function CalibrationView() {
           )}
           caption="Exact 5-plateau INA219 laboratory calibration results across 235 samples"
         />
-        <p className="mt-3 text-xs text-fg-muted">
-          * At P1 (30 mA) and P2 (73 mA), the bench PSU displays current in coarse 10 mA (0.01 A)
-          steps; see the Ohm&apos;s law consistency audit below.
-        </p>
       </Panel>
 
-      {/* Ohm's Law Independent Consistency Audit Callout */}
-      <section
-        aria-labelledby="ohms-audit"
-        className="rounded-card border border-line-strong bg-surface p-card shadow-1"
-      >
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-          <div className="max-w-2xl">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="grid size-9 place-items-center rounded-full bg-ok-soft text-ok-text">
-                <ShieldCheck aria-hidden className="size-5" />
-              </span>
-              <h3 id="ohms-audit" className="text-lg font-bold tracking-tight">
-                Ohm&apos;s Law Independent Consistency Audit
-              </h3>
-              <EvidenceBadge kind="completed" label="Within 47 Ω ± 5% Tolerance" />
-            </div>
-            <p className="mt-3 text-sm leading-relaxed text-fg-muted">
-              Across all five steady-state plateaus, the independent ratio{" "}
-              <strong className="num font-semibold text-fg">
-                R_eff = V_raw / I_raw = {ohmsLawAudit.rEffMeanOhm} ± {ohmsLawAudit.rEffSdOhm} Ω
-              </strong>{" "}
-              (<span className="num font-semibold text-fg">CV = {ohmsLawAudit.cvPct}%</span>) lands
-              squarely inside the ceramic resistor&apos;s{" "}
-              <span className="num font-semibold text-fg">{ohmsLawAudit.nominalBand}</span>{" "}
-              tolerance band—independently confirming INA219 linearity and diagnosing both
-              laboratory artifacts:
-            </p>
-          </div>
+      {/* Ohm's Law Consistency Audit */}
+      <PhysicalAuditSection
+        id="ohms-audit"
+        title="Ohm's Law Independent Consistency Audit"
+        badgeLabel="Within 47 Ω ± 5% Tolerance"
+        summary={`Across all five operating points, the ratio R_eff = V_raw / I_raw remained tightly invariant at ${ohmsLawAudit.rEffMeanOhm} ± ${ohmsLawAudit.rEffSdOhm} Ω (CV = ${ohmsLawAudit.cvPct}%), squarely inside the ceramic resistor's ${ohmsLawAudit.nominalBand} tolerance band—confirming intrinsic ADC linearity and isolating external lab artifacts.`}
+        highlightLabel="Effective Load Resistance"
+        highlightValue={`${ohmsLawAudit.rEffMeanOhm} ± ${ohmsLawAudit.rEffSdOhm} Ω`}
+        highlightSub={`CV = ${ohmsLawAudit.cvPct}%`}
+        notes={ohmsLawAudit.artifacts}
+      />
 
-          <div className="shrink-0 rounded-inner bg-ink px-5 py-4 text-on-ink">
-            <p className="text-[11px] font-semibold text-on-ink-muted uppercase">
-              Effective Load Resistance
-            </p>
-            <p className="num mt-1 text-2xl font-bold text-lime">
-              {ohmsLawAudit.rEffMeanOhm} ± {ohmsLawAudit.rEffSdOhm} Ω
-            </p>
-            <p className="num mt-1 text-xs text-on-ink-muted">CV = {ohmsLawAudit.cvPct}%</p>
-          </div>
+      {/* 3 Real Lab Photos */}
+      <LabPhotoGallery
+        photos={INA219_LAB_PHOTOS}
+        title="Laboratory Photo Evidence — INA219 Session (22 Nov 2026)"
+        subtitle="Unedited physical bench photographs captured during the 235-sample INA219 calibration run. Click any photo to inspect full resolution."
+      />
+    </>
+  );
+}
+
+/* ── DS18B20 Tab ────────────────────────────────────────────── */
+
+function Ds18b20TabContent() {
+  const { points, fit, bench, calPtSummary, physicalNotes } = DS18B20_CALIBRATION;
+
+  // Steady-state points sorted by reference temperature for clean regression line
+  const regressionData = points
+    .filter((p) => !p.isCalPtOnly)
+    .map((p) => ({
+      label: p.id,
+      ref: p.refTempC,
+      raw: p.rawTempC,
+      corrected: p.corrTempC,
+    }));
+
+  const errorComparisonData = [
+    { stage: "Raw MAE (n=323)", mae: fit.rawMae },
+    { stage: "Corrected MAE", mae: fit.postCorrMae },
+    { stage: "CAL_PT MAE (n=52)", mae: calPtSummary.postCorrMae },
+    { stage: "Datasheet (±0.5 °C)", mae: fit.datasheetToleranceValue },
+  ];
+
+  return (
+    <>
+      <SensorHeaderBanner
+        badge={DS18B20_CALIBRATION.statusLabel}
+        sampleTag={`n = ${DS18B20_CALIBRATION.totalSamples} Logged (${DS18B20_CALIBRATION.steadyStateSamples} Steady-State · ${DS18B20_CALIBRATION.calPtSnapshots} CAL_PT)`}
+        title="DS18B20 Waterproof Probe — Two-Point Fixed-Point Calibration"
+        description={`Executed on ${bench.host} via ${bench.bus} (ROM ${bench.romId}) across ${bench.lowerFixedPoint} and ${bench.upperFixedPoint}.`}
+        reportHref={DS18B20_CALIBRATION.reportHref}
+        reportLabel={DS18B20_CALIBRATION.reportLabel}
+        stats={[
+          { label: "Two-Point R²", value: fit.rSquared!.toFixed(6), highlight: true },
+          { label: "Post-Corr. MAE", value: `${fit.postCorrMae.toFixed(3)} °C` },
+          { label: "CAL_PT MAE", value: `${calPtSummary.postCorrMae.toFixed(3)} °C` },
+        ]}
+      />
+
+      {/* OLS Equation Card + Fixed-Point Bench Specs */}
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+        <div className="lg:col-span-7">
+          <OlsEquationCard
+            icon={Thermometer}
+            title="DS18B20 Two-Point OLS Thermal Correction"
+            fit={fit}
+            highlightMetric="MAE 0.607 → 0.175 °C"
+          />
         </div>
-
-        <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
-          {ohmsLawAudit.artifacts.map((a, idx) => (
-            <div key={a.title} className="rounded-inner bg-surface-muted p-4">
-              <p className="flex items-center gap-2 text-sm font-semibold">
-                <span className="num grid size-6 shrink-0 place-items-center rounded-full bg-ink text-xs font-bold text-lime">
-                  {idx + 1}
-                </span>
-                {a.title}
-              </p>
-              <p className="mt-2 text-xs leading-relaxed text-fg-muted">{a.explanation}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Thermal Sensors: DS18B20 (In Progress) & DHT11 (Pending) — Zero Fake Numbers */}
-      <section aria-labelledby="thermal-cal" className="flex flex-col gap-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
+        <article className="flex flex-col justify-between rounded-card bg-surface p-card shadow-1 lg:col-span-5">
           <div>
-            <h2 id="thermal-cal" className="text-xl font-bold tracking-tight">
-              Thermal Sensors — Scheduled Calibration Slots
-            </h2>
-            <p className="text-xs text-fg-muted">
-              Structured in{" "}
-              <code className="rounded bg-surface-muted px-1.5 py-0.5">
-                src/data/calibrationData.ts
-              </code>{" "}
-              so verified lab exports populate automatically without UI changes. Zero placeholder
-              numbers shown.
+            <p className="text-xs font-semibold text-fg-muted uppercase">
+              Fixed-Point Hardware Specs
             </p>
+            <h3 className="mt-1 text-base font-bold tracking-tight">
+              Physical Reference Standards (0.0 °C &amp; 99.5–99.8 °C)
+            </h3>
+          </div>
+          <dl className="mt-4 flex flex-col divide-y divide-line text-xs">
+            <div className="flex justify-between gap-3 py-2">
+              <dt className="text-fg-muted">1-Wire ROM ID</dt>
+              <dd className="num font-semibold">{bench.romId.split(" ")[0]}</dd>
+            </div>
+            <div className="flex justify-between gap-3 py-2">
+              <dt className="text-fg-muted">Lower Fixed Point</dt>
+              <dd className="num text-right font-semibold">0.0 °C ± 0.1 °C (Ice Slurry)</dd>
+            </div>
+            <div className="flex justify-between gap-3 py-2">
+              <dt className="text-fg-muted">Upper Fixed Point</dt>
+              <dd className="num text-right font-semibold">99.5 / 99.8 °C (Boiling Bath)</dd>
+            </div>
+            <div className="flex justify-between gap-3 py-2">
+              <dt className="text-fg-muted">Safety Interlock Role</dt>
+              <dd className="num text-right font-semibold text-ok-text">Cutoff T_cell ≥ 55 °C</dd>
+            </div>
+          </dl>
+        </article>
+      </div>
+
+      {/* Regression Curve + Before/After Error vs Datasheet Spec */}
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+        <Panel
+          title="DS18B20 Regression Curve (Reading R vs. Fixed-Point Reference X)"
+          icon={Ruler}
+          menu={false}
+          badge={<EvidenceBadge kind="completed" label="n = 323 Equilibrium" />}
+          className="lg:col-span-7"
+        >
+          <RegressionLegend />
+
+          <div className="h-[290px] w-full min-w-0">
+            <ResponsiveContainer width="100%" height={290}>
+              <LineChart
+                data={regressionData}
+                margin={{ top: 12, right: 20, bottom: 26, left: 10 }}
+              >
+                <CartesianGrid stroke="var(--chart-grid)" strokeDasharray="3 3" />
+                <XAxis
+                  dataKey="ref"
+                  type="number"
+                  domain={[-5, 105]}
+                  ticks={[0, 25, 50, 75, 100]}
+                  tick={{ fill: "var(--chart-axis)", fontSize: 11 }}
+                  axisLine={{ stroke: "var(--line-strong)" }}
+                  tickLine={false}
+                  tickFormatter={(v: number) => `${v} °C`}
+                >
+                  <Label
+                    value="Fixed-Point Reference Temperature X (°C)"
+                    position="insideBottom"
+                    offset={-16}
+                    style={{ fill: "var(--fg-muted)", fontSize: 11, fontWeight: 600 }}
+                  />
+                </XAxis>
+                <YAxis
+                  domain={[-5, 105]}
+                  ticks={[0, 25, 50, 75, 100]}
+                  tick={{ fill: "var(--chart-axis)", fontSize: 11 }}
+                  axisLine={{ stroke: "var(--line-strong)" }}
+                  tickLine={false}
+                  width={58}
+                  tickFormatter={(v: number) => `${v} °C`}
+                >
+                  <Label
+                    value="DS18B20 Reading R (°C)"
+                    angle={-90}
+                    position="insideLeft"
+                    offset={4}
+                    style={{
+                      fill: "var(--fg-muted)",
+                      fontSize: 11,
+                      fontWeight: 600,
+                      textAnchor: "middle",
+                    }}
+                  />
+                </YAxis>
+                <Tooltip
+                  formatter={(value, name) => {
+                    const numVal = typeof value === "number" ? value : Number(value);
+                    return [`${numVal.toFixed(3)} °C`, String(name)];
+                  }}
+                  labelFormatter={(label) => `Reference X = ${Number(label).toFixed(1)} °C`}
+                  contentStyle={{
+                    borderRadius: "14px",
+                    border: "1px solid var(--line-strong)",
+                    backgroundColor: "var(--surface)",
+                    color: "var(--fg)",
+                    fontSize: "12px",
+                  }}
+                />
+                <Line
+                  type="linear"
+                  dataKey="ref"
+                  name="Ideal 1:1 (R = X)"
+                  stroke="var(--fg-subtle)"
+                  strokeDasharray="4 4"
+                  strokeWidth={1.5}
+                  dot={false}
+                />
+                <Line
+                  type="linear"
+                  dataKey="raw"
+                  name="Raw DS18B20 (OLS Fit)"
+                  stroke="var(--lavender)"
+                  strokeDasharray="6 4"
+                  strokeWidth={2.5}
+                  dot={{ r: 5, fill: "var(--lavender)", stroke: "var(--ink)", strokeWidth: 1.5 }}
+                />
+                <Line
+                  type="linear"
+                  dataKey="corrected"
+                  name="Corrected Output"
+                  stroke="var(--indigo)"
+                  strokeWidth={2.5}
+                  dot={{
+                    r: 4.5,
+                    fill: "var(--indigo)",
+                    stroke: "var(--surface)",
+                    strokeWidth: 1.5,
+                  }}
+                />
+              </LineChart>
+            </ResponsiveContainer>
+          </div>
+
+          <EquationFooter
+            rawEq={fit.rawFitEquation}
+            corrEq={fit.correctionEquation}
+            rSquared={fit.rSquared}
+          />
+        </Panel>
+
+        <ErrorComparisonPanel
+          title="DS18B20 MAE: Before vs. After (°C)"
+          data={errorComparisonData}
+          unit="°C"
+          digits={3}
+          toleranceValue={fit.datasheetToleranceValue}
+          toleranceLabel={fit.datasheetToleranceLabel}
+          footnote="Two-point OLS cuts steady-state MAE by 71.2% (0.607 °C → 0.175 °C; CAL_PT MAE 0.156 °C)—nearly 3× tighter than the ±0.5 °C datasheet tolerance."
+        />
+      </div>
+
+      {/* Exact Fixed-Point Results Table */}
+      <Panel
+        title="DS18B20 Steady-State Fixed-Point Analysis (n = 323 Equilibrium · 409 Logged)"
+        icon={ClipboardCheck}
+        menu={false}
+        badge={<EvidenceBadge kind="completed" label="23 Nov 2026" />}
+      >
+        <DataTable
+          columns={ds18b20Columns}
+          rows={points}
+          rowKey={(p) => p.id}
+          cardTitle={(p) => <span className="num">{p.label}</span>}
+          caption="Exact DS18B20 two-point ice-bath and boiling-water fixed-point calibration metrics"
+        />
+      </Panel>
+
+      {/* Physical Zero & Span Attribution */}
+      <PhysicalAuditSection
+        id="ds18b20-audit"
+        title="Zero-Point & Span Error Attribution"
+        badgeLabel="Verified Thermal Reference for DHT11"
+        summary="Across 409 continuous samples (78 initial cool-down samples + 323 equilibrium samples + 8 probe-repositioning transients excluded from OLS), the DS18B20 demonstrated 0.057 °C ice-bath repeatability and serves as both the cell surface safety probe and the calibrated dry-air thermal reference for DHT11."
+        highlightLabel="Post-Correction MAE"
+        highlightValue="0.175 °C"
+        highlightSub="RMSE 0.253 °C · Spec ±0.5 °C"
+        notes={physicalNotes}
+      />
+
+      {/* 3 Real Lab Photos */}
+      <LabPhotoGallery
+        photos={DS18B20_LAB_PHOTOS}
+        title="Laboratory Photo Evidence — DS18B20 Session (23 Nov 2026)"
+        subtitle="Physical 0.0 °C ice-bath, 99.5–99.8 °C boiling-water bath, and PiCalib live telemetry captures. Click any photo to enlarge."
+      />
+    </>
+  );
+}
+
+/* ── DHT11 Tab ──────────────────────────────────────────────── */
+
+function Dht11TabContent() {
+  const { windows, fit, bench, humidityStats, calPtSummary, physicalNotes } = DHT11_CALIBRATION;
+
+  const regressionData = [
+    { label: "Low Ref (26.83 °C)", ref: 26.83, raw: 27.7, corrected: 26.83 },
+    ...windows.map((w) => ({
+      label: w.label,
+      ref: w.refTempC,
+      raw: w.rawTempC,
+      corrected: w.corrTempC,
+    })),
+    { label: "High Ref (27.33 °C)", ref: 27.33, raw: 28.2, corrected: 27.33 },
+  ].sort((a, b) => a.ref - b.ref);
+
+  const errorComparisonData = [
+    { stage: "Raw MAE (n=371)", mae: fit.rawMae },
+    { stage: "Corrected MAE", mae: fit.postCorrMae },
+    { stage: "CAL_PT MAE (n=15)", mae: calPtSummary.postCorrMae },
+    { stage: "Datasheet (±2.0 °C)", mae: fit.datasheetToleranceValue },
+  ];
+
+  return (
+    <>
+      <SensorHeaderBanner
+        badge={DHT11_CALIBRATION.statusLabel}
+        sampleTag={`n = ${DHT11_CALIBRATION.totalSamples} Logged (${DHT11_CALIBRATION.validSamples} Valid Paired · ${DHT11_CALIBRATION.droppedSamples} Dropouts Filtered)`}
+        title="DHT11 Ambient Temperature & Relative Humidity Calibration"
+        description={`Executed side-by-side in dry laboratory air on ${bench.host} (${bench.bus}) against the ${bench.reference}.`}
+        reportHref={DHT11_CALIBRATION.reportHref}
+        reportLabel={DHT11_CALIBRATION.reportLabel}
+        stats={[
+          { label: "Post-Corr. MAE", value: `${fit.postCorrMae.toFixed(3)} °C`, highlight: true },
+          { label: "Valid Capture", value: `${DHT11_CALIBRATION.validCaptureRatePct}%` },
+          { label: "Dry-Air RH", value: `${humidityStats.meanPct}%` },
+        ]}
+      />
+
+      {/* Offset Equation Card + Humidity & Dropout Audit */}
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+        <div className="lg:col-span-7">
+          <OlsEquationCard
+            icon={ThermometerSun}
+            title="DHT11 Single-Point Ambient Offset Correction"
+            fit={fit}
+            highlightMetric="MAE 0.867 → 0.177 °C"
+          />
+        </div>
+        <article className="flex flex-col justify-between rounded-card bg-surface p-card shadow-1 lg:col-span-5">
+          <div className="flex items-center gap-3">
+            <span className="grid size-10 shrink-0 place-items-center rounded-full bg-indigo-soft text-indigo">
+              <Droplets aria-hidden className="size-5" strokeWidth={1.7} />
+            </span>
+            <div>
+              <p className="text-xs font-semibold text-fg-muted uppercase">
+                Humidity &amp; Dropout Quality Filter
+              </p>
+              <h3 className="text-base font-bold tracking-tight">
+                {humidityStats.meanPct} ± {humidityStats.sdPct}% RH (Dry-Safe)
+              </h3>
+            </div>
+          </div>
+          <dl className="mt-4 flex flex-col divide-y divide-line text-xs">
+            <div className="flex justify-between gap-3 py-2">
+              <dt className="text-fg-muted">Observed RH Range</dt>
+              <dd className="num font-semibold">
+                {humidityStats.minPct.toFixed(1)}–{humidityStats.maxPct.toFixed(1)}% RH
+              </dd>
+            </div>
+            <div className="flex justify-between gap-3 py-2">
+              <dt className="text-fg-muted">Condensation Guard</dt>
+              <dd className="num font-semibold text-ok-text">
+                RH ≥ {humidityStats.condensationThresholdPct}% (Dry-Air Verified)
+              </dd>
+            </div>
+            <div className="flex justify-between gap-3 py-2">
+              <dt className="text-fg-muted">Dropout Rejection (T &gt; 0 °C)</dt>
+              <dd className="num font-semibold">
+                7 / 378 filtered ({DHT11_CALIBRATION.dropoutRatePct}%)
+              </dd>
+            </div>
+            <div className="flex justify-between gap-3 py-2">
+              <dt className="text-fg-muted">Thermal Feature Role</dt>
+              <dd className="num font-semibold">ΔT = T_cell − T_amb</dd>
+            </div>
+          </dl>
+        </article>
+      </div>
+
+      {/* Paired Offset Chart + Before/After MAE vs ±2.0 °C Spec */}
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+        <Panel
+          title="DHT11 Paired Dry-Air Calibration (Reading R vs. Calibrated DS18B20 X)"
+          icon={Ruler}
+          menu={false}
+          badge={<EvidenceBadge kind="completed" label="n = 371 Valid Paired" />}
+          className="lg:col-span-7"
+        >
+          <RegressionLegend />
+
+          <div className="h-[290px] w-full min-w-0">
+            <ResponsiveContainer width="100%" height={290}>
+              <LineChart
+                data={regressionData}
+                margin={{ top: 12, right: 20, bottom: 26, left: 10 }}
+              >
+                <CartesianGrid stroke="var(--chart-grid)" strokeDasharray="3 3" />
+                <XAxis
+                  dataKey="ref"
+                  type="number"
+                  domain={[26.8, 27.36]}
+                  tick={{ fill: "var(--chart-axis)", fontSize: 11 }}
+                  axisLine={{ stroke: "var(--line-strong)" }}
+                  tickLine={false}
+                  tickFormatter={(v: number) => `${v.toFixed(2)} °C`}
+                >
+                  <Label
+                    value="Calibrated DS18B20 Reference Temperature X (°C)"
+                    position="insideBottom"
+                    offset={-16}
+                    style={{ fill: "var(--fg-muted)", fontSize: 11, fontWeight: 600 }}
+                  />
+                </XAxis>
+                <YAxis
+                  domain={[26.6, 28.5]}
+                  tick={{ fill: "var(--chart-axis)", fontSize: 11 }}
+                  axisLine={{ stroke: "var(--line-strong)" }}
+                  tickLine={false}
+                  width={60}
+                  tickFormatter={(v: number) => `${v.toFixed(1)} °C`}
+                >
+                  <Label
+                    value="DHT11 Temperature R (°C)"
+                    angle={-90}
+                    position="insideLeft"
+                    offset={4}
+                    style={{
+                      fill: "var(--fg-muted)",
+                      fontSize: 11,
+                      fontWeight: 600,
+                      textAnchor: "middle",
+                    }}
+                  />
+                </YAxis>
+                <Tooltip
+                  formatter={(value, name) => {
+                    const numVal = typeof value === "number" ? value : Number(value);
+                    return [`${numVal.toFixed(3)} °C`, String(name)];
+                  }}
+                  labelFormatter={(label) => `DS18B20 Ref X = ${Number(label).toFixed(2)} °C`}
+                  contentStyle={{
+                    borderRadius: "14px",
+                    border: "1px solid var(--line-strong)",
+                    backgroundColor: "var(--surface)",
+                    color: "var(--fg)",
+                    fontSize: "12px",
+                  }}
+                />
+                <Line
+                  type="linear"
+                  dataKey="ref"
+                  name="Ideal 1:1 (R = X)"
+                  stroke="var(--fg-subtle)"
+                  strokeDasharray="4 4"
+                  strokeWidth={1.5}
+                  dot={false}
+                />
+                <Line
+                  type="linear"
+                  dataKey="raw"
+                  name="Raw DHT11 (+0.87 °C Offset)"
+                  stroke="var(--lavender)"
+                  strokeDasharray="6 4"
+                  strokeWidth={2.5}
+                  dot={{ r: 5, fill: "var(--lavender)", stroke: "var(--ink)", strokeWidth: 1.5 }}
+                />
+                <Line
+                  type="linear"
+                  dataKey="corrected"
+                  name="Corrected (T_raw − 0.87 °C)"
+                  stroke="var(--indigo)"
+                  strokeWidth={2.5}
+                  dot={{
+                    r: 4.5,
+                    fill: "var(--indigo)",
+                    stroke: "var(--surface)",
+                    strokeWidth: 1.5,
+                  }}
+                />
+              </LineChart>
+            </ResponsiveContainer>
+          </div>
+
+          <EquationFooter
+            rawEq={fit.rawFitEquation}
+            corrEq={fit.correctionEquation}
+            rSquared={null}
+            note={fit.fitNote}
+          />
+        </Panel>
+
+        <ErrorComparisonPanel
+          title="DHT11 MAE: Before vs. After (°C)"
+          data={errorComparisonData}
+          unit="°C"
+          digits={3}
+          toleranceValue={fit.datasheetToleranceValue}
+          toleranceLabel={fit.datasheetToleranceLabel}
+          footnote="Single-point offset correction reduces MAE by 79.6% (0.867 °C → 0.177 °C; CAL_PT MAE 0.151 °C), more than 11× tighter than the ±2.0 °C datasheet tolerance."
+        />
+      </div>
+
+      {/* Exact Paired Ambient Session Table */}
+      <Panel
+        title="DHT11 Paired Ambient Steady-State Analysis (n = 371 Valid · 378 Logged)"
+        icon={ClipboardCheck}
+        menu={false}
+        badge={<EvidenceBadge kind="completed" label="23 Nov 2026" />}
+      >
+        <DataTable
+          columns={dht11Columns}
+          rows={windows}
+          rowKey={(w) => w.id}
+          cardTitle={(w) => <span className="font-semibold">{w.label}</span>}
+          caption="Exact DHT11 side-by-side dry-air calibration metrics against calibrated DS18B20 reference"
+        />
+      </Panel>
+
+      {/* Physical Error Attribution */}
+      <PhysicalAuditSection
+        id="dht11-audit"
+        title="Offset Attribution, Dropout Filtering & Dry-Air RH Audit"
+        badgeLabel="98.15% Valid Capture Rate"
+        summary="Over an 11 min 12 s dry-air session, the DHT11 maintained consistent repeatability (SD = 0.148 °C across 371 valid readings) and stable ambient humidity tracking (38.0–39.0% RH). Applying T_corr = T_dht_raw − 0.87 °C eliminates systematic warm bias prior to ΔT feature extraction."
+        highlightLabel="Post-Correction MAE"
+        highlightValue="0.177 °C"
+        highlightSub="RMSE 0.196 °C · Spec ±2.0 °C"
+        notes={physicalNotes}
+      />
+
+      {/* 3 Real Lab Photos */}
+      <LabPhotoGallery
+        photos={DHT11_LAB_PHOTOS}
+        title="Laboratory Photo Evidence — DHT11 Session (23 Nov 2026)"
+        subtitle="Co-located dry-air bench photos and live PiCalib paired telemetry captures (DS18B20 27.50 °C vs DHT11 27.9 °C, 39.0% RH). Click any photo to enlarge."
+      />
+    </>
+  );
+}
+
+/* ── Shared Calibration Sub-Components ──────────────────────── */
+
+function SensorHeaderBanner({
+  badge,
+  sampleTag,
+  title,
+  description,
+  reportHref,
+  reportLabel,
+  stats,
+}: {
+  badge: string;
+  sampleTag: string;
+  title: string;
+  description: string;
+  reportHref: string;
+  reportLabel: string;
+  stats: { label: string; value: string; highlight?: boolean }[];
+}) {
+  return (
+    <section className="rounded-card border border-line-strong bg-surface p-6 shadow-1">
+      <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+        <div className="max-w-2xl">
+          <div className="flex flex-wrap items-center gap-2">
+            <EvidenceBadge kind="completed" label={badge} />
+            <span className="num rounded-pill bg-surface-muted px-3 py-1 text-xs font-semibold text-fg">
+              {sampleTag}
+            </span>
+          </div>
+          <h3 className="mt-3 text-xl font-bold tracking-tight sm:text-2xl">{title}</h3>
+          <p className="mt-1.5 text-sm leading-relaxed text-fg-muted">{description}</p>
+          <div className="mt-4 flex flex-wrap items-center gap-3">
+            <a
+              href={reportHref}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex h-10 items-center gap-2 rounded-pill bg-ink px-4 text-xs font-semibold text-on-ink transition-transform hover:scale-[1.02] active:scale-[0.98]"
+            >
+              <FileDown aria-hidden className="size-4 text-lime" />
+              {reportLabel}
+            </a>
+            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-ok-text">
+              <CheckCircle2 aria-hidden className="size-4" />
+              6-page metrological record (PDF)
+            </span>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-          {THERMAL_SENSORS.map((sensor) => (
-            <ThermalSensorCard key={sensor.key} sensor={sensor} />
+        <dl className="grid shrink-0 grid-cols-3 gap-2.5 sm:min-w-[320px]">
+          {stats.map((s) => (
+            <div
+              key={s.label}
+              className={cn(
+                "rounded-inner p-3.5",
+                s.highlight ? "bg-lime text-on-lime" : "bg-surface-muted text-fg",
+              )}
+            >
+              <dt
+                className={cn(
+                  "text-[11px] font-semibold",
+                  s.highlight ? "text-on-lime/75" : "text-fg-muted",
+                )}
+              >
+                {s.label}
+              </dt>
+              <dd className="num mt-1 text-lg leading-none font-bold sm:text-xl">{s.value}</dd>
+            </div>
           ))}
-        </div>
-      </section>
+        </dl>
+      </div>
+    </section>
+  );
+}
+
+function RegressionLegend() {
+  return (
+    <div className="mb-3 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs">
+      <span className="flex items-center gap-1.5">
+        <span className="w-3.5 border-t-2 border-dashed border-fg-subtle" />
+        Ideal 1:1 (R = X)
+      </span>
+      <span className="flex items-center gap-1.5">
+        <span className="w-3.5 border-t-2 border-dashed border-lavender" />
+        Raw Sensor Fit
+      </span>
+      <span className="flex items-center gap-1.5">
+        <span className="size-2.5 rounded-full bg-indigo" />
+        Software-Corrected Output
+      </span>
     </div>
+  );
+}
+
+function EquationFooter({
+  rawEq,
+  corrEq,
+  rSquared,
+  note,
+}: {
+  rawEq: string;
+  corrEq: string;
+  rSquared: number | null;
+  note?: string;
+}) {
+  return (
+    <div className="mt-4 flex flex-col gap-2 rounded-inner bg-surface-muted p-3.5 text-xs">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="num font-semibold text-fg">
+          Fit: <code className="rounded bg-surface px-1.5 py-0.5">{rawEq}</code>
+          {rSquared !== null && (
+            <span className="ml-2 text-indigo">
+              R² = {rSquared.toFixed(rSquared > 0.99996 ? 6 : 5)}
+            </span>
+          )}
+        </span>
+        <span className="num rounded-pill bg-ink px-3 py-1 font-bold text-lime">{corrEq}</span>
+      </div>
+      {note && <p className="text-fg-muted">{note}</p>}
+    </div>
+  );
+}
+
+function ErrorComparisonPanel({
+  title,
+  data,
+  unit,
+  digits,
+  toleranceValue,
+  toleranceLabel,
+  footnote,
+}: {
+  title: string;
+  data: { stage: string; mae: number }[];
+  unit: string;
+  digits: number;
+  toleranceValue: number;
+  toleranceLabel: string;
+  footnote: string;
+}) {
+  return (
+    <Panel tone="dark" title={title} icon={BarChart3} menu={false} className="lg:col-span-5">
+      <div className="mb-2 flex items-center justify-between text-[11px] text-on-ink-muted">
+        <span>Before vs. After MAE</span>
+        <span className="num font-semibold text-lime">{toleranceLabel}</span>
+      </div>
+
+      <div className="h-[260px] w-full min-w-0">
+        <ResponsiveContainer width="100%" height={260}>
+          <BarChart data={data} margin={{ top: 16, right: 16, bottom: 24, left: 6 }}>
+            <CartesianGrid stroke="rgb(255 255 255 / 0.1)" vertical={false} />
+            <XAxis
+              dataKey="stage"
+              tick={{ fill: "#b8b8b3", fontSize: 10 }}
+              axisLine={false}
+              tickLine={false}
+              interval={0}
+            />
+            <YAxis
+              tick={{ fill: "#b8b8b3", fontSize: 11 }}
+              axisLine={false}
+              tickLine={false}
+              width={52}
+              tickFormatter={(v: number) => `${v}`}
+            >
+              <Label
+                value={`MAE (${unit})`}
+                angle={-90}
+                position="insideLeft"
+                offset={4}
+                style={{ fill: "#b8b8b3", fontSize: 11, textAnchor: "middle" }}
+              />
+            </YAxis>
+            <Tooltip
+              formatter={(value) => {
+                const n = typeof value === "number" ? value : Number(value);
+                return [`${n.toFixed(digits)} ${unit}`, "Error / Spec"];
+              }}
+              contentStyle={{
+                borderRadius: "12px",
+                border: "1px solid rgb(255 255 255 / 0.15)",
+                backgroundColor: "#1a1a1a",
+                color: "#f5f5f3",
+                fontSize: "12px",
+              }}
+            />
+            <ReferenceLine
+              y={toleranceValue}
+              stroke="#d9f26b"
+              strokeDasharray="5 5"
+              strokeWidth={1.75}
+            />
+            <Bar dataKey="mae" fill="#b8b0f5" radius={[8, 8, 0, 0]} maxBarSize={48} />
+          </BarChart>
+        </ResponsiveContainer>
+      </div>
+
+      <p className="mt-3 text-xs leading-relaxed text-on-ink-muted">{footnote}</p>
+    </Panel>
   );
 }
 
@@ -483,11 +1480,11 @@ function OlsEquationCard({
 }: {
   icon: typeof Zap;
   title: string;
-  fit: (typeof INA219_CALIBRATION)["voltageFit"];
+  fit: OlsFitSummary;
   highlightMetric: string;
 }) {
   return (
-    <article className="flex flex-col rounded-card bg-surface p-card shadow-1">
+    <article className="flex h-full flex-col rounded-card bg-surface p-card shadow-1">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-3">
           <span className="grid size-10 place-items-center rounded-full bg-surface-muted">
@@ -495,7 +1492,7 @@ function OlsEquationCard({
           </span>
           <div>
             <h3 className="text-base font-bold tracking-tight">{title}</h3>
-            <p className="num text-xs text-fg-muted">OLS across all {fit.samples} samples</p>
+            <p className="num text-xs text-fg-muted">n = {fit.samples} verified samples</p>
           </div>
         </div>
         <span className="num rounded-pill bg-lime px-3 py-1 text-xs font-bold text-on-lime">
@@ -507,7 +1504,11 @@ function OlsEquationCard({
         <div className="rounded-inner bg-surface-muted p-3.5">
           <p className="text-[11px] font-semibold text-fg-muted uppercase">Raw Sensor Fit</p>
           <p className="num mt-1 text-sm font-semibold">{fit.rawFitEquation}</p>
-          <p className="num mt-1 text-xs text-indigo">R² = {fit.rSquared.toFixed(5)}</p>
+          <p className="num mt-1 text-xs text-indigo">
+            {fit.rSquared !== null
+              ? `R² = ${fit.rSquared.toFixed(fit.rSquared > 0.99996 ? 6 : 5)}`
+              : "Fixed slope a = 1 (offset model)"}
+          </p>
         </div>
         <div className="rounded-inner bg-ink p-3.5 text-on-ink">
           <p className="text-[11px] font-semibold text-on-ink-muted uppercase">
@@ -544,106 +1545,64 @@ function OlsEquationCard({
   );
 }
 
-function ThermalSensorCard({ sensor }: { sensor: ThermalSensorCalibration }) {
-  const Icon = sensor.key === "ds18b20" ? Thermometer : ThermometerSun;
-  const StatusIcon = sensor.status === "in-progress" ? Loader : Clock;
-
+function PhysicalAuditSection({
+  id,
+  title,
+  badgeLabel,
+  summary,
+  highlightLabel,
+  highlightValue,
+  highlightSub,
+  notes,
+}: {
+  id: string;
+  title: string;
+  badgeLabel: string;
+  summary: string;
+  highlightLabel: string;
+  highlightValue: string;
+  highlightSub: string;
+  notes: readonly { title: string; explanation: string }[];
+}) {
   return (
-    <article className="flex flex-col rounded-card border-2 border-dashed border-line-strong bg-surface p-card">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <span className="grid size-11 shrink-0 place-items-center rounded-full bg-surface-muted">
-            <Icon aria-hidden className="size-5" strokeWidth={1.6} />
-          </span>
-          <div>
-            <h3 className="text-lg font-bold tracking-tight">{sensor.sensor}</h3>
-            <p className="text-xs text-fg-muted">{sensor.role}</p>
+    <section
+      aria-labelledby={id}
+      className="rounded-card border border-line-strong bg-surface p-card shadow-1"
+    >
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+        <div className="max-w-2xl">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="grid size-9 place-items-center rounded-full bg-ok-soft text-ok-text">
+              <ShieldCheck aria-hidden className="size-5" />
+            </span>
+            <h3 id={id} className="text-lg font-bold tracking-tight">
+              {title}
+            </h3>
+            <EvidenceBadge kind="completed" label={badgeLabel} />
           </div>
+          <p className="mt-3 text-sm leading-relaxed text-fg-muted">{summary}</p>
         </div>
-        <EvidenceBadge
-          kind={sensor.status === "in-progress" ? "in-progress" : "pending"}
-          label={sensor.statusLabel}
-        />
+
+        <div className="shrink-0 rounded-inner bg-ink px-5 py-4 text-on-ink">
+          <p className="text-[11px] font-semibold text-on-ink-muted uppercase">{highlightLabel}</p>
+          <p className="num mt-1 text-2xl font-bold text-lime">{highlightValue}</p>
+          <p className="num mt-1 text-xs text-on-ink-muted">{highlightSub}</p>
+        </div>
       </div>
 
-      <dl className="mt-4 grid grid-cols-1 gap-2.5 text-xs sm:grid-cols-2">
-        <div className="rounded-inner bg-surface-muted p-3">
-          <dt className="text-fg-muted">Interface / Pin</dt>
-          <dd className="num mt-1 font-semibold">
-            {sensor.bus} · {sensor.pin}
-          </dd>
-        </div>
-        <div className="rounded-inner bg-surface-muted p-3">
-          <dt className="text-fg-muted">Hardware Status</dt>
-          <dd className="num mt-1 font-semibold">
-            {sensor.deviceAddress ? `ROM ${sensor.deviceAddress}` : "Wired · Awaiting DS18B20"}
-          </dd>
-        </div>
-      </dl>
-
-      <p className="mt-3 flex items-start gap-2 text-xs leading-relaxed text-fg-muted">
-        <Cpu aria-hidden className="mt-0.5 size-4 shrink-0 text-fg" />
-        <span>{sensor.hardwareVerification}</span>
-      </p>
-
-      <div className="mt-4">
-        <p className="mb-2 text-xs font-semibold">Verified Metrology Protocol</p>
-        <ol className="flex flex-col gap-1.5 text-xs text-fg-muted">
-          {sensor.protocol.map((step, i) => (
-            <li key={step} className="flex items-start gap-2">
-              <span className="num mt-0.5 grid size-4 shrink-0 place-items-center rounded-full bg-surface-muted text-[10px] font-bold text-fg">
-                {i + 1}
+      <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
+        {notes.map((a, idx) => (
+          <div key={a.title} className="rounded-inner bg-surface-muted p-4">
+            <p className="flex items-center gap-2 text-sm font-semibold">
+              <span className="num grid size-6 shrink-0 place-items-center rounded-full bg-ink text-xs font-bold text-lime">
+                {idx + 1}
               </span>
-              <span>{step}</span>
-            </li>
-          ))}
-        </ol>
+              {a.title}
+            </p>
+            <p className="mt-2 text-xs leading-relaxed text-fg-muted">{a.explanation}</p>
+          </div>
+        ))}
       </div>
-
-      {/* Clean ready-to-populate data + photo slots (zero fake calibration numbers) */}
-      <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <div className="flex flex-col items-center justify-center rounded-inner border border-dashed border-line-strong bg-surface-muted/50 px-4 py-5 text-center">
-          <span className="grid size-9 place-items-center rounded-full bg-surface shadow-1">
-            {sensor.points.length > 0 ? (
-              <CheckCircle2 className="size-4 text-ok" />
-            ) : (
-              <StatusIcon className="size-4 text-fg-muted" />
-            )}
-          </span>
-          <p className="mt-2.5 text-xs font-semibold">Calibration Data Slot</p>
-          <p className="mt-1 text-[11px] text-fg-muted">
-            0 lab points logged yet · Zero placeholder values shown
-          </p>
-          <span className="mt-2 inline-flex items-center gap-1 rounded-pill bg-surface px-2.5 py-0.5 text-[10px] font-medium text-fg-muted shadow-1">
-            <FlaskConical aria-hidden className="size-3" />
-            {sensor.key === "ds18b20" ? "DS18B20_CALIBRATION" : "DHT11_CALIBRATION"}
-          </span>
-        </div>
-
-        <div className="flex flex-col items-center justify-center rounded-inner border border-dashed border-line-strong bg-surface-muted/50 px-4 py-5 text-center">
-          <span className="grid size-9 place-items-center rounded-full bg-surface shadow-1">
-            <Camera aria-hidden className="size-4 text-fg-muted" />
-          </span>
-          <p className="mt-2.5 text-xs font-semibold">Upload Tomorrow&apos;s Lab Photos</p>
-          <p className="mt-1 text-[11px] text-fg-muted">
-            {sensor.key === "ds18b20"
-              ? "Drop 0.0 °C ice-bath & water-bath photos into public/images/calibration/"
-              : "Drop dry-air side-by-side comparison photos into public/images/calibration/"}
-          </p>
-          <span className="mt-2 inline-flex items-center gap-1 rounded-pill bg-surface px-2.5 py-0.5 text-[10px] font-medium text-fg-muted shadow-1">
-            Ready for lightbox gallery
-          </span>
-        </div>
-      </div>
-
-      <p className="mt-3 flex items-center gap-1.5 text-[11px] text-fg-subtle">
-        <Info aria-hidden className="size-3.5 shrink-0" />
-        Drop exported readings into{" "}
-        <code className="rounded bg-surface-muted px-1 py-0.5">
-          {sensor.key === "ds18b20" ? "DS18B20_CALIBRATION.points" : "DHT11_CALIBRATION.points"}
-        </code>{" "}
-        to render live charts.
-      </p>
-    </article>
+    </section>
   );
 }

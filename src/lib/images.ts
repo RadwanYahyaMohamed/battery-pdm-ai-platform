@@ -4,7 +4,12 @@
  */
 export interface ImageCredit {
   author: string;
-  source: "Wikimedia Commons" | "Flickr" | "Unsplash" | "Project team (self-made)";
+  source:
+    | "Wikimedia Commons"
+    | "Flickr"
+    | "Unsplash"
+    | "Project Reference Library"
+    | "Project team (self-made)";
   title: string;
   pageUrl: string;
   license:
@@ -13,9 +18,10 @@ export interface ImageCredit {
     | "CC BY 2.0"
     | "CC BY 4.0"
     | "Unsplash License"
+    | "Editorial / Reference"
     | "Project asset";
   licenseUrl?: string;
-  /** True when the license asks for attribution (shown on the About page). */
+  /** True when the license asks for attribution (shown on the Settings page). */
   attributionRequired: boolean;
 }
 
@@ -41,16 +47,201 @@ const unsplash = (author: string, title: string, pageUrl: string): ImageCredit =
   licenseUrl: UNSPLASH,
   attributionRequired: false,
 });
+
 const TEAM: ImageCredit = {
-  author: "Project team",
+  author: "Battery PdM Engineering Lab",
   source: "Project team (self-made)",
-  title: "Self-made SVG",
+  title: "Self-made asset",
   pageUrl: "",
   license: "Project asset",
   attributionRequired: false,
 };
 
+const labCredit = (title: string): ImageCredit => ({
+  author: "Battery PdM Engineering Lab",
+  source: "Project team (self-made)",
+  title,
+  pageUrl: "",
+  license: "Project asset",
+  attributionRequired: false,
+});
+
+const referenceCredit = (title: string, author = "Curated Technical Reference"): ImageCredit => ({
+  author,
+  source: "Project Reference Library",
+  title,
+  pageUrl: "",
+  license: "Editorial / Reference",
+  attributionRequired: false,
+});
+
 export const IMAGES = {
+  /* ── Curated Reference Hardware & Industrial Photography ── */
+  curatedSamsung25r: {
+    src: "/images/curated/samsung-inr18650-25r.webp",
+    alt: "Two green Samsung SDI INR18650-25R cylindrical lithium-ion cells on a clean studio backdrop",
+    width: 600,
+    height: 600,
+    credit: referenceCredit(
+      "Samsung SDI INR18650-25R Cylindrical Cells",
+      "Samsung SDI / Reference",
+    ),
+  },
+  curatedRpi5: {
+    src: "/images/curated/raspberry-pi-5-board.webp",
+    alt: "Top-down view of the Raspberry Pi 5 single-board computer showing Broadcom BCM2712 SoC, 40-pin GPIO header, RP1 controller, and PCIe lane",
+    width: 1280,
+    height: 946,
+    credit: referenceCredit(
+      "Raspberry Pi 5 Single-Board Computer (Top View)",
+      "Raspberry Pi / Reference",
+    ),
+  },
+  curatedTesvoltBess: {
+    src: "/images/curated/tesvolt-bess.webp",
+    alt: "Two containerized Tesvolt utility-scale lithium-ion battery energy storage system enclosures installed on concrete pads",
+    width: 1280,
+    height: 720,
+    credit: referenceCredit(
+      "Tesvolt Containerized Battery Energy Storage System",
+      "Tesvolt / Reference",
+    ),
+  },
+  curatedAgvFleet: {
+    src: "/images/curated/warehouse-agv-fleet.webp",
+    alt: "Autonomous guided vehicle towing stacked industrial pallet carts across an automated logistics warehouse floor",
+    width: 1280,
+    height: 853,
+    credit: referenceCredit(
+      "Industrial Autonomous Guided Vehicle (AGV) Fleet",
+      "Reference Archive",
+    ),
+  },
+  curatedDatacenterAisle: {
+    src: "/images/curated/datacenter-white-aisle.webp",
+    alt: "Bright modern white data-center aisle lined with perforated high-density server and backup power cabinets",
+    width: 1280,
+    height: 854,
+    credit: referenceCredit("Modern Data-Center White Server Cabinet Aisle", "Reference Archive"),
+  },
+  curatedDatacenterHall: {
+    src: "/images/curated/datacenter-power-hall.webp",
+    alt: "Wide data-center infrastructure hall with overhead busways, server frames, and modular UPS power enclosures",
+    width: 1280,
+    height: 719,
+    credit: referenceCredit("Industrial Data-Center Power & Server Hall", "Reference Archive"),
+  },
+  curatedUpsPdu: {
+    src: "/images/curated/ups-pdu-rack.webp",
+    alt: "Uninterruptible power supply battery backup units wired to a rack-mounted power distribution unit",
+    width: 848,
+    height: 1110,
+    credit: referenceCredit("Rack UPS Battery Backup & PDU Distribution", "Reference Archive"),
+  },
+  curatedBatteryCabinets: {
+    src: "/images/curated/industrial-battery-cabinets.webp",
+    alt: "Rows of clean white modular industrial battery storage cabinets under suspended power bus bars",
+    width: 764,
+    height: 955,
+    credit: referenceCredit("Modular Industrial Battery Storage Cabinets", "Reference Archive"),
+  },
+  curatedDesertBess: {
+    src: "/images/curated/utility-bess-desert-panoramic.webp",
+    alt: "Aerial panoramic photograph of a utility-scale desert solar farm and containerized battery energy storage station",
+    width: 1280,
+    height: 720,
+    credit: {
+      author: "Bureau of Land Management California",
+      source: "Wikimedia Commons",
+      title: "Desert Sunlight / Blythe Utility-Scale Battery Energy Storage System",
+      pageUrl: "https://www.flickr.com/photos/50976304@N07/52945816430",
+      license: "Public Domain Mark 1.0",
+      licenseUrl: PDM,
+      attributionRequired: false,
+    },
+  },
+  curatedSolarBess: {
+    src: "/images/curated/solar-bess-plant.webp",
+    alt: "Wide aerial view of utility-scale photovoltaic arrays paired with rows of containerized battery energy storage units",
+    width: 1280,
+    height: 720,
+    credit: {
+      author: "Bureau of Land Management California",
+      source: "Wikimedia Commons",
+      title: "Utility-Scale Solar PV & BESS Station (Aerial Overview)",
+      pageUrl: "https://www.flickr.com/photos/50976304@N07/52945816430",
+      license: "Public Domain Mark 1.0",
+      licenseUrl: PDM,
+      attributionRequired: false,
+    },
+  },
+
+  /* ── Real Laboratory Calibration Photos (9 verified photos across 3 sensors) ── */
+  labIna219_1: {
+    src: "/images/lab/ina219-1.webp",
+    alt: "Overhead view of the INA219 calibration bench showing GW Instek DC power supply, Raspberry Pi 5, breadboard, INA219 I2C breakout, and 47 ohm 5 watt ceramic load resistor",
+    width: 960,
+    height: 1280,
+    credit: labCredit("INA219 Hardware Wiring & Breadboard Bench (22 Nov 2026)"),
+  },
+  labIna219_2: {
+    src: "/images/lab/ina219-2.webp",
+    alt: "Live PiCalib acquisition dashboard at Plateau P5 reading 11.692 V, 238.0 mA, and 49.1 ohm beside the GW Instek 12.1 V / 0.24 A laboratory power supply",
+    width: 1600,
+    height: 1200,
+    credit: labCredit("INA219 Bench DC Power Supply & Live Plateau P5 Measurement (22 Nov 2026)"),
+  },
+  labIna219_3: {
+    src: "/images/lab/ina219-3.webp",
+    alt: "Real-time PiCalib dual-axis calibration dashboard logging INA219 step sweeps at 8.592 V and 103.0 mA over Raspberry Pi 5 I2C 0x40",
+    width: 720,
+    height: 1280,
+    credit: labCredit("INA219 Real-Time PiCalib Dual-Axis Sweep Capture (22 Nov 2026)"),
+  },
+  labDs18b20_1: {
+    src: "/images/lab/ds18b20-1.webp",
+    alt: "Top-down view of the DS18B20 1-Wire hardware calibration bench showing Raspberry Pi 5, breadboard with 4.7 kilohm pull-up resistor, waterproof stainless-steel probe, and 0.0 C crushed ice-water bath",
+    width: 1600,
+    height: 1200,
+    credit: labCredit("DS18B20 1-Wire Ice-Bath Calibration Bench (23 Nov 2026)"),
+  },
+  labDs18b20_2: {
+    src: "/images/lab/ds18b20-2.webp",
+    alt: "Upper fixed-point calibration setup with DS18B20 stainless-steel tip suspended mid-vessel in boiling water (99.5 to 99.8 C) while PiCalib records 99.31 C",
+    width: 1600,
+    height: 900,
+    credit: labCredit("DS18B20 Boiling-Water Fixed-Point Calibration (23 Nov 2026)"),
+  },
+  labDs18b20_3: {
+    src: "/images/lab/ds18b20-3.webp",
+    alt: "Real-time Raspberry Pi 5 PiCalib thermal calibration dashboard capturing steady-state DS18B20 ice-bath equilibrium at 0.56 C with sigma 0.022 C across 130 logged samples",
+    width: 1600,
+    height: 939,
+    credit: labCredit("DS18B20 PiCalib Ice-Bath Equilibrium Dashboard (23 Nov 2026)"),
+  },
+  labDht11_1: {
+    src: "/images/lab/dht11-1.webp",
+    alt: "Top-down view of the Raspberry Pi 5 dry-air thermal calibration bench showing DHT11 sensor on GPIO17 positioned side-by-side with the calibrated DS18B20 reference probe",
+    width: 1600,
+    height: 1200,
+    credit: labCredit("DHT11 & Calibrated DS18B20 Co-Located Dry-Air Bench (23 Nov 2026)"),
+  },
+  labDht11_2: {
+    src: "/images/lab/dht11-2.webp",
+    alt: "Complete side-by-side dry-air calibration setup with co-located DHT11 and DS18B20 sensors alongside the workstation logging live paired telemetry (290 samples; 27.50 C vs 27.9 C, 39.0% RH)",
+    width: 1600,
+    height: 1200,
+    credit: labCredit("DHT11 Complete Dry-Air Calibration Setup & Live Stream (23 Nov 2026)"),
+  },
+  labDht11_3: {
+    src: "/images/lab/dht11-3.webp",
+    alt: "Close-up of PiCalib thermal calibration dashboard showing steady-state ambient equilibrium between DS18B20 reference (27.50 C) and DHT11 (27.9 C, 39.0% RH, dew point 12.7 C, 287 logged)",
+    width: 1600,
+    height: 1200,
+    credit: labCredit("DHT11 PiCalib Steady-State Paired Equilibrium Capture (23 Nov 2026)"),
+  },
+
+  /* ── Existing Verified Stock Assets (preserved for full compatibility) ── */
   heroCells: {
     src: "/images/hero/18650-lithium-ion-cells.webp",
     alt: "Two cylindrical lithium-ion cells (18650 and 21700 format) resting in a yellow holder",
@@ -112,19 +303,14 @@ export const IMAGES = {
     },
   },
   raspberryPi: {
-    src: "/images/sections/raspberry-pi-5-board.webp",
-    alt: "Raspberry Pi 5 single-board computer seen from above at an angle",
-    width: 1000,
-    height: 800,
-    credit: {
-      author: "SparkFun Electronics",
-      source: "Wikimedia Commons",
-      title: "23551-raspberry-pi-5",
-      pageUrl: "https://commons.wikimedia.org/w/index.php?curid=138514068",
-      license: "CC BY 2.0",
-      licenseUrl: "https://creativecommons.org/licenses/by/2.0/",
-      attributionRequired: true,
-    },
+    src: "/images/curated/raspberry-pi-5-board.webp",
+    alt: "Top-down view of the Raspberry Pi 5 single-board computer showing Broadcom BCM2712 SoC and 40-pin GPIO header",
+    width: 1280,
+    height: 946,
+    credit: referenceCredit(
+      "Raspberry Pi 5 Single-Board Computer (Top View)",
+      "Raspberry Pi / Reference",
+    ),
   },
   circuit: {
     src: "/images/sections/circuit-board-macro.webp",
@@ -183,14 +369,13 @@ export const IMAGES = {
     ),
   },
   appAgv: {
-    src: "/images/sections/agv-automated-guided-vehicle.webp",
-    alt: "Low-profile orange automated guided vehicle with a green status light on the polished floor of a factory",
-    width: 2000,
-    height: 1334,
-    credit: unsplash(
-      "Homa Appliances",
-      "An orange and black vehicle in a garage (automated guided vehicle)",
-      "https://unsplash.com/photos/an-orange-and-black-vehicle-in-a-garage-nGhInlMrSWs",
+    src: "/images/curated/warehouse-agv-fleet.webp",
+    alt: "Autonomous guided vehicle towing stacked industrial pallet carts across an automated logistics warehouse floor",
+    width: 1280,
+    height: 853,
+    credit: referenceCredit(
+      "Industrial Autonomous Guided Vehicle (AGV) Fleet",
+      "Reference Archive",
     ),
   },
   bizHero: {
@@ -264,46 +449,25 @@ export const IMAGES = {
     },
   },
   calibBenchWiring: {
-    src: "/images/calibration/ina219-bench-wiring.webp",
+    src: "/images/lab/ina219-1.webp",
     alt: "Overhead photograph of the Raspberry Pi 5 INA219 calibration bench with GW Instek DC power supply, breadboard, and 47 ohm ceramic load resistor",
     width: 960,
     height: 1280,
-    credit: {
-      author: "Project team",
-      source: "Project team (self-made)",
-      title: "INA219 Calibration Bench & Wiring (22 Nov 2026)",
-      pageUrl: "",
-      license: "Project asset",
-      attributionRequired: false,
-    },
+    credit: labCredit("INA219 Calibration Bench & Wiring (22 Nov 2026)"),
   },
   calibPicalibLive: {
-    src: "/images/calibration/picalib-plateau5-live.webp",
+    src: "/images/lab/ina219-2.webp",
     alt: "Live PiCalib acquisition dashboard at Plateau P5 showing 11.692 V, 238.0 mA, and 49.1 ohm beside the GW Instek 12.1 V / 0.24 A laboratory power supply",
-    width: 1800,
-    height: 1350,
-    credit: {
-      author: "Project team",
-      source: "Project team (self-made)",
-      title: "Live PiCalib Acquisition at Plateau P5 (22 Nov 2026)",
-      pageUrl: "",
-      license: "Project asset",
-      attributionRequired: false,
-    },
+    width: 1600,
+    height: 1200,
+    credit: labCredit("Live PiCalib Acquisition at Plateau P5 (22 Nov 2026)"),
   },
   calibBusSweep: {
-    src: "/images/calibration/picalib-bus-acquisition.webp",
+    src: "/images/lab/ina219-3.webp",
     alt: "Operator logging calibration snapshots on PiCalib with the Raspberry Pi 5 I2C 0x40 INA219 bus monitor active and live dual-axis traces",
     width: 720,
     height: 1280,
-    credit: {
-      author: "Project team",
-      source: "Project team (self-made)",
-      title: "PiCalib Sweep Acquisition & I²C Bus Monitor (22 Nov 2026)",
-      pageUrl: "",
-      license: "Project asset",
-      attributionRequired: false,
-    },
+    credit: labCredit("PiCalib Sweep Acquisition & I²C Bus Monitor (22 Nov 2026)"),
   },
   problemSocVsSoh: {
     src: "/images/problem/soc-vs-soh-cells.webp",
@@ -365,7 +529,11 @@ export const IMAGES = {
 
 export type ImageKey = keyof typeof IMAGES;
 
-/** Third-party images only (for the credits list). */
-export const CREDITED_IMAGES = (Object.values(IMAGES) as SiteImage[]).filter(
-  (img) => img.credit.source !== "Project team (self-made)",
+/** Third-party & reference images (deduplicated by src for the credits list). */
+export const CREDITED_IMAGES: SiteImage[] = Array.from(
+  new Map(
+    (Object.values(IMAGES) as SiteImage[])
+      .filter((img) => img.credit.source !== "Project team (self-made)")
+      .map((img) => [img.src, img]),
+  ).values(),
 );

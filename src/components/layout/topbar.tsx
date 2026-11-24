@@ -33,7 +33,7 @@ export function Topbar() {
             className={cn("size-2 rounded-full", USE_MOCK_DATA ? "bg-indigo" : "bg-ok")}
           />
           <span className="hidden sm:inline">
-            {USE_MOCK_DATA ? "Replay · Rig Standby" : "Live · Appwrite"}
+            {USE_MOCK_DATA ? "Replay · Edge Rig Ready (3/3)" : "Live · Appwrite"}
           </span>
           <span className="sm:hidden">{USE_MOCK_DATA ? "Replay" : "Live"}</span>
         </span>

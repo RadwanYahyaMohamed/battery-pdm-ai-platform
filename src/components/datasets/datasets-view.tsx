@@ -31,19 +31,19 @@ const DATASETS: DatasetInfo[] = [
   {
     name: "Samsung INR18650-25R Dataset 3 (Jeong 2025)",
     track: "RUL",
-    image: IMAGES.heroCells,
+    image: IMAGES.curatedSamsung25r,
     source: { label: "Mendeley Data · DOI 10.17632/npjy7vdgky.1", href: refUrl(2) },
     description:
       "28 Samsung SDI INR18650-25R cells (2.5 Ah, 25 °C chamber, CC-CV mixed protocols, 1C discharge). Basis of our matched-cohort LOCO proof (1,849 rows) and Fault v1–v4 cohort.",
     variables: ["28 cells", "1,849 LOCO rows", "Voltage / Current / Capacity", "EFC"],
     size: "28 cells · CC BY 4.0",
-    use: "Matched-cohort RUL benchmark (ANN 23.1 EFC vs 90.3 baseline) & Fault v1–v4",
+    use: "Matched-cohort RUL benchmark (ANN 23.1 / RF 24.6 vs 90.3 baseline) & Fault v1–v4",
     status: { kind: "offline", label: "Verified Offline · LOCO Passed" },
   },
   {
     name: "NASA PCoE Li-ion Battery Aging Dataset",
     track: "RUL",
-    image: IMAGES.bess,
+    image: IMAGES.curatedSolarBess,
     source: { label: "NASA Prognostics Data Repository", href: refUrl(1) },
     description:
       "All 34 cells inspected; 5 cells at 24 °C / 2 A CC discharge (B0005, B0006, B0007, B0018, B0036) used to validate unseen-cell SOH transfer (0.50 pp RF) and cross-campaign RUL limits.",
@@ -55,7 +55,7 @@ const DATASETS: DatasetInfo[] = [
   {
     name: "Multi-Lab LODO Aging Pool (XJTU · Tongji/KIT · RWTH)",
     track: "RUL",
-    image: IMAGES.circuit,
+    image: IMAGES.curatedBatteryCabinets,
     source: { label: "Zenodo / RWTH ISEA Public Repositories", href: refUrl(3) },
     description:
       "146 cross-lab 18650 cells pooled across XJTU (55 cells), Tongji/KIT, RWTH ISEA (48 cells), and NASA Randomized Usage to audit cross-lab transferability and shuffle controls.",
@@ -67,38 +67,38 @@ const DATASETS: DatasetInfo[] = [
   {
     name: "Fault Diagnosis v1–v4 Cohorts & E-CUI Emulated Short",
     track: "Fault",
-    image: IMAGES.bms,
+    image: IMAGES.curatedDatacenterHall,
     source: { label: "25R · NCR18650B · 30Q + Cui et al. (2023)", href: refUrl(6) },
     description:
       "24,988 held-out fault twins across Samsung 25R (28), NCR18650B (6), and Samsung 30Q (6), plus Cui et al. (70 NCM cells, 10–1000 Ω external resistors) offline soft-short study.",
-    variables: ["24,988 twins", "1-RC + thermal residuals", "CUSUM", "E-CUI 10–100 Ω"],
+    variables: ["24,988 twins", "99.3% isolation (25R)", "64.1% det / 6.9% FA", "E-CUI 10–100 Ω"],
     size: "40 cells + 70 E-CUI cells",
-    use: "Stage-0 rules + physics residual + CUSUM + RF/SVM/ANN isolation (0.851–0.993 BA)",
-    status: { kind: "partially-evidenced", label: "Offline v4 Complete · CUSUM Pending" },
+    use: "Stage-0 rules + physics residual + CUSUM + RF/SVM/ANN isolation (CUSUM tuning next)",
+    status: { kind: "partially-evidenced", label: "Offline v4 Complete · Below Target Bar" },
   },
   {
-    name: "INA219 Physical Lab Calibration Log (22 Nov 2026)",
+    name: "3-Sensor Physical Lab Calibration Suite (22–23 Nov 2026)",
     track: "Calibration",
-    image: IMAGES.labBench,
-    source: { label: "Raspberry Pi 5 · I²C 0x40 · 47 Ω / 5 W Bench Load" },
+    image: IMAGES.labDs18b20_1,
+    source: { label: "Raspberry Pi 5 · INA219 + DS18B20 + DHT11 (3 PDF Reports)" },
     description:
-      "235 continuous 1 Hz samples (22 manual CAL_PT snapshots across 5 steady-state plateaus) audited by Ohm's law (R_eff = 49.04 ± 0.32 Ω, CV = 0.64%).",
-    variables: ["n = 235 samples", "V R² = 0.99995", "I R² = 0.99958", "OLS equations"],
-    size: "235 samples · 5 plateaus",
-    use: "Inline software calibration before Pi 5 feature extraction",
-    status: { kind: "completed", label: "Verified Lab Data" },
+      "1,022 logged laboratory readings across all 3 sensors: INA219 (n=235, 28.6 mV / 1.42 mA), DS18B20 (n=409, 0.175 °C, R² = 0.999974), and DHT11 (n=378, 0.177 °C, 38.7% RH).",
+    variables: ["3 / 3 sensors", "1,022 samples", "OLS + offset fits", "3 PDF reports"],
+    size: "1,022 samples · 100% verified",
+    use: "Inline software calibration on Raspberry Pi 5 prior to feature extraction",
+    status: { kind: "completed", label: "3 / 3 Sensors Calibrated" },
   },
   {
     name: "Single-Cell 18650 Edge Station Logs (Samsung 25R)",
     track: "RUL",
-    image: IMAGES.raspberryPi,
+    image: IMAGES.curatedRpi5,
     source: { label: "Raspberry Pi 5 Test Station · Appwrite sensor_readings" },
     description:
-      "Calibrated voltage, bidirectional current, surface temp (DS18B20 GPIO4), and ambient temp (DHT11 GPIO17). Target ≥ 14 clean baseline runs to calibrate on-cell CUSUM thresholds.",
+      "All 3 sensors calibrated and verified. Next milestone: run ≥ 14 clean Samsung INR18650-25R endurance cycles to stream live Appwrite telemetry and calibrate on-cell CUSUM thresholds.",
     variables: ["INA219 V/I", "DS18B20 GPIO4", "DHT11 GPIO17", "4 A fuse + interlock"],
-    size: "Awaiting cycling",
+    size: "Calibrated · Cycling next",
     use: "Live SOH tracking, refusal-code verification & on-cell CUSUM calibration",
-    status: { kind: "pending", label: "Pending Thermal Calib. & Cycling" },
+    status: { kind: "in-progress", label: "Rig Ready (3/3) · Cycling Pending" },
   },
 ];
 

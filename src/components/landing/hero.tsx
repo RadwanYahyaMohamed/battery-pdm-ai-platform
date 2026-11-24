@@ -93,11 +93,11 @@ export function Hero() {
             {/* Moody high-contrast hardware composition with glassmorphism telemetry overlay */}
             <Reveal delay={0.08} className="relative lg:col-span-6">
               <div className="grid grid-cols-12 gap-3">
-                {/* Main focal visual: 18650 lithium-ion cells + glassmorphism HUD */}
-                <div className="group relative col-span-12 aspect-[16/10] overflow-hidden rounded-card border border-on-ink/12 bg-ink-card shadow-2 sm:col-span-8 sm:aspect-[4/3]">
+                {/* Main focal visual: Samsung INR18650-25R cells + glassmorphism HUD */}
+                <div className="group relative col-span-12 aspect-[16/10] overflow-hidden rounded-card border border-on-ink/12 bg-white shadow-2 sm:col-span-8 sm:aspect-[4/3]">
                   <Image
-                    src={IMAGES.heroCells.src}
-                    alt={IMAGES.heroCells.alt}
+                    src={IMAGES.curatedSamsung25r.src}
+                    alt={IMAGES.curatedSamsung25r.alt}
                     fill
                     priority
                     sizes="(min-width: 1024px) 32vw, 100vw"
@@ -105,48 +105,49 @@ export function Hero() {
                   />
                   <div
                     aria-hidden
-                    className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/20 to-transparent"
+                    className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/15 to-transparent"
                   />
                   {/* Glassmorphism telemetry badge top-left */}
-                  <div className="absolute top-3 left-3 inline-flex items-center gap-2 rounded-pill border border-white/15 bg-ink/65 px-3 py-1.5 text-[11px] font-semibold text-on-ink backdrop-blur-md">
+                  <div className="absolute top-3 left-3 inline-flex items-center gap-2 rounded-pill border border-white/15 bg-ink/80 px-3 py-1.5 text-[11px] font-semibold text-on-ink backdrop-blur-md">
                     <span className="size-2 rounded-full bg-lime" />
                     Samsung INR18650-25R · 2.5 Ah
                   </div>
                   {/* Floating glassmorphism channel pills bottom */}
                   <ul className="absolute inset-x-3 bottom-3 flex flex-wrap gap-1.5">
                     {[
-                      { icon: Zap, label: "INA219 · R² 0.99995" },
-                      { icon: Thermometer, label: "DS18B20 · GPIO4" },
+                      { icon: Zap, label: "INA219 · 28.6 mV" },
+                      { icon: Thermometer, label: "DS18B20 · 0.18 °C" },
+                      { icon: Thermometer, label: "DHT11 · 0.18 °C" },
                     ].map((c) => (
                       <li
                         key={c.label}
-                        className="inline-flex items-center gap-1.5 rounded-pill border border-white/15 bg-ink/70 px-3 py-1.5 text-[11px] font-semibold text-on-ink backdrop-blur-md"
+                        className="inline-flex items-center gap-1.5 rounded-pill border border-white/15 bg-ink/75 px-2.5 py-1 text-[11px] font-semibold text-on-ink backdrop-blur-md"
                       >
-                        <c.icon aria-hidden className="size-3.5 text-lime" strokeWidth={1.75} />
+                        <c.icon aria-hidden className="size-3 text-lime" strokeWidth={1.75} />
                         {c.label}
                       </li>
                     ))}
                   </ul>
                 </div>
 
-                {/* Side stacked visuals: Raspberry Pi 5 + Real INA219 Lab Bench */}
+                {/* Side stacked visuals: Raspberry Pi 5 + Real Calibrated Lab Bench */}
                 <div className="col-span-12 grid grid-cols-2 gap-3 sm:col-span-4 sm:grid-cols-1">
                   <Link
                     href="#architecture"
-                    className="group relative aspect-[4/3] overflow-hidden rounded-card border border-on-ink/12 bg-ink-card shadow-2 sm:aspect-auto sm:h-full"
+                    className="group relative aspect-[4/3] overflow-hidden rounded-card border border-on-ink/12 bg-white shadow-2 sm:aspect-auto sm:h-full"
                   >
                     <Image
-                      src={IMAGES.raspberryPi.src}
-                      alt={IMAGES.raspberryPi.alt}
+                      src={IMAGES.curatedRpi5.src}
+                      alt={IMAGES.curatedRpi5.alt}
                       fill
                       sizes="(min-width: 1024px) 16vw, 50vw"
                       className="object-cover transition-transform duration-700 ease-out-soft group-hover:scale-[1.04] motion-reduce:transform-none"
                     />
                     <div
                       aria-hidden
-                      className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/15 to-transparent"
+                      className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/10 to-transparent"
                     />
-                    <span className="absolute right-2.5 bottom-2.5 left-2.5 inline-flex items-center gap-1.5 rounded-pill border border-white/15 bg-ink/70 px-2.5 py-1 text-[11px] font-semibold text-on-ink backdrop-blur-md">
+                    <span className="absolute right-2.5 bottom-2.5 left-2.5 inline-flex items-center gap-1.5 rounded-pill border border-white/15 bg-ink/75 px-2.5 py-1 text-[11px] font-semibold text-on-ink backdrop-blur-md">
                       <Cpu aria-hidden className="size-3 shrink-0 text-lime" />
                       <span className="truncate">Raspberry Pi 5</span>
                     </span>
@@ -157,15 +158,15 @@ export function Hero() {
                     className="group relative aspect-[4/3] overflow-hidden rounded-card border border-lime/30 bg-ink-card shadow-2 sm:aspect-auto sm:h-full"
                   >
                     <Image
-                      src={IMAGES.calibPicalibLive.src}
-                      alt={IMAGES.calibPicalibLive.alt}
+                      src={IMAGES.labDht11_2.src}
+                      alt={IMAGES.labDht11_2.alt}
                       fill
                       sizes="(min-width: 1024px) 16vw, 50vw"
                       className="object-cover transition-transform duration-700 ease-out-soft group-hover:scale-[1.04] motion-reduce:transform-none"
                     />
                     <div
                       aria-hidden
-                      className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/15 to-transparent"
+                      className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/20 to-transparent"
                     />
                     <span className="absolute right-2.5 bottom-2.5 left-2.5 inline-flex items-center justify-between gap-1 rounded-pill bg-lime px-2.5 py-1 text-[11px] font-bold text-on-lime">
                       <span className="truncate">Live Lab Photos</span>

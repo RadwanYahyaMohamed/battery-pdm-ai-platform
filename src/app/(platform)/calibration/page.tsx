@@ -9,7 +9,7 @@ export default function CalibrationPage() {
     <>
       <PageHeader
         title="Sensor Calibration Lab"
-        subtitle="Verified 235-sample laboratory metrology for the INA219 (22 Nov 2026) with OLS software correction equations, Ohm's law consistency audit, and scheduled DS18B20 / DHT11 thermal calibration slots."
+        subtitle="Complete 3 / 3 verified laboratory calibration (1,022 logged readings across INA219, DS18B20, and DHT11) with interactive regression curves, error comparisons, authentic bench photography, and full 6-page PDF reports."
       />
       <CalibrationView />
     </>

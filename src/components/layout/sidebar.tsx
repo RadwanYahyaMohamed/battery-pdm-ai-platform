@@ -49,9 +49,9 @@ export function Sidebar() {
 
       {/* Verified engineering status highlight card */}
       <div className="relative mt-4 overflow-hidden rounded-card bg-lime p-5 text-on-lime">
-        <p className="text-lg leading-tight font-bold tracking-tight">Verified Benchmarks</p>
+        <p className="text-lg leading-tight font-bold tracking-tight">3 / 3 Sensors Calibrated</p>
         <p className="mt-1.5 text-[13px] leading-snug text-on-lime/80">
-          25R RUL 23.1 EFC (ANN) · INA219 R² 0.99995 (n=235) · NumPy parity ≤ 1.14e-12.
+          1,022 lab readings · 25R RUL 23.1 EFC (ANN) · NumPy parity &lt; 10⁻¹².
         </p>
         <PromoIllustration className="mx-auto my-2 h-24 w-auto" />
         <Link

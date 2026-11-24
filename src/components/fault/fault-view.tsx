@@ -62,6 +62,59 @@ export function FaultView() {
 
   return (
     <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+      {/* Primary Fault v4 Benchmark Summary Banner (Samsung 25R · Honest Status) */}
+      <section
+        aria-labelledby="fault-v4-summary"
+        className="rounded-shell bg-ink p-6 text-on-ink shadow-2 lg:col-span-12"
+      >
+        <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+          <div className="max-w-2xl">
+            <div className="flex flex-wrap items-center gap-2">
+              <EvidenceBadge
+                kind="in-progress"
+                label="Fault v4 (A1) · Below ≥ 80% / ≤ 5% Target Bar"
+                tone="dark"
+              />
+              <span className="num rounded-pill bg-ink-muted px-3 py-1 text-xs font-semibold text-lime">
+                24,988 Held-Out Twins · Parity &lt; 10⁻¹²
+              </span>
+            </div>
+            <h2 id="fault-v4-summary" className="mt-3 text-xl font-bold tracking-tight sm:text-2xl">
+              Primary Samsung 25R Cohort: 99.3% Isolation, Pending On-Cell CUSUM Tuning
+            </h2>
+            <p className="mt-2 text-xs leading-relaxed text-on-ink-muted sm:text-sm">
+              Once an anomaly triggers, the physics-residual classifier isolates fault type with
+              99.3% balanced accuracy on Samsung 25R. However, overall detection (64.1%) and false
+              alarms (6.9%) remain honestly below our ≥ 80% / ≤ 5% deployment bar until per-cell
+              CUSUM thresholds are calibrated on ≥ 14 clean rig cycles.
+            </p>
+          </div>
+
+          <dl className="grid shrink-0 grid-cols-2 gap-2.5 sm:grid-cols-4">
+            <div className="rounded-inner bg-lime p-3.5 text-on-lime">
+              <dt className="text-[11px] font-semibold text-on-lime/75">Fault Isolation (25R)</dt>
+              <dd className="num mt-1 text-2xl leading-none font-bold">99.3%</dd>
+              <dd className="mt-1 text-[11px] font-medium text-on-lime/80">Balanced Acc.</dd>
+            </div>
+            <div className="rounded-inner bg-ink-muted p-3.5">
+              <dt className="text-[11px] font-semibold text-on-ink-muted">Detection Rate</dt>
+              <dd className="num mt-1 text-2xl leading-none font-bold text-warn">64.1%</dd>
+              <dd className="mt-1 text-[11px] text-on-ink-muted">Target ≥ 80%</dd>
+            </div>
+            <div className="rounded-inner bg-ink-muted p-3.5">
+              <dt className="text-[11px] font-semibold text-on-ink-muted">False Alarms</dt>
+              <dd className="num mt-1 text-2xl leading-none font-bold text-warn">6.9%</dd>
+              <dd className="mt-1 text-[11px] text-on-ink-muted">Target ≤ 5%</dd>
+            </div>
+            <div className="rounded-inner bg-ink-muted p-3.5">
+              <dt className="text-[11px] font-semibold text-on-ink-muted">NumPy Parity</dt>
+              <dd className="num mt-1 text-2xl leading-none font-bold text-lime">&lt; 10⁻¹²</dd>
+              <dd className="mt-1 text-[11px] text-on-ink-muted">≤ 1.14e-12 max</dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+
       {/* Architecture Pipeline */}
       <Panel
         title="Track 1 Inference Pipeline (v4 Architecture)"

@@ -182,9 +182,9 @@ function DeviceCard() {
   const { data, source, loading } = useService(fetchDevice);
   const hardware = [
     ["Edge computer", "Raspberry Pi 5 (4 GB)"],
-    ["Voltage / current", "INA219 (I²C 0x40, 0.1 Ω R100 · Verified)"],
-    ["Cell surface temp", "DS18B20 (GPIO4 1-Wire · ROM 28-3ce10457ba3b)"],
-    ["Ambient temp", "DHT11 (GPIO17 · temperature only)"],
+    ["Voltage / current", "INA219 (I²C 0x40 · Calibrated 28.6 mV / 1.42 mA)"],
+    ["Cell surface temp", "DS18B20 (GPIO4 · Calibrated 0.18 °C · n=409)"],
+    ["Ambient temp & RH", "DHT11 (GPIO17 · Calibrated 0.18 °C · 38.7% RH)"],
     ["Protection & loads", "4 A fuse · Relay + IRFZ44N · ~1.8 Ω / 10 Ω"],
     ["Target / Mounted cell", "Samsung INR18650-25R · EVE 26V mounted"],
   ];
@@ -234,8 +234,8 @@ function PlatformCard() {
         a Raspberry Pi 5 edge compute node and synchronized with Appwrite TablesDB &amp; Realtime.
       </p>
       <div className="mt-5 flex flex-wrap gap-2">
-        <StatusPill tone="ok">INA219 Lab Calibrated (n=235)</StatusPill>
-        <StatusPill tone="info">MATLAB-to-NumPy Parity ≤ 1.14e-12</StatusPill>
+        <StatusPill tone="ok">3 / 3 Sensors Calibrated (1,022 Samples)</StatusPill>
+        <StatusPill tone="info">MATLAB-to-NumPy Parity &lt; 10⁻¹²</StatusPill>
         <StatusPill tone="lime">Appwrite TablesDB + Realtime</StatusPill>
       </div>
     </Panel>
@@ -253,8 +253,8 @@ function CreditsCard() {
       menu={false}
     >
       <p className="-mt-1 mb-4 text-sm text-fg-muted">
-        All technical photography is stored locally in WebP format under verified free licenses
-        (CC0, Public Domain Mark, CC BY 2.0, Unsplash License). Full log in{" "}
+        All technical, industrial, and real laboratory photography is stored locally in WebP format.
+        Full audit log in{" "}
         <code className="rounded bg-surface-muted px-1.5 py-0.5 text-xs">
           docs/image-credits.md
         </code>
@@ -275,27 +275,35 @@ function CreditsCard() {
               className="size-14 shrink-0 rounded-control object-cover"
             />
             <div className="min-w-0 text-xs">
-              <a
-                href={img.credit.pageUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="flex items-center gap-1 truncate font-semibold text-fg underline-offset-4 hover:underline"
-              >
-                <span className="truncate">“{img.credit.title}”</span>
-                <ExternalLink aria-hidden className="size-3 shrink-0" />
-                <span className="sr-only">(opens in a new tab)</span>
-              </a>
+              {img.credit.pageUrl ? (
+                <a
+                  href={img.credit.pageUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex items-center gap-1 truncate font-semibold text-fg underline-offset-4 hover:underline"
+                >
+                  <span className="truncate">“{img.credit.title}”</span>
+                  <ExternalLink aria-hidden className="size-3 shrink-0" />
+                  <span className="sr-only">(opens in a new tab)</span>
+                </a>
+              ) : (
+                <p className="truncate font-semibold text-fg">“{img.credit.title}”</p>
+              )}
               <p className="truncate text-fg-muted">
                 {img.credit.author} · {img.credit.source}
               </p>
-              <a
-                href={img.credit.licenseUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="text-fg-muted underline underline-offset-2"
-              >
-                {img.credit.license}
-              </a>
+              {img.credit.licenseUrl ? (
+                <a
+                  href={img.credit.licenseUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-fg-muted underline underline-offset-2"
+                >
+                  {img.credit.license}
+                </a>
+              ) : (
+                <span className="text-fg-muted">{img.credit.license}</span>
+              )}
               {img.credit.attributionRequired && (
                 <span className="ml-1.5 font-medium text-fg">· attribution</span>
               )}
