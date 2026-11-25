@@ -29,10 +29,12 @@ import { REFUSAL_CODES } from "@/data/rul-results";
 import { STAGE0_RULES } from "@/data/fault-plan";
 import { appwriteConfig, DEFAULT_DEVICE_ID } from "@/lib/config";
 import { IMAGES } from "@/lib/images";
-import { pingAppwrite, type HealthResult } from "@/lib/services";
+import { getEdgeRulRecords, pingAppwrite, type HealthResult } from "@/lib/services";
 import { useLiveReadings } from "@/hooks/use-live-readings";
+import { useService } from "@/hooks/use-service";
 import { fmt, fmtTime, PLACEHOLDER } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import type { EdgeSourceLabel } from "@/types";
 import {
   ChartLegend,
   SplineChart,
@@ -60,14 +62,29 @@ const TRACE_TABS: { value: TraceChannel; label: string }[] = [
   { value: "temp", label: "Temperature" },
 ];
 
+const EDGE_SOURCE_TONE: Record<EdgeSourceLabel, PillTone> = {
+  RIG: "ok",
+  REPLAY: "info",
+  DEMO: "warn",
+  SYNTHETIC: "warn",
+};
+
+const fetchEdgeRecords = () => getEdgeRulRecords(10);
+
 export function LiveDashboard() {
-  const [mode, setMode] = useState<OperatingMode>("replay");
+  const [modeOverride, setModeOverride] = useState<OperatingMode | null>(null);
   const [profileId, setProfileId] = useState<string>(REPLAY_PROFILES[0].id);
   const [checkpointIdx, setCheckpointIdx] = useState<number>(REPLAY_PROFILES[0].defaultIndex);
   const [traceChannel, setTraceChannel] = useState<TraceChannel>("voltageV");
 
-  // Appwrite live status for Mode 2
+  // Appwrite live status & edge RUL records
   const { readings, latest, loading: liveLoading } = useLiveReadings(60);
+  const edgeRecords = useService(fetchEdgeRecords);
+  const edgeList = edgeRecords.data ?? [];
+  const hasRigRecord = edgeList.some((r) => r.sourceLabel === "RIG");
+  const latestEdge = edgeList.find((r) => r.sourceLabel === "RIG") ?? edgeList[0] ?? null;
+  const mode: OperatingMode = modeOverride ?? (hasRigRecord ? "live" : "replay");
+
   const [health, setHealth] = useState<HealthResult | null>(null);
   const [pinging, setPinging] = useState(false);
 
@@ -120,20 +137,20 @@ export function LiveDashboard() {
             type="button"
             role="tab"
             aria-selected={mode === "replay"}
-            onClick={() => setMode("replay")}
+            onClick={() => setModeOverride("replay")}
             className={cn(
               "inline-flex items-center justify-center gap-2 rounded-pill px-4 py-2.5 text-xs font-semibold transition-all sm:text-sm",
               mode === "replay" ? "bg-ink text-on-ink shadow-1" : "text-fg-muted hover:text-fg",
             )}
           >
             <Database aria-hidden className={cn("size-4", mode === "replay" && "text-lime")} />
-            Offline Dataset Replay (Verified)
+            Demo / Offline Replay
           </button>
           <button
             type="button"
             role="tab"
             aria-selected={mode === "live"}
-            onClick={() => setMode("live")}
+            onClick={() => setModeOverride("live")}
             className={cn(
               "inline-flex items-center justify-center gap-2 rounded-pill px-4 py-2.5 text-xs font-semibold transition-all sm:text-sm",
               mode === "live" ? "bg-ink text-on-ink shadow-1" : "text-fg-muted hover:text-fg",
@@ -147,7 +164,7 @@ export function LiveDashboard() {
         <div className="flex flex-wrap items-center gap-2 text-xs">
           {mode === "replay" ? (
             <>
-              <EvidenceBadge kind="offline" label={`Replay Mode · ${profile.shortName}`} />
+              <EvidenceBadge kind="offline" label={`DEMO / REPLAY · ${profile.shortName}`} />
               <span className="num rounded-pill bg-surface-muted px-3 py-1 font-semibold text-fg">
                 {profile.id === "nasa-b0005"
                   ? "Cell: NASA B0005 (18650 · 2.0 Ah)"
@@ -156,15 +173,15 @@ export function LiveDashboard() {
             </>
           ) : (
             <>
-              <StatusPill tone={hasLiveTelemetry ? "ok" : "warn"}>
+              <StatusPill tone={latestEdge ? EDGE_SOURCE_TONE[latestEdge.sourceLabel] : "warn"}>
                 <span aria-hidden className="size-1.5 rounded-full bg-current" />
-                {hasLiveTelemetry
-                  ? "Live Appwrite Telemetry Active"
-                  : "Live Edge Rig · Ready / Calibrated"}
+                {latestEdge
+                  ? `${latestEdge.sourceLabel} · ${latestEdge.cellId} #${latestEdge.dischargeNo}`
+                  : hasLiveTelemetry
+                    ? "RIG · Live Appwrite Telemetry"
+                    : "DEMO / STANDBY · Awaiting Rig Log"}
               </StatusPill>
-              <span className="num text-fg-muted">
-                3 / 3 Sensors Calibrated · {DEFAULT_DEVICE_ID}
-              </span>
+              <span className="num text-fg-muted">ISEF EBED-10 · {DEFAULT_DEVICE_ID}</span>
             </>
           )}
         </div>
@@ -320,10 +337,10 @@ export function LiveDashboard() {
                 <TelemetryCard
                   icon={ThermometerSun}
                   label="Ambient Temp"
-                  sensor="DHT11 · GPIO17 (Calibrated)"
+                  sensor="DHT11 · GPIO22 (Calibrated)"
                   value={cp.ambientTempC.toFixed(1)}
                   unit="°C"
-                  hint="Ambient baseline for ΔT · RH monitored (< 75%)"
+                  hint="Ambient baseline for ΔT · humidity not used"
                 />
               </div>
             </section>
@@ -359,7 +376,7 @@ export function LiveDashboard() {
                     </p>
                     <p className="num mt-2 text-xs text-fg-muted">
                       {cp.rulLowEfc !== null && cp.rulHighEfc !== null
-                        ? `5–95% range: ${cp.rulLowEfc}–${cp.rulHighEfc} EFC`
+                        ? `5–95% line-fit range: ${cp.rulLowEfc}–${cp.rulHighEfc} EFC`
                         : "Withheld by refusal guard"}
                     </p>
                   </div>
@@ -704,14 +721,14 @@ export function LiveDashboard() {
               />
               <TelemetryCard
                 icon={ThermometerSun}
-                label="Ambient Temp & RH"
-                sensor="DHT11 · GPIO17 (Calibrated · 0.18 °C)"
+                label="Ambient Temp"
+                sensor="DHT11 · GPIO22 (Calibrated · 0.18 °C)"
                 value={hasLiveTelemetry ? fmt(latest.ambientTempC, 1) : PLACEHOLDER}
                 unit="°C"
                 hint={
                   hasLiveTelemetry
                     ? "Live ambient reference"
-                    : "Calibrated (n=378 · 38.7% RH) · ready"
+                    : "Calibrated (n=378) · humidity not used"
                 }
               />
             </div>
@@ -746,9 +763,9 @@ export function LiveDashboard() {
                     },
                     {
                       title: "Raspberry Pi 5 Runtime Latency & Memory Profiling",
-                      status: "pending" as const,
+                      status: "completed" as const,
                       detail:
-                        "NumPy edge parity verified (< 10⁻¹²); direct on-hardware Pi 5 timing not measured yet.",
+                        "Measured 25 Nov 2026 on Pi 5 (Python 3.13.5 / NumPy 2.5.5, CPU 29.6 → 38.9 °C): TREND-W 1.165 ms/discharge; ANN 0.016 ms, SVR 0.066 ms, RF 2.771 ms; parity ≤ 1.14e-12.",
                     },
                   ].map((item) => (
                     <li
@@ -769,48 +786,103 @@ export function LiveDashboard() {
                 title="Live Prognostics & Safety Guard"
                 icon={AlertTriangle}
                 menu={false}
+                badge={
+                  <StatusPill tone={latestEdge ? EDGE_SOURCE_TONE[latestEdge.sourceLabel] : "warn"}>
+                    {latestEdge ? latestEdge.sourceLabel : "DEMO"}
+                  </StatusPill>
+                }
                 className="lg:col-span-5"
               >
                 <dl className="grid grid-cols-2 gap-3 text-xs">
                   <div className="rounded-inner bg-surface-muted p-3.5">
-                    <dt className="text-fg-muted">Live SOH</dt>
-                    <dd className="num mt-1 text-xl font-bold">{PLACEHOLDER}</dd>
+                    <dt className="text-fg-muted">Health h (SOH)</dt>
+                    <dd className="num mt-1 text-xl font-bold">
+                      {latestEdge?.sohMeasured !== null && latestEdge?.sohMeasured !== undefined
+                        ? `${(latestEdge.sohMeasured * 100).toFixed(1)}%`
+                        : PLACEHOLDER}
+                    </dd>
                   </div>
                   <div className="rounded-inner bg-surface-muted p-3.5">
-                    <dt className="text-fg-muted">Live RUL (TREND-W)</dt>
-                    <dd className="num mt-1 text-xl font-bold">{PLACEHOLDER}</dd>
+                    <dt className="text-fg-muted">Edge RUL (TREND-W)</dt>
+                    <dd className="num mt-1 text-xl font-bold">
+                      {latestEdge && latestEdge.status === "OK" && latestEdge.rulEfc !== null
+                        ? `${latestEdge.rulIsLowerLimit ? "≥ " : ""}${fmt(latestEdge.rulEfc, 1)} EFC`
+                        : latestEdge
+                          ? `Refused (${latestEdge.status})`
+                          : PLACEHOLDER}
+                    </dd>
+                    {latestEdge?.status === "OK" &&
+                      latestEdge.rulLoEfc !== null &&
+                      latestEdge.rulHiEfc !== null && (
+                        <p className="num mt-1 text-[11px] text-fg-muted">
+                          5–95% line-fit: {fmt(latestEdge.rulLoEfc, 1)}–
+                          {fmt(latestEdge.rulHiEfc, 1)} EFC
+                        </p>
+                      )}
                   </div>
                   <div className="rounded-inner bg-surface-muted p-3.5">
                     <dt className="text-fg-muted">Operator Risk</dt>
                     <dd className="mt-1.5">
-                      <StatusPill tone="neutral">STANDBY</StatusPill>
+                      <StatusPill
+                        tone={
+                          latestEdge?.risk === "OK"
+                            ? "ok"
+                            : latestEdge?.risk === "WATCH"
+                              ? "warn"
+                              : latestEdge?.risk === "REPLACE-SOON"
+                                ? "fault"
+                                : "neutral"
+                        }
+                      >
+                        {latestEdge ? latestEdge.risk : "STANDBY"}
+                      </StatusPill>
                     </dd>
                   </div>
                   <div className="rounded-inner bg-surface-muted p-3.5">
-                    <dt className="text-fg-muted">Refusal Code</dt>
+                    <dt className="text-fg-muted">Refusal / Status Code</dt>
                     <dd className="mt-1.5">
-                      <StatusPill tone="info">HISTORY</StatusPill>
+                      <StatusPill tone={latestEdge?.status === "OK" ? "ok" : "info"}>
+                        {latestEdge ? latestEdge.status : "HISTORY"}
+                      </StatusPill>
                     </dd>
                   </div>
                 </dl>
-                <p className="mt-4 text-xs leading-relaxed text-fg-muted">
-                  {liveLoading
-                    ? "Querying Appwrite sensor_readings…"
-                    : "Once real Raspberry Pi 5 uploads populate Appwrite and NEXT_PUBLIC_USE_MOCK_DATA is switched to false, live telemetry streams automatically via Appwrite Realtime."}
+                {latestEdge ? (
+                  <p className="mt-3 rounded-inner bg-surface-muted px-3.5 py-2.5 text-xs leading-relaxed text-fg-muted">
+                    <strong className="font-semibold text-fg">
+                      {latestEdge.cellId} #{latestEdge.dischargeNo} ({latestEdge.modelName} ·{" "}
+                      {latestEdge.modelVersion || "frozen"}
+                      {latestEdge.piLatencyMs !== null
+                        ? ` · ${latestEdge.piLatencyMs.toFixed(2)} ms`
+                        : ""}
+                      ):
+                    </strong>{" "}
+                    {latestEdge.reason}
+                  </p>
+                ) : (
+                  <p className="mt-4 text-xs leading-relaxed text-fg-muted">
+                    {liveLoading || edgeRecords.loading
+                      ? "Querying Appwrite edge_rul_records…"
+                      : "Awaiting Raspberry Pi 5 edge_rul_records uploads. Offline Demo/Replay remains default until a real RIG record arrives."}
+                  </p>
+                )}
+                <p className="mt-2 text-[11px] leading-relaxed text-fg-subtle">
+                  ISEF EBED-10 limitations: not validated on the real rig yet; Fault-ID (v1–v4) did
+                  not meet pre-registered criteria; 5–95% RUL range is a straight-line fit range.
                 </p>
                 <div className="mt-auto flex flex-wrap gap-3 pt-4">
                   <Link
-                    href="/calibration"
+                    href="/rul"
                     className="inline-flex items-center gap-1.5 rounded-pill bg-ink px-4 py-2 text-xs font-semibold text-on-ink hover:opacity-90"
                   >
-                    Inspect Calibration Lab <ArrowRight aria-hidden className="size-3.5" />
+                    Inspect Edge RUL Log <ArrowRight aria-hidden className="size-3.5" />
                   </Link>
                   <button
                     type="button"
-                    onClick={() => setMode("replay")}
+                    onClick={() => setModeOverride("replay")}
                     className="inline-flex items-center gap-1.5 rounded-pill bg-surface-muted px-4 py-2 text-xs font-semibold text-fg hover:bg-surface-sunken"
                   >
-                    Switch to Verified Replay
+                    Switch to Demo / Replay
                   </button>
                 </div>
               </Panel>

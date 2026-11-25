@@ -20,3 +20,28 @@ export interface CapacityPoint {
   cycle: number;
   capacityAh: number;
 }
+
+export type EdgeSourceLabel = "REPLAY" | "RIG" | "DEMO" | "SYNTHETIC";
+
+/** Per-discharge TREND-W edge inference record persisted in Appwrite `edge_rul_records`. */
+export interface EdgeRulRecord {
+  id: string;
+  timestamp: IsoTimestamp;
+  sourceLabel: EdgeSourceLabel;
+  cellId: string;
+  deviceId: string;
+  dischargeNo: number;
+  efc: number;
+  sohMeasured: number | null;
+  sohVoltage: number | null;
+  risk: string;
+  status: string;
+  rulEfc: number | null;
+  rulLoEfc: number | null;
+  rulHiEfc: number | null;
+  rulIsLowerLimit: boolean;
+  reason: string;
+  modelName: string;
+  modelVersion: string;
+  piLatencyMs: number | null;
+}

@@ -3,8 +3,8 @@
  * Any server-only APPWRITE_API_KEY must stay strictly on the edge uploader or server runtime.
  */
 export const appwriteConfig = {
-  endpoint: process.env.NEXT_PUBLIC_APPWRITE_ENDPOINT ?? "",
-  projectId: process.env.NEXT_PUBLIC_APPWRITE_PROJECT_ID ?? "",
+  endpoint: process.env.NEXT_PUBLIC_APPWRITE_ENDPOINT || "https://fra.cloud.appwrite.io/v1",
+  projectId: process.env.NEXT_PUBLIC_APPWRITE_PROJECT_ID || "6ad3b32900096a76a144",
   projectName: process.env.NEXT_PUBLIC_APPWRITE_PROJECT_NAME ?? "",
   /** Matches live Appwrite TablesDB schema in docs/appwrite-schema.md. */
   databaseId: "battery_pdm",
@@ -12,6 +12,7 @@ export const appwriteConfig = {
     sensorReadings: "sensor_readings",
     faultPredictions: "fault_predictions",
     rulEstimates: "rul_estimates",
+    edgeRulRecords: "edge_rul_records",
     calibrationRecords: "calibration_records",
     devices: "devices",
   },

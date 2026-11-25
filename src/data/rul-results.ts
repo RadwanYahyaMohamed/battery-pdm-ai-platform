@@ -103,7 +103,7 @@ export const SAMSUNG_25R_META = {
     "Learned models still over-predict remaining life on certain cells (worst over-prediction: +49.5 EFC).",
     "Prediction errors are larger early in a cell's life before degradation slope stabilizes.",
     "74-cell multi-group ML (18.9 vs 107.9 EFC) was intentionally NOT deployed because its label-shuffle control test failed (ratio 0.844 vs required ≥ 1.10).",
-    "Raspberry Pi 5 hardware latency and RSS memory usage are NOT measured yet (desktop latency only).",
+    "Raspberry Pi 5 hardware timing was measured on 2026-11-25 (TREND-W 1.165 ms/discharge; ANN 0.016 ms, SVR 0.066 ms, RF 2.771 ms), while validation on physical rig discharges remains pending.",
   ],
 } as const;
 
@@ -257,8 +257,13 @@ export const EDGE_BENCHMARKS = [
   },
   {
     metric: "Raspberry Pi 5 Runtime Latency",
-    rul: "Not measured yet (target ≤ 2.0 s)",
-    fault: "Not measured yet (target ≤ 2.0 s)",
+    rul: "TREND-W 1.165 ms/discharge · ANN 0.016 ms · SVR 0.066 ms · RF 2.771 ms (2026-11-25)",
+    fault:
+      "v3/v4 chain 0.30–0.93 ms/reading · isolation 22.5–30.4 ms (failed criterion; limitation)",
   },
-  { metric: "Raspberry Pi 5 Peak RSS Memory", rul: "Not measured yet", fault: "Not measured yet" },
+  {
+    metric: "Raspberry Pi 5 Peak RSS Memory",
+    rul: "ANN 29.9 MB · RF 35.2 MB · SVR 67.9 MB",
+    fault: "0.38–1.44 MB peak Python memory",
+  },
 ] as const;

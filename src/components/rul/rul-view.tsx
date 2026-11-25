@@ -3,8 +3,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Gauge, History, Hourglass, ShieldAlert, TrendingDown } from "lucide-react";
-import { type RulEstimate } from "@/types";
-import { getCapacityFade, getRulEstimates } from "@/lib/services";
+import { type EdgeRulRecord, type EdgeSourceLabel } from "@/types";
+import { getCapacityFade, getEdgeRulRecords } from "@/lib/services";
 import { useService } from "@/hooks/use-service";
 import { fmt, fmtDateTime } from "@/lib/format";
 import { IMAGES } from "@/lib/images";
@@ -16,42 +16,109 @@ import {
 } from "@/data/rul-results";
 import { Panel } from "@/components/dashboard/panel";
 import { DataTable, type Column } from "@/components/dashboard/data-table";
-import { StatusPill } from "@/components/dashboard/status-pill";
+import { StatusPill, type PillTone } from "@/components/dashboard/status-pill";
 import { ErrorNote } from "@/components/dashboard/error-note";
 import { EvidenceBadge } from "@/components/dashboard/evidence-badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ChartLegend, SplineChart, paddedDomain } from "@/components/charts/spline-chart";
 
-const fetchEstimates = () => getRulEstimates(10);
+const fetchEdgeRecords = () => getEdgeRulRecords(20);
 
-const columns: Column<RulEstimate>[] = [
+const SOURCE_TONE: Record<EdgeSourceLabel, PillTone> = {
+  RIG: "ok",
+  REPLAY: "info",
+  DEMO: "warn",
+  SYNTHETIC: "warn",
+};
+
+function riskTone(risk: string): PillTone {
+  if (risk === "OK") return "ok";
+  if (risk === "WATCH") return "warn";
+  if (risk === "REPLACE-SOON") return "fault";
+  return "neutral";
+}
+
+const columns: Column<EdgeRulRecord>[] = [
+  {
+    key: "source",
+    header: "Source",
+    cell: (r) => <StatusPill tone={SOURCE_TONE[r.sourceLabel]}>{r.sourceLabel}</StatusPill>,
+  },
+  {
+    key: "cell",
+    header: "Cell / Cycle",
+    cell: (r) => (
+      <div>
+        <span className="num font-semibold">{r.cellId}</span>
+        <p className="num text-[11px] text-fg-muted">
+          #{r.dischargeNo} · {r.efc.toFixed(1)} EFC
+        </p>
+      </div>
+    ),
+  },
+  {
+    key: "health",
+    header: "Health h",
+    align: "right",
+    cell: (r) => (
+      <span className="num font-semibold">
+        {r.sohMeasured !== null ? `${(r.sohMeasured * 100).toFixed(1)}%` : "—"}
+      </span>
+    ),
+  },
+  {
+    key: "risk",
+    header: "Risk",
+    cell: (r) => <StatusPill tone={riskTone(r.risk)}>{r.risk}</StatusPill>,
+  },
+  {
+    key: "rul",
+    header: "RUL (EFC) / Status",
+    cell: (r) =>
+      r.status === "OK" && r.rulEfc !== null ? (
+        <div>
+          <span className="num font-semibold">
+            {r.rulIsLowerLimit ? "≥ " : ""}
+            {fmt(r.rulEfc, 1)} EFC
+          </span>
+          {r.rulLoEfc !== null && r.rulHiEfc !== null && (
+            <p className="num text-[11px] text-fg-muted">
+              5–95% line-fit: {fmt(r.rulLoEfc, 1)}–{fmt(r.rulHiEfc, 1)} EFC
+            </p>
+          )}
+        </div>
+      ) : (
+        <div>
+          <StatusPill tone="info">REFUSAL: {r.status}</StatusPill>
+          <p className="mt-1 max-w-xs text-[11px] text-fg-muted">{r.reason}</p>
+        </div>
+      ),
+  },
+  {
+    key: "model",
+    header: "Model & Pi Latency",
+    hideOnCard: true,
+    cell: (r) => (
+      <div>
+        <span className="num font-medium">
+          {r.modelName} · {r.modelVersion || "frozen"}
+        </span>
+        <p className="num text-[11px] text-fg-muted">
+          {r.piLatencyMs !== null ? `${r.piLatencyMs.toFixed(2)} ms` : "—"}
+        </p>
+      </div>
+    ),
+  },
   {
     key: "time",
     header: "Time",
     hideOnCard: true,
     cell: (r) => <span className="num text-fg-muted">{fmtDateTime(r.timestamp)}</span>,
   },
-  {
-    key: "rul",
-    header: "Remaining (EFC)",
-    align: "right",
-    cell: (r) => <span className="num font-semibold">{fmt(r.rulCycles, 0)}</span>,
-  },
-  {
-    key: "capacity",
-    header: "Capacity (Ah)",
-    align: "right",
-    cell: (r) => <span className="num">{fmt(r.capacityAh, 3)}</span>,
-  },
-  {
-    key: "device",
-    header: "Device",
-    cell: (r) => <span className="num text-fg-muted">{r.deviceId}</span>,
-  },
 ];
 
 export function RulView() {
-  const estimates = useService(fetchEstimates);
+  const estimates = useService(fetchEdgeRecords);
   const fade = useService(getCapacityFade);
 
   return (
@@ -85,8 +152,9 @@ export function RulView() {
             <p className="text-xs font-semibold text-on-lime/75">Deployed Edge RUL Forecaster</p>
             <p className="num mt-1 text-2xl font-bold">TREND-W (W = 10 EFC)</p>
             <p className="mt-1.5 text-xs text-on-lime/80">
-              Own-trend trailing window: 15.8 vs 46.3 EFC on NASA (1.60 ms desktop latency).
-              Retained for cross-lab safety because cross-lab ML failed (151.8 vs 73.2 EFC).
+              Own-trend trailing window: 15.8 vs 46.3 EFC on NASA (1.17 ms measured Pi 5 latency;
+              1.60 ms desktop). Retained for cross-lab safety because cross-lab ML failed (151.8 vs
+              73.2 EFC).
             </p>
           </div>
           <div className="rounded-inner bg-surface-muted p-4">
@@ -209,11 +277,21 @@ export function RulView() {
             rows={estimates.data}
             loading={estimates.loading}
             rowKey={(r) => r.id}
-            cardTitle={(r) => <span className="num">{fmtDateTime(r.timestamp)}</span>}
-            caption="Live edge RUL estimates persisted in Appwrite"
-            empty="Awaiting live Raspberry Pi 5 uploads. Real Samsung 25R test-station cycling has not started yet; no live cell life predictions are claimed."
+            cardTitle={(r) => (
+              <span className="num">
+                {r.sourceLabel} · {r.cellId} #{r.dischargeNo}
+              </span>
+            )}
+            caption="Live Raspberry Pi 5 edge RUL records persisted in Appwrite"
+            empty="Awaiting Raspberry Pi 5 edge records. No physical rig cell has been validated yet; replay records appear here once uploaded."
           />
         )}
+        <p className="mt-4 rounded-inner bg-surface-muted px-3.5 py-2.5 text-xs leading-relaxed text-fg-muted">
+          <strong className="font-semibold text-fg">ISEF Project EBED-10 Limitations:</strong> No
+          model has been validated on the physical test rig yet. Track 1 Fault-ID (v1–v4) did not
+          meet its pre-registered criteria and is reported honestly as a limitation. The TREND-W
+          5–95% RUL range is a straight-line fit range, not a calibrated 90% confidence interval.
+        </p>
         <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-fg-muted">
           <span className="flex items-center gap-1.5">
             <Gauge aria-hidden className="size-3.5" />
