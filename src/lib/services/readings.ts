@@ -1,7 +1,6 @@
 import { Query } from "appwrite";
 import type { SensorReading, ServiceResult, Unsubscribe } from "@/types";
 import { appwriteConfig, getRealtime, tableRowsChannel, tablesDB } from "@/lib/appwrite";
-import { USE_MOCK_DATA } from "@/lib/config";
 import { asRaw, result, type RawRow } from "./_shared";
 
 const TABLE = appwriteConfig.tables.sensorReadings;
@@ -21,10 +20,10 @@ function toReading(row: RawRow): SensorReading {
 
 /**
  * Fetches live sensor readings from Appwrite `sensor_readings`.
- * Returns an empty list (zero fabricated values) when live ingestion is in standby.
+ * Returns an empty list (zero fabricated values) until rows exist.
  */
 export async function getReadingHistory(limit = 60): Promise<ServiceResult<SensorReading[]>> {
-  if (USE_MOCK_DATA) {
+  if (!appwriteConfig.endpoint || !appwriteConfig.projectId) {
     return result([], "mock");
   }
   const res = await tablesDB.listRows({
@@ -42,10 +41,9 @@ export async function getLatestReading(): Promise<ServiceResult<SensorReading | 
 
 /**
  * Subscribes to live row create events on Appwrite `sensor_readings`.
- * No-op in standby mode so zero synthetic readings are ever injected.
  */
 export function subscribeToReadings(onReading: (r: SensorReading) => void): Unsubscribe {
-  if (USE_MOCK_DATA) return () => {};
+  if (!appwriteConfig.endpoint || !appwriteConfig.projectId) return () => {};
 
   let cancelled = false;
   let close: (() => Promise<void>) | undefined;

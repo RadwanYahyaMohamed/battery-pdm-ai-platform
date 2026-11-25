@@ -173,12 +173,20 @@ export function LiveDashboard() {
             </>
           ) : (
             <>
-              <StatusPill tone={latestEdge ? EDGE_SOURCE_TONE[latestEdge.sourceLabel] : "warn"}>
+              <StatusPill
+                tone={
+                  hasLiveTelemetry
+                    ? "ok"
+                    : latestEdge
+                      ? EDGE_SOURCE_TONE[latestEdge.sourceLabel]
+                      : "warn"
+                }
+              >
                 <span aria-hidden className="size-1.5 rounded-full bg-current" />
-                {latestEdge
-                  ? `${latestEdge.sourceLabel} · ${latestEdge.cellId} #${latestEdge.dischargeNo}`
-                  : hasLiveTelemetry
-                    ? "RIG · Live Appwrite Telemetry"
+                {hasLiveTelemetry
+                  ? `RIG · Live @ ${fmtTime(latest.timestamp)}`
+                  : latestEdge
+                    ? `${latestEdge.sourceLabel} · ${latestEdge.cellId} #${latestEdge.dischargeNo}`
                     : "DEMO / STANDBY · Awaiting Rig Log"}
               </StatusPill>
               <span className="num text-fg-muted">ISEF EBED-10 · {DEFAULT_DEVICE_ID}</span>
@@ -691,8 +699,8 @@ export function LiveDashboard() {
                 unit="V"
                 hint={
                   hasLiveTelemetry
-                    ? "Live calibrated stream"
-                    : "Calibrated · awaiting endurance run"
+                    ? `RIG · Live @ ${fmtTime(latest.timestamp)}`
+                    : "Calibrated · awaiting live sensor stream"
                 }
               />
               <TelemetryCard
@@ -703,8 +711,8 @@ export function LiveDashboard() {
                 unit="A"
                 hint={
                   hasLiveTelemetry
-                    ? "Live calibrated stream"
-                    : "Calibrated · awaiting endurance run"
+                    ? `RIG · Live @ ${fmtTime(latest.timestamp)}`
+                    : "Calibrated · awaiting live sensor stream"
                 }
               />
               <TelemetryCard
@@ -715,8 +723,8 @@ export function LiveDashboard() {
                 unit="°C"
                 hint={
                   hasLiveTelemetry
-                    ? "Live 1-Wire probe"
-                    : "Calibrated (n=409) · awaiting endurance run"
+                    ? `RIG · Live @ ${fmtTime(latest.timestamp)}`
+                    : "Calibrated (n=409) · awaiting live sensor stream"
                 }
               />
               <TelemetryCard
@@ -727,7 +735,7 @@ export function LiveDashboard() {
                 unit="°C"
                 hint={
                   hasLiveTelemetry
-                    ? "Live ambient reference"
+                    ? `RIG · Live @ ${fmtTime(latest.timestamp)} · humidity unused`
                     : "Calibrated (n=378) · humidity not used"
                 }
               />

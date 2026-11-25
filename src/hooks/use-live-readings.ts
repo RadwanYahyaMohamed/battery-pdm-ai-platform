@@ -25,28 +25,37 @@ export function useLiveReadings(windowSize = 60): LiveReadings {
 
   useEffect(() => {
     let alive = true;
-    let unsubscribe: (() => void) | undefined;
 
-    getReadingHistory(windowSize)
-      .then((res) => {
-        if (!alive) return;
-        setReadings(res.data);
-        setSource(res.source);
-        setLoading(false);
-        unsubscribe = subscribeToReadings((r) => {
-          setReadings((prev) => [...prev, r].slice(-windowSize));
-          setReceived((n) => n + 1);
+    const refresh = () => {
+      getReadingHistory(windowSize)
+        .then((res) => {
+          if (!alive) return;
+          setReadings(res.data);
+          setSource(res.source);
+          setLoading(false);
+        })
+        .catch((err: unknown) => {
+          if (!alive) return;
+          setError(err instanceof Error ? err : new Error(String(err)));
+          setLoading(false);
         });
-      })
-      .catch((err: unknown) => {
-        if (!alive) return;
-        setError(err instanceof Error ? err : new Error(String(err)));
-        setLoading(false);
+    };
+
+    refresh();
+    const unsubscribe = subscribeToReadings((r) => {
+      if (!alive) return;
+      setReadings((prev) => {
+        if (prev.some((x) => x.id === r.id)) return prev;
+        return [...prev, r].slice(-windowSize);
       });
+      setReceived((n) => n + 1);
+    });
+    const timer = setInterval(refresh, 5000);
 
     return () => {
       alive = false;
-      unsubscribe?.();
+      clearInterval(timer);
+      unsubscribe();
     };
   }, [windowSize]);
 
