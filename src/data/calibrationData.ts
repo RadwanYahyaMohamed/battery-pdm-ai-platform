@@ -165,7 +165,7 @@ export const UNIFIED_CALIBRATION_TABLE: UnifiedCalibrationRow[] = [
     id: "dht11-t",
     sensorKey: "dht11",
     channel: "DHT11 · Ambient Temp & RH",
-    bus: "GPIO22 live rig (GPIO17 bench cal.)",
+    bus: "GPIO22 (GPIO17 reserved for MOSFET)",
     samplesLabel: "371 valid (378 logged · 7 gated)",
     correctionEquation: "T_corr = T_dht_raw − 0.87 °C",
     fitMetric: "1-pt offset (38.7% RH)",

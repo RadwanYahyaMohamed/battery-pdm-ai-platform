@@ -315,6 +315,41 @@ export function CalibrationView() {
   const [activeSensor, setActiveSensor] = useState<CalibrationSensorKey>("ina219");
   const [inaChannel, setInaChannel] = useState<Ina219Channel>("voltage");
 
+  const jumpToSensor = (key: CalibrationSensorKey) => {
+    setActiveSensor(key);
+    document
+      .getElementById("sensor-explorer-tabs")
+      ?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  const jumpToGumBudget = () => {
+    document.getElementById("gum-budget")?.scrollIntoView({ behavior: "smooth", block: "center" });
+  };
+
+  const HERO_ERROR_BARS = [
+    {
+      label: "INA219 Voltage",
+      detail: "266.6 → 28.6 mV",
+      drop: "−89.3%",
+      pct: 89.3,
+      barClass: "bg-lime",
+    },
+    {
+      label: "DS18B20 Surface",
+      detail: "0.607 → 0.175 °C",
+      drop: "−71.1%",
+      pct: 71.1,
+      barClass: "bg-lavender",
+    },
+    {
+      label: "DHT11 Ambient",
+      detail: "0.867 → 0.177 °C",
+      drop: "−79.6%",
+      pct: 79.6,
+      barClass: "bg-lime/85",
+    },
+  ] as const;
+
   return (
     <div className="flex flex-col gap-6">
       {/* Top 3 / 3 Verified Laboratory Metrology Hero Banner */}
@@ -324,38 +359,117 @@ export function CalibrationView() {
       >
         <div
           aria-hidden
-          className="absolute inset-0 bg-[radial-gradient(circle_at_90%_12%,rgb(217_242_107/0.20),transparent_48%)]"
+          className="absolute inset-0 bg-[radial-gradient(circle_at_90%_12%,rgb(217_242_107/0.18),transparent_48%)]"
         />
-        <div className="relative flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-          <div className="max-w-3xl">
-            <div className="flex flex-wrap items-center gap-2">
-              <EvidenceBadge
-                kind="completed"
-                label={`${CALIBRATION_SUMMARY.calibratedCount} / ${CALIBRATION_SUMMARY.totalSensors} Sensors Calibrated`}
-                tone="dark"
-              />
-              <span className="num rounded-pill bg-ink-muted px-3 py-1 text-xs font-semibold text-lime">
-                n = {CALIBRATION_SUMMARY.steadyReadings} Steady (
-                {CALIBRATION_SUMMARY.totalLoggedReadings.toLocaleString()} Logged) ·{" "}
-                {CALIBRATION_SUMMARY.maeDropRange} MAE Drop
-              </span>
+        <div className="relative flex flex-col gap-6">
+          {/* Balanced 2-column top hero area */}
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-center">
+            {/* Left column: badge, title, concise 2-line summary, quick-jump pills */}
+            <div className="flex flex-col gap-4 lg:col-span-7">
+              <div className="flex flex-wrap items-center gap-2">
+                <EvidenceBadge
+                  kind="completed"
+                  label={`${CALIBRATION_SUMMARY.calibratedCount} / ${CALIBRATION_SUMMARY.totalSensors} Sensors Calibrated`}
+                  tone="dark"
+                />
+                <span className="num rounded-pill bg-ink-muted px-3 py-1 text-xs font-semibold text-lime">
+                  {CALIBRATION_SUMMARY.stationBomActive} Pi 5 Rig
+                </span>
+              </div>
+              <h2
+                id="calib-overview-banner"
+                className="text-2xl leading-[1.12] font-bold sm:text-3xl lg:text-[2rem]"
+              >
+                GUM-Audited 3-Sensor Laboratory Calibration &amp; Metrology
+              </h2>
+              <p className="max-w-prose text-sm text-on-ink/80">
+                INA219 voltage/current (I²C 0x40), DS18B20 surface probe (1-Wire GPIO4, τ = 38.5 s),
+                and DHT11 ambient sensor (GPIO22; GPIO17 reserved for MOSFET)—calibrated with inline
+                OLS equations and formal GUM uncertainty bounds.
+              </p>
+              <div className="flex flex-wrap items-center gap-2 pt-1">
+                <span className="text-[11px] font-semibold tracking-wide text-on-ink-muted uppercase">
+                  Jump to
+                </span>
+                {(
+                  [
+                    { key: "ina219", label: "INA219" },
+                    { key: "ds18b20", label: "DS18B20" },
+                    { key: "dht11", label: "DHT11" },
+                  ] as const
+                ).map((item) => (
+                  <button
+                    key={item.key}
+                    type="button"
+                    onClick={() => jumpToSensor(item.key)}
+                    className={cn(
+                      "rounded-pill px-3 py-1.5 text-xs font-semibold transition-colors",
+                      activeSensor === item.key
+                        ? "bg-lime text-on-lime"
+                        : "bg-ink-muted text-on-ink hover:bg-on-ink/15",
+                    )}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  onClick={jumpToGumBudget}
+                  className="rounded-pill border border-on-ink/15 bg-ink-card px-3 py-1.5 text-xs font-semibold text-on-ink transition-colors hover:border-lime/50 hover:text-lime"
+                >
+                  GUM Budget
+                </button>
+              </div>
             </div>
-            <h2
-              id="calib-overview-banner"
-              className="mt-4 text-2xl leading-tight font-bold tracking-tight sm:text-3xl"
-            >
-              GUM-Audited 3-Sensor Laboratory Calibration &amp; Metrology
-            </h2>
-            <p className="mt-2.5 text-sm leading-relaxed text-on-ink-muted">
-              Every sensor on the {CALIBRATION_SUMMARY.stationBomActive} Raspberry Pi 5 (4 GB,
-              ARM64) station—INA219 voltage/current (I²C 0x40), DS18B20 surface probe (1-Wire GPIO4,
-              τ = 38.5 s), and DHT11 ambient sensor (GPIO22 on live rig; GPIO17 bench run)—is
-              empirically calibrated with inline OLS equations, formal GUM uncertainty bounds (U95 ={" "}
-              {GUM_BUDGET.u95VoltageRange}), and 6-page PDF reports.
-            </p>
+
+            {/* Right column: Error-Reduction Visual Summary Panel */}
+            <div className="rounded-card border border-on-ink/10 bg-ink-muted/75 p-5 backdrop-blur-sm lg:col-span-5">
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-xs font-semibold tracking-wide text-on-ink uppercase">
+                  Error-Reduction Summary
+                </p>
+                <span className="num rounded-pill bg-lime/15 px-2.5 py-0.5 text-[11px] font-semibold text-lime">
+                  63.1–89.3% MAE Drop
+                </span>
+              </div>
+
+              <ul className="mt-4 flex flex-col gap-3.5">
+                {HERO_ERROR_BARS.map((row) => (
+                  <li key={row.label} className="flex flex-col gap-1.5">
+                    <div className="flex items-baseline justify-between gap-2 text-xs">
+                      <span className="font-semibold text-on-ink">{row.label}</span>
+                      <span className="num text-[11px] text-on-ink-muted">
+                        {row.detail}{" "}
+                        <strong className="ml-1 font-bold text-lime">{row.drop}</strong>
+                      </span>
+                    </div>
+                    <div className="h-2 w-full overflow-hidden rounded-pill bg-ink">
+                      <div
+                        className={cn(
+                          "h-full rounded-pill transition-all duration-500",
+                          row.barClass,
+                        )}
+                        style={{ width: `${row.pct}%` }}
+                      />
+                    </div>
+                  </li>
+                ))}
+              </ul>
+
+              <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-on-ink/10 pt-3.5">
+                <span className="num rounded-pill bg-ink px-2.5 py-1 text-[11px] font-medium text-on-ink">
+                  n = {CALIBRATION_SUMMARY.steadyReadings} steady /{" "}
+                  {CALIBRATION_SUMMARY.totalLoggedReadings.toLocaleString()} logged
+                </span>
+                <span className="num rounded-pill bg-ink px-2.5 py-1 text-[11px] font-medium text-lime">
+                  GUM U95 = {GUM_BUDGET.u95VoltageRange}
+                </span>
+              </div>
+            </div>
           </div>
 
-          <dl className="grid shrink-0 grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4">
+          {/* 4 bottom KPI cards spanning cleanly below the 2-column top hero */}
+          <dl className="grid grid-cols-2 gap-3 border-t border-on-ink/10 pt-5 sm:grid-cols-4">
             <div className="rounded-inner bg-lime p-4 text-on-lime">
               <dt className="text-[11px] font-semibold text-on-lime/75">MAE Reduction</dt>
               <dd className="num mt-1 text-2xl leading-none font-bold">63.1–89.3%</dd>
@@ -403,7 +517,10 @@ export function CalibrationView() {
         />
 
         {/* Formal GUM Uncertainty Budget & Hardware Boundaries */}
-        <dl className="mt-5 grid grid-cols-1 gap-3 border-t border-line pt-5 sm:grid-cols-2 lg:grid-cols-4">
+        <dl
+          id="gum-budget"
+          className="mt-5 grid scroll-mt-6 grid-cols-1 gap-3 border-t border-line pt-5 sm:grid-cols-2 lg:grid-cols-4"
+        >
           <div className="rounded-inner bg-warn-soft p-3.5">
             <dt className="text-[11px] font-semibold text-warn-text uppercase">
               GUM Expanded Uncertainty
@@ -446,7 +563,10 @@ export function CalibrationView() {
       </Panel>
 
       {/* Sticky 3-Tab Sensor Switcher */}
-      <div className="sticky top-2 z-20 rounded-card border border-line-strong bg-surface/95 p-2 shadow-2 backdrop-blur-md">
+      <div
+        id="sensor-explorer-tabs"
+        className="sticky top-2 z-20 scroll-mt-4 rounded-card border border-line-strong bg-surface/95 p-2 shadow-2 backdrop-blur-md"
+      >
         <div
           role="tablist"
           aria-label="Select calibrated sensor"

@@ -1,5 +1,5 @@
 /**
- * Industrial Deployment & Commercialization Roadmap (Business Model Canvas).
+ * Industrial Deployment & Commercialization Roadmap (Business Model Canvas + 5-Phase Egypt Roadmap).
  * Proposed model: no commercial customers, partners, or revenue exist yet.
  */
 
@@ -33,62 +33,114 @@ export interface BmcBlock {
     | "costs"
     | "revenue";
   title: string;
+  subtitle: string;
   groups: BmcGroup[];
 }
 
-export const STAGES: { code: "S1" | "S2" | "S3"; title: string; current?: boolean }[] = [
-  { code: "S1", title: "Bench & Edge Validation", current: true },
-  { code: "S2", title: "Industrial Pilot Deployment" },
-  { code: "S3", title: "Commercial Fleet Expansion" },
+export interface RoadmapPhase {
+  step: string;
+  phase: string;
+  title: string;
+  stage: Stage;
+  target: string;
+  summary: string;
+  deliverables: string[];
+}
+
+export const STAGES: {
+  code: "S1" | "S2" | "S3";
+  title: string;
+  subtitle: string;
+  current?: boolean;
+}[] = [
+  {
+    code: "S1",
+    title: "Bench & Edge Validation",
+    subtitle: "3/3 sensors OLS-calibrated · ARM64 RPi 5 parity verified",
+    current: true,
+  },
+  {
+    code: "S2",
+    title: "Industrial Pilot",
+    subtitle: "Kelvin PCB rev, per-cell CUSUM & UPS backup site trials",
+  },
+  {
+    code: "S3",
+    title: "Commercial Fleet",
+    subtitle: "4S–12S isolated modules for BESS, AGVs & data centers",
+  },
 ];
 
 export const PROPOSED_NOTE =
   "Proposed industrial commercialization model: currently in Stage S1 (engineering & bench validation). No commercial customers or revenue exist yet.";
 
 export const BMC: Record<BmcBlock["key"], BmcBlock> = {
-  partners: {
-    key: "partners",
-    title: "Key Partnerships",
+  value: {
+    key: "value",
+    title: "Value Propositions",
+    subtitle: "Why industrial operators adopt vendor-agnostic edge diagnostics",
     groups: [
       {
-        heading: "Current (technical validation)",
-        status: "Current",
+        paragraph:
+          "Industrial backup and mobile-fleet batteries fail without warning or are replaced early on rigid calendars. Basic BMS alarms cannot isolate fault causes or forecast remaining life.",
         items: [
           {
-            lead: "Independent lab & engineering advisors",
-            text: "metrology verification, electrical safety review, and dataset benchmarking",
+            lead: "Physics-informed fault isolation",
+            text: "Stage-0 limits + 1-RC/thermal residuals + CUSUM + RF classification (up to 99.3% BA)",
+          },
+          {
+            lead: "Honest SOH & RUL prognostics",
+            text: "5–95% prediction interval with explicit refusal guards (HISTORY / TREND / TEMP / RANGE)",
+          },
+          {
+            lead: "Local ARM64 edge inference",
+            text: "Runs on-site at 1.17 ms/discharge with zero continuous cloud dependency",
+          },
+          {
+            lead: "Vendor-agnostic retrofit",
+            text: "Monitors existing battery strings independently of the incumbent BMS",
           },
         ],
       },
       {
-        heading: "Potential — none confirmed",
-        status: "Potential",
+        heading: "Demonstrated on ARM64 Pi 5 & Lab Bench",
+        status: "Demonstrated",
+        paragraph:
+          "4,678 L.E. (≈ US$94) active BOM · INA219, DS18B20 & DHT11 OLS calibration verified (n = 929 steady readings, 63.1–89.3% MAE drop) · TREND-W 735 B (NASA 46.27 → 15.76 EFC, −65.9%, 1,387/1,387 parity) · Samsung 25R LOCO ANN 21.91 ± 0.83 EFC (28/28 cells, p = 7.45×10⁻⁹).",
+      },
+      {
+        heading: "Expected in Field Pilots",
+        status: "Expected",
+        paragraph:
+          "Fewer unplanned UPS/BESS outages and lower premature battery replacement waste.",
+      },
+    ],
+  },
+  segments: {
+    key: "segments",
+    title: "Customer Segments",
+    subtitle: "Staged entry from critical backup to utility BESS",
+    groups: [
+      {
         items: [
           {
-            lead: "Li-ion battery & UPS suppliers",
-            text: "cell datasheets, aging data, and retrofit channel partnerships",
-          },
-          {
-            lead: "Industrial facility operators",
-            text: "pilot access to real UPS and backup duty cycles",
+            lead: "Beachhead",
             stage: "S2",
-            stageEnd: true,
+            text: "Industrial sites with Li-ion UPS & critical backup power lacking per-string analytics",
           },
           {
-            lead: "Battery maintenance firms",
-            text: "field installation, calibration, and preventive service",
+            lead: "Decision makers",
+            text: "Plant reliability & facility managers; maintenance engineers operate daily alerts",
+          },
+          {
+            lead: "Service contractors",
             stage: "S2–S3",
-            stageEnd: true,
+            text: "Industrial battery O&M and UPS maintenance providers",
           },
           {
-            lead: "AGV & mobile robotics integrators",
-            text: "fleet telemetry access and hardware bundling",
+            lead: "Future scale",
             stage: "S3",
-            stageEnd: true,
-          },
-          {
-            lead: "Cloud / IoT infrastructure providers",
-            text: "hosted Appwrite telemetry and operator alert routing where site policy permits",
+            text: "Containerized BESS sites, warehouse AGV fleets & enterprise data centers",
           },
         ],
       },
@@ -97,235 +149,29 @@ export const BMC: Record<BmcBlock["key"], BmcBlock> = {
   activities: {
     key: "activities",
     title: "Key Activities",
+    subtitle: "Metrology-first hardware, ML & pilot execution",
     groups: [
       {
         items: [
           {
-            lead: "Calibrated acquisition",
+            lead: "Verified 3-sensor metrology",
             stage: "S1",
-            text: "V, I, T logging on Raspberry Pi 5 with hardware interlock and software stops",
+            text: "INA219, DS18B20 & DHT11 OLS calibration verified (n = 929 steady readings) with GUM U95 budget",
           },
           {
-            lead: "Sensor metrology & GUM budget",
+            lead: "Dual-track edge AI",
             stage: "S1",
-            text: "3/3 sensors calibrated (n = 929 steady / 1,022 logged): 63.1–89.3% MAE drop; GUM U95 = 0.21–0.26 V (TUR < 1), R_up ≈ 1.86 ± 0.36 Ω",
+            text: "TREND-W RUL (1.17 ms) + Fault-ID v4 (0.302–0.913 ms/reading, ≤ 1.42 MB heap)",
           },
           {
-            lead: "RUL & SOH prognostics",
-            stage: "S1",
-            text: "TREND-W (735 B, 1.17 ms, NASA 46.27 → 15.76 EFC, −65.9%) + Samsung 25R 28-cell LOCO ANN 21.91 ± 0.83 EFC (p = 7.45×10⁻⁹)",
-          },
-          {
-            lead: "Fault diagnosis (v1–v4 & E-CUI)",
-            stage: "S1",
-            text: "0.302–0.913 ms/reading (≤ 1.42 MB heap); 99.3% SAM 25R / 89.7% ARTS 30Q / 85.1% CAT NCR isolation; per-cell CUSUM tuning next",
-          },
-          {
-            lead: "Edge deployment",
-            stage: "S1",
-            text: "1,387/1,387 exact cross-ISA parity (1.14×10⁻¹² EFC) and full RPi 5 (4 GB, ARM64) runtime/memory benchmarks verified",
-          },
-          {
-            lead: "IoT Platform",
-            stage: "S1–S2",
-            text: "Appwrite persistence, risk alerts, calibration audit trail",
-          },
-          {
-            lead: "Pilot installation",
+            lead: "Pilot commissioning",
             stage: "S2",
-            text: "on-site per-string baseline and CUSUM calibration",
+            text: "On-site Kelvin-bus retrofit, per-string baseline cycling & CUSUM tuning",
           },
           {
-            lead: "Scale-up",
+            lead: "Pack & safety scale-up",
             stage: "S3",
-            text: "multi-cell sensing, industrial enclosure, safety certification",
-          },
-        ],
-      },
-    ],
-  },
-  value: {
-    key: "value",
-    title: "Value Propositions",
-    groups: [
-      {
-        paragraph:
-          "Industrial backup and mobile-fleet batteries fail without warning or are replaced early on rigid calendars; basic BMS alarms protect hardware but cannot isolate fault causes or forecast remaining life.",
-        items: [
-          {
-            lead: "Physics-informed fault isolation",
-            text: "Stage-0 limits + 1-RC/thermal residuals + CUSUM + ML classification",
-          },
-          {
-            lead: "Honest SOH & RUL prognostics",
-            text: "remaining life as a 5–95% interval with explicit refusal codes (HISTORY / TREND / TEMP / RANGE)",
-          },
-          {
-            lead: "Condition-based maintenance",
-            text: "replaces blind calendar swaps with measured cell health",
-          },
-          {
-            lead: "Local edge inference",
-            text: "runs on-site on Raspberry Pi 5 without constant cloud dependency",
-          },
-          {
-            lead: "Vendor-agnostic retrofit",
-            text: "monitors existing battery strings independently of BMS vendor",
-          },
-        ],
-      },
-      {
-        heading: "Demonstrated (verified on ARM64 Pi 5 & lab bench)",
-        status: "Demonstrated",
-        paragraph:
-          "4,678 L.E. (≈ US$94) RPi 5 station; 63.1–89.3% calibration MAE drop (n = 929 steady); TREND-W 735 B at 1.17 ms/discharge with 1,387/1,387 parity and NASA MAE 46.27 → 15.76 EFC (−65.9%); Samsung 25R 28-cell LOCO ANN 21.91 ± 0.83 EFC vs. 90.31 BASE (28/28, p = 7.45×10⁻⁹, EOL error 8.16% → 3.68%); Fault-ID v4 0.302–0.913 ms/reading and up to 99.3% isolation.",
-      },
-      {
-        heading: "Expected (to verify in field pilots)",
-        status: "Expected",
-        paragraph: "Fewer unplanned UPS/AGV outages and lower battery replacement waste.",
-      },
-    ],
-  },
-  relationships: {
-    key: "relationships",
-    title: "Customer Relationships",
-    groups: [
-      {
-        items: [
-          {
-            lead: "Assisted onboarding",
-            text: "sensor installation, bench calibration, and baseline cycling",
-          },
-          {
-            lead: "Operator platform",
-            text: "risk alerts (OK / WATCH / REPLACE-SOON) and health audit logs",
-          },
-          { lead: "Maintenance contract", text: "remote model calibration and firmware updates" },
-          { lead: "Co-development pilots", text: "", stage: "S2" },
-        ],
-      },
-    ],
-  },
-  segments: {
-    key: "segments",
-    title: "Customer Segments",
-    groups: [
-      {
-        items: [
-          {
-            lead: "Beachhead",
-            stage: "S2",
-            text: "industrial sites with Li-ion UPS or backup power for critical loads lacking per-battery analytics",
-          },
-          {
-            lead: "Decision makers",
-            text: "plant reliability / facility managers; operations & safety leads influence; maintenance technicians operate",
-          },
-          {
-            lead: "Next",
-            stage: "S2–S3",
-            text: "industrial battery maintenance & UPS service contractors",
-          },
-          {
-            lead: "Future",
-            stage: "S3",
-            text: "warehouse AGV and autonomous mobile robot fleets; enterprise data centers",
-          },
-        ],
-      },
-    ],
-  },
-  channels: {
-    key: "channels",
-    title: "Channels",
-    groups: [
-      {
-        items: [
-          {
-            lead: "Technical demonstrations",
-            stage: "S1",
-            text: "engineering showcases and live replay benchmarks",
-          },
-          {
-            lead: "Direct B2B pilots",
-            stage: "S2",
-            text: "with industrial reliability and facility teams",
-            sep: " ",
-          },
-          {
-            lead: "Channel integrators",
-            stage: "S2–S3",
-            text: "UPS service providers and electrical contractors",
-          },
-          { lead: "OEM bundling", stage: "S3", text: "AGV and mobile robotics manufacturers" },
-        ],
-      },
-    ],
-  },
-  revenue: {
-    key: "revenue",
-    title: "Revenue Streams",
-    groups: [
-      {
-        heading: "Proposed — no revenue or pricing yet",
-        status: "Proposed",
-        items: [
-          {
-            lead: "One-time hardware & commissioning",
-            text: "edge sensing node + calibration and installation fee",
-          },
-          {
-            lead: "Recurring monitoring subscription",
-            text: "per monitored battery string (platform alerts, health reports, model updates)",
-          },
-          {
-            lead: "On-premise annual license",
-            text: "air-gapped local deployment for restricted facilities",
-          },
-          {
-            lead: "Paid pilot & enterprise SLAs",
-            sep: "; ",
-            text: "field calibration and fleet integration packages",
-            stage: "S2–S3",
-            stageEnd: true,
-          },
-        ],
-      },
-    ],
-  },
-  costs: {
-    key: "costs",
-    title: "Cost Structure",
-    groups: [
-      {
-        items: [
-          {
-            lead: "R&D & bench validation",
-            stage: "S1",
-            text: "test cells, calibrated sensing hardware, offline training compute, safety interlock components",
-          },
-          {
-            lead: "Productization",
-            stage: "S2–S3",
-            text: "industrial-grade sensors, enclosures, multi-cell isolation, electrical safety certification",
-          },
-          {
-            lead: "Verified Prototype BOM",
-            stage: "S1",
-            text: "4,678 L.E. (≈ US$94) active RPi 5 (4 GB) station BOM (4,898 L.E. including 2 spare Samsung 25R cells)",
-          },
-          {
-            lead: "Deployment",
-            text: "site commissioning, reference calibration, operator training",
-          },
-          {
-            lead: "Operations",
-            text: "Appwrite cloud hosting, remote diagnostics, model maintenance",
-          },
-          {
-            lead: "Primary cost driver",
-            text: "field commissioning scales with installed sites; recurring subscription must cover service cost",
+            text: "4S–12S galvanic isolation, rugged enclosures & safety certification",
           },
         ],
       },
@@ -334,32 +180,259 @@ export const BMC: Record<BmcBlock["key"], BmcBlock> = {
   resources: {
     key: "resources",
     title: "Key Resources",
+    subtitle: "Validated hardware, models & live cloud stack",
     groups: [
       {
         items: [
           {
-            lead: "Edge & sensing stack",
-            text: "Raspberry Pi 5 (4 GB, ARM64), 4,678 L.E. (≈ US$94) active BOM: GUM-audited INA219 (V/I), DS18B20 (cell T, τ = 38.5 s), DHT11 (ambient T, GPIO22), 4 A fuse + relay/MOSFET interlock",
+            lead: "Calibrated edge station",
+            text: "RPi 5 (4 GB, ARM64), 4,678 L.E. active BOM, INA219, DS18B20 (τ = 38.5 s), DHT11 (GPIO22) & 4 A interlock",
           },
           {
-            lead: "Verified models & benchmarks",
-            text: "MATLAB-to-NumPy SOH/RUL (TREND-W + 25R ANN/RF/SVR/Ensemble) and Fault Track v4 physics-residual + CUSUM pipeline",
+            lead: "Cross-ISA verified models",
+            text: "735 B TREND-W, Samsung 25R LOCO ensemble & Fault-ID v4 residual-CUSUM pipeline",
           },
           {
-            lead: "Platform software",
-            text: "Next.js 16 engineering platform integrated with Appwrite TablesDB and Realtime",
+            lead: "Live telemetry platform",
+            text: "Next.js 16 dashboard backed by Appwrite TablesDB & Realtime streaming",
           },
           {
-            lead: "Engineering methodology",
-            text: "strict track isolation, cell-wise pre-registered splits, independent metrology verification, honest refusal logic",
-          },
-          {
-            lead: "Required for scale",
+            lead: "Scale prerequisites",
             stage: "S2–S3",
-            text: "industrial pilot access, multi-cell pack hardware, safety certification, B2B field service",
+            text: "Pilot host access, isolated multi-cell PCB & B2B field service",
+          },
+        ],
+      },
+    ],
+  },
+  partners: {
+    key: "partners",
+    title: "Key Partnerships",
+    subtitle: "Current technical advisors & future channel allies",
+    groups: [
+      {
+        heading: "Current — technical review",
+        status: "Current",
+        items: [
+          {
+            lead: "Lab & engineering advisors",
+            text: "Metrology audit, electrical safety review & open benchmark verification",
+          },
+        ],
+      },
+      {
+        heading: "Potential — none confirmed",
+        status: "Potential",
+        items: [
+          {
+            lead: "UPS & BESS operators",
+            text: "Host access to real industrial backup and solar-storage duty cycles",
+            stage: "S2",
+            stageEnd: true,
+          },
+          {
+            lead: "Battery O&M contractors",
+            text: "Field commissioning, periodic recalibration & preventive maintenance",
+            stage: "S2–S3",
+            stageEnd: true,
+          },
+          {
+            lead: "AGV & robotics OEMs",
+            text: "Pre-bundled edge sensing modules across autonomous fleets",
+            stage: "S3",
+            stageEnd: true,
+          },
+        ],
+      },
+    ],
+  },
+  relationships: {
+    key: "relationships",
+    title: "Customer Relationships",
+    subtitle: "High-trust engineering onboarding & live monitoring",
+    groups: [
+      {
+        items: [
+          {
+            lead: "Assisted onboarding",
+            text: "Sensor retrofit, reference verification & initial baseline cycling",
+          },
+          {
+            lead: "Operator alert console",
+            text: "Actionable OK / WATCH / REPLACE-SOON tiers with audit logs",
+          },
+          {
+            lead: "Co-development pilots",
+            text: "Joint field validation on real UPS racks",
+            stage: "S2",
+            stageEnd: true,
+          },
+          {
+            lead: "Lifecycle support",
+            text: "Remote recalibration checks & signed firmware updates",
+          },
+        ],
+      },
+    ],
+  },
+  channels: {
+    key: "channels",
+    title: "Channels",
+    subtitle: "Reaching reliability teams & integrators",
+    groups: [
+      {
+        items: [
+          {
+            lead: "Technical demos",
+            stage: "S1",
+            text: "Live station benchmarks, open ResearchGate paper & interactive replay",
+          },
+          {
+            lead: "Direct B2B pilots",
+            stage: "S2",
+            text: "Outreach to industrial reliability & facility engineering teams",
+          },
+          {
+            lead: "Channel integrators",
+            stage: "S2–S3",
+            text: "UPS service firms & industrial electrical contractors",
+          },
+          {
+            lead: "OEM bundling",
+            stage: "S3",
+            text: "Packagers of containerized BESS & warehouse AGVs",
+          },
+        ],
+      },
+    ],
+  },
+  costs: {
+    key: "costs",
+    title: "Cost Structure",
+    subtitle: "Lean hardware BOM with field-service scaling discipline",
+    groups: [
+      {
+        items: [
+          {
+            lead: "Verified prototype BOM",
+            stage: "S1",
+            text: "4,678 L.E. (≈ US$94) active RPi 5 rig (4,898 L.E. with 2 spare cells)",
+          },
+          {
+            lead: "Hardware rev 2 target",
+            stage: "S2",
+            text: "Custom Pi Zero 2 W PCB targeting < 1,500 L.E. per sensing node",
+          },
+          {
+            lead: "Productization & safety",
+            stage: "S2–S3",
+            text: "Galvanic isolation, industrial enclosures & electrical certification",
+          },
+          {
+            lead: "Primary cost driver",
+            text: "On-site commissioning scales linearly; recurring fees must cover O&M",
+          },
+        ],
+      },
+    ],
+  },
+  revenue: {
+    key: "revenue",
+    title: "Revenue Streams",
+    subtitle: "Proposed hybrid hardware + recurring monitoring model",
+    groups: [
+      {
+        heading: "Proposed — no revenue or pricing yet",
+        status: "Proposed",
+        items: [
+          {
+            lead: "Hardware & commissioning",
+            text: "One-time sensing node + calibrated installation fee",
+          },
+          {
+            lead: "Per-string subscription",
+            text: "Recurring monitoring alerts, health audits & model updates",
+          },
+          {
+            lead: "Air-gapped annual license",
+            text: "On-premise local server license for restricted critical facilities",
+          },
+          {
+            lead: "Paid pilots & enterprise SLAs",
+            text: "Field calibration & fleet integration packages",
+            stage: "S2–S3",
+            stageEnd: true,
           },
         ],
       },
     ],
   },
 };
+
+export const EGYPT_ROADMAP: RoadmapPhase[] = [
+  {
+    step: "01",
+    phase: "Phase I",
+    title: "Soldered Bus & DMM Recalibration",
+    stage: "S1–S2",
+    target: "TUR ≥ 4 · Zero jumper drop",
+    summary:
+      "Replace breadboard interconnects (R_up ≈ 1.86 Ω) with a soldered Kelvin-sense power bus and re-verify under a higher-grade reference DMM.",
+    deliverables: [
+      "Eliminate breadboard contact resistance & wire drop",
+      "Upgrade reference audit from TUR < 1 to TUR ≥ 4",
+    ],
+  },
+  {
+    step: "02",
+    phase: "Phase II",
+    title: "Per-Cell CUSUM & Conformal Calibration",
+    stage: "S1–S2",
+    target: "≤ 5% FA · Calibrated intervals",
+    summary:
+      "Log ≥ 14 clean endurance cycles on the physical rig to tune per-cell CUSUM thresholds and wrap TREND-W intervals with split-conformal coverage.",
+    deliverables: [
+      "Close cross-cell CUSUM false-alarm gap (6.9–27.8% → ≤ 5%)",
+      "Guarantee finite-sample RUL interval coverage",
+    ],
+  },
+  {
+    step: "03",
+    phase: "Phase III",
+    title: "Pulse ΔV/ΔI & Pi Zero 2 W PCB",
+    stage: "S2",
+    target: "< 1,500 L.E. unit BOM",
+    summary:
+      "Integrate controlled pulsed-load ΔV/ΔI internal resistance probing onto a compact custom PCB powered by Raspberry Pi Zero 2 W.",
+    deliverables: [
+      "Cut active node BOM from 4,678 L.E. to < 1,500 L.E.",
+      "Direct ohmic resistance tracking without full discharge",
+    ],
+  },
+  {
+    step: "04",
+    phase: "Phase IV",
+    title: "Galvanically Isolated 4S–12S Pack",
+    stage: "S2–S3",
+    target: "Multi-cell 14.8–48 V modules",
+    summary:
+      "Scale from single-cell 18650 monitoring to multiplexed, galvanically isolated 4S–12S string sensing inside an IP-rated enclosure.",
+    deliverables: [
+      "Isolated voltage/temperature acquisition across series strings",
+      "Drop-in retrofit for industrial UPS & telecom racks",
+    ],
+  },
+  {
+    step: "05",
+    phase: "Phase V",
+    title: "Abuse Chamber & Arid-Climate Pilots",
+    stage: "S3",
+    target: "Abydos · Benban · New Capital",
+    summary:
+      "Validate real fault physics in a controlled thermal abuse chamber, then launch arid-climate field pilots across Egypt's flagship power assets.",
+    deliverables: [
+      "Target sites: Abydos 300 MWh BESS & Benban Solar Park",
+      "Mission-critical UPS pilots in New Capital Data Centers",
+    ],
+  },
+];
