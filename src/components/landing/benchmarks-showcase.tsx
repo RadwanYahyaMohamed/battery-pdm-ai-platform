@@ -142,7 +142,7 @@ export function BenchmarksShowcase() {
                             {row.model}
                           </th>
                           <td className="num border-b border-line px-3.5 py-2.5 text-right font-semibold">
-                            {row.maeEfc.toFixed(1)}
+                            {row.maeEfc.toFixed(2)}
                           </td>
                           <td className="num border-b border-line px-3.5 py-2.5 text-right text-fg-muted">
                             {fmtSigned(row.biasEfc, 1)}
@@ -160,9 +160,12 @@ export function BenchmarksShowcase() {
                 </div>
 
                 <p className="mt-4 text-xs leading-relaxed text-fg-muted">
-                  Wilcoxon {SAMSUNG_25R_META.pValue}. Desktop latencies shown; Raspberry Pi 5
-                  runtime timing is not measured yet. Same-lab test only (worst over-prediction
-                  +49.5 EFC; larger early-life errors).
+                  5-seed ANN: <strong className="num text-fg">21.91 ± 0.83 EFC</strong> (single-run{" "}
+                  <span className="num">23.08 EFC</span>) vs. <span className="num">90.31 EFC</span>{" "}
+                  BASE, cutting median EOL error <span className="num">8.16% → 3.68%</span> (
+                  {SAMSUNG_25R_META.pValue}). Raspberry Pi 5 (ARM64) runtimes measured directly (
+                  <span className="num">1.17 ms</span> TREND-W;{" "}
+                  <span className="num">1,387/1,387</span> parity).
                 </p>
 
                 <div className="mt-auto pt-4">
@@ -248,29 +251,33 @@ export function BenchmarksShowcase() {
                     v4 Amendment A1 Impact
                   </span>
                   <h3 className="mt-3 text-lg font-bold tracking-tight">
-                    24,988 held-out twins · exact NumPy parity
+                    0.302–0.913 ms/reading · ≤ 1.42 MB heap
                   </h3>
                   <dl className="mt-4 grid grid-cols-2 gap-2.5 text-xs">
                     <div className="rounded-inner bg-ink-muted p-3">
-                      <dt className="text-on-ink-muted">25R Isolation BA</dt>
-                      <dd className="num mt-1 text-lg font-bold text-lime">99.3%</dd>
+                      <dt className="text-on-ink-muted">SAM 25R / 30Q / NCR</dt>
+                      <dd className="num mt-1 text-base font-bold text-lime">
+                        99.3 / 89.7 / 85.1%
+                      </dd>
                     </div>
                     <div className="rounded-inner bg-ink-muted p-3">
-                      <dt className="text-on-ink-muted">25R Det / FA</dt>
-                      <dd className="num mt-1 text-lg font-bold text-warn">64.1% / 6.9%</dd>
+                      <dt className="text-on-ink-muted">Cross-Cell CUSUM FA</dt>
+                      <dd className="num mt-1 text-base font-bold text-warn">6.9–27.8%</dd>
                     </div>
                     <div className="rounded-inner bg-ink-muted p-3">
-                      <dt className="text-on-ink-muted">NCR18650B Stage-0</dt>
+                      <dt className="text-on-ink-muted">CAT NCR Stage-0</dt>
                       <dd className="num mt-1 text-base font-bold text-lime">100% → 0%</dd>
                     </div>
                     <div className="rounded-inner bg-ink-muted p-3">
-                      <dt className="text-on-ink-muted">Samsung 30Q Stage-0</dt>
+                      <dt className="text-on-ink-muted">ARTS 30Q Stage-0</dt>
                       <dd className="num mt-1 text-base font-bold text-lime">53.7% → 5.6%</dd>
                     </div>
                   </dl>
                   <p className="mt-4 text-xs leading-relaxed text-on-ink-muted">
-                    Honest status: 64.1% detection and 6.9% FA remain below our ≥ 80% / ≤ 5% target
-                    bar until per-cell CUSUM thresholds are calibrated on ≥ 14 clean rig cycles.
+                    Worst-case alarm + RF isolation takes <span className="num">30.9 ms</span> on
+                    RPi 5. Cross-cell clean-run FA (<span className="num">6.9–27.8%</span>;{" "}
+                    <span className="num">6.9%</span> on 25R) requires per-cell CUSUM tuning on ≥ 14
+                    clean rig cycles.
                   </p>
                 </article>
 

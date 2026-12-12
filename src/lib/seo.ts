@@ -8,8 +8,12 @@ export const PROJECT_TITLE =
 export const DEFAULT_TITLE = `${PROJECT_TITLE} | ${SITE_NAME}`;
 export const PAPER_TITLE =
   "Calibration-Audited Dual-Branch Edge Diagnostics for Lithium-Ion Battery Prognostics and Fault Isolation on ARM64 Hardware";
+export const PAPER_DOI = "10.13140/RG.2.2.26464.32009";
+export const PAPER_DOI_URL = `https://doi.org/${PAPER_DOI}`;
+export const PAPER_PDF_PATH = "/paper/calibration-audited-edge-battery-diagnostics.pdf";
+export const PAPER_PDF_URL = `${SITE_URL}${PAPER_PDF_PATH}`;
 export const DEFAULT_DESCRIPTION =
-  "Edge AI predictive maintenance on Raspberry Pi 5 for industrial lithium-ion batteries: GUM-audited calibration, RUL estimation, and 99.3% fault isolation.";
+  "Edge AI predictive maintenance on Raspberry Pi 5 (4,678 L.E. / ≈ $94) for industrial lithium-ion batteries: GUM-audited calibration, 1.17 ms TREND-W RUL, and up to 99.3% fault isolation.";
 export const OG_IMAGE_URL = `${SITE_URL}/og-image.png`;
 export const OG_IMAGE_ALT =
   "A Predictive Maintenance System for Industrial Batteries Using Edge AI — PdM Engineer (1.17 ms RPi 5 Edge AI, 99.3% Fault Isolation, GUM-Audited Calibration)";
@@ -123,11 +127,11 @@ export const SITE_JSON_LD = {
       description: DEFAULT_DESCRIPTION,
       author: PERSON_AUTHORS,
       featureList: [
-        "Raspberry Pi 5 (ARM64) low-cost industrial battery monitoring station for Samsung INR18650-25R cells",
-        "Inverse OLS sensor calibration for INA219, DS18B20, and DHT11 with formal GUM uncertainty budget",
-        "Track A SOH & Remaining Useful Life (RUL) estimation: 735 B refusal-guarded TREND-W at 1.17 ms/discharge and 1,387/1,387 cross-ISA parity",
-        "Track B 1 Hz real-time Fault-ID v4 (1-RC ECM/EKF + CUSUM + Random Forest) achieving up to 99.3% sensor-fault isolation",
-        "Offline-resilient Appwrite Cloud telemetry & live read-only Next.js dashboard",
+        "Raspberry Pi 5 (4 GB, ARM64) low-cost industrial battery monitoring station (4,678 L.E. / ≈ US$94 active BOM) for Samsung INR18650-25R cells",
+        "Inverse OLS sensor calibration across INA219, DS18B20, and DHT11 (n = 929 steady / 1,022 logged, 63.1–89.3% MAE drop) with formal GUM uncertainty budget (U95 = 0.21–0.26 V)",
+        "Track A SOH & RUL estimation: 735 B refusal-guarded TREND-W at 1.17 ms/discharge, 1,387/1,387 exact cross-ISA parity (1.14e-12 EFC), NASA LOBO MAE 46.27 -> 15.76 EFC (-65.9%), and 28-cell Samsung 25R LOCO ANN 21.91 +/- 0.83 EFC (p = 7.45e-9)",
+        "Track B 1 Hz real-time Fault-ID v4 (0.302–0.913 ms/reading, <= 1.42 MB heap) achieving 99.3% (SAM 25R), 89.7% (ARTS 30Q), and 85.1% (CAT NCR) conditional isolation plus 92.9–98.0% E-CUI soft-short detection (10–100 ohm)",
+        "Offline-resilient Appwrite Cloud TablesDB telemetry & live read-only Next.js 16 dashboard",
       ],
       offers: {
         "@type": "Offer",
@@ -136,11 +140,24 @@ export const SITE_JSON_LD = {
       },
     },
     {
-      "@type": "TechArticle",
+      "@type": ["TechArticle", "ScholarlyArticle"],
       "@id": `${SITE_URL}/#article`,
       headline: PAPER_TITLE,
       alternativeHeadline: PROJECT_TITLE,
-      url: SITE_URL,
+      url: PAPER_DOI_URL,
+      sameAs: [PAPER_DOI_URL],
+      identifier: {
+        "@type": "PropertyValue",
+        propertyID: "DOI",
+        value: PAPER_DOI,
+      },
+      isAccessibleForFree: true,
+      encoding: {
+        "@type": "MediaObject",
+        contentUrl: PAPER_PDF_URL,
+        encodingFormat: "application/pdf",
+        name: PAPER_TITLE,
+      },
       mainEntityOfPage: SITE_URL,
       image: OG_IMAGE_URL,
       inLanguage: "en-US",

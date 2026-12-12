@@ -48,22 +48,22 @@ export const FAULT_PROGRESSION: FaultRound[] = [
   },
   {
     version: "v4 (A1)",
-    title: "Amendment A1 Stage-0 fixes & 24,988-twin benchmark",
+    title: "Amendment A1 Stage-0 fixes & ARM64 Pi 5 profiling",
     status: "partially-evidenced",
-    headlineMetric: "99.3% isolation · 64.1% detection · 6.9% FA (25R)",
+    headlineMetric: "99.3% SAM 25R · 89.7% ARTS 30Q · 85.1% CAT NCR",
     summary:
-      "Fixed CV-charging and stale-window Stage-0 bugs across Samsung 25R (28 cells), NCR18650B (6 cells), and Samsung 30Q (6 cells) with exact NumPy parity (< 10⁻¹²).",
+      "Fixed CV-charging and stale-window Stage-0 bugs across SAM 25R (2-class), ARTS 30Q (3-class), and CAT NCR (3-class), running at 0.302–0.913 ms/reading (≤ 1.42 MB Python heap, worst-case alarm+RF 30.9 ms) on RPi 5.",
     outcome:
-      "Cut Stage-0 clean alarms from 100% → 0% on NCR18650B and 53.7% → 5.6% on 30Q. Primary 25R achieves 99.3% fault-type isolation, but 64.1% detection and 6.9% FA remain below our ≥ 80% / ≤ 5% deployment target until per-cell CUSUM thresholds are calibrated on ≥ 14 clean rig runs.",
+      "Cut Stage-0 clean alarms from 100% → 0% (CAT NCR) and 53.7% → 5.6% (ARTS 30Q). Conditional isolation reaches 99.3% (SAM 25R), 89.7% (ARTS 30Q), and 85.1% (CAT NCR), while cross-cell CUSUM clean-run FA (6.9–27.8%; 6.9% on 25R) requires per-cell tuning on ≥ 14 clean rig runs.",
   },
 ];
 
 export const ECUI_CASE_STUDY = {
   code: "E-CUI",
   source: "Cui et al. (2023), Patterns — 70 NCM cells with external parallel resistors (10–1000 Ω)",
-  result: "0.93–0.98 balanced accuracy for 10–100 Ω whole-cycle detection",
+  result: "92.9–98.0% balanced accuracy for 10–100 Ω emulated soft shorts",
   caveat:
-    "Post-hoc audit caveat: apparent separability at ≥ 300 Ω reflects a non-physical coulombic-efficiency sign flip rather than a reliable physical short signature. Emulated short-circuit detection is reported strictly as an offline dataset study, never tested physically on our rig cell.",
+    "Physical credibility bounded to < 200 Ω: apparent separability at ≥ 400 Ω reflects a non-physical wrong-sign coulombic-efficiency (CE) flip rather than a true short signature. Emulated soft-short detection is strictly an offline study, never tested physically on our rig cell.",
 } as const;
 
 export const STAGE0_RULES = [
@@ -112,13 +112,13 @@ export const FAULT_PIPELINE: { step: number; title: string; status: Status; deta
     step: 4,
     title: "RF / SVM / ANN Isolation",
     status: "partially-evidenced",
-    detail: "0.851–0.993 offline isolation BA on 24,988 held-out twins",
+    detail: "99.3% SAM 25R · 89.7% ARTS 30Q · 85.1% CAT NCR conditional isolation",
   },
   {
     step: 5,
-    title: "On-Device Pi 5 Validation",
-    status: "pending",
-    detail: "Live rig deployment & latency profiling pending cycling",
+    title: "On-Device Pi 5 Runtime",
+    status: "completed",
+    detail: "0.302–0.913 ms/reading, ≤ 1.42 MB heap (30.9 ms worst-case alarm+RF)",
   },
 ];
 
@@ -165,10 +165,10 @@ export const FAULT_EVALUATION = {
     "Samsung 25R (28 cells) · NCR18650B (6 cells) · Samsung 30Q (6 cells) · 24,988 held-out twins",
   target: "≥ 80% accuracy & ≤ 5% false-alarm rate",
   metrics: [
-    "Detection rate (64.1–75.3%)",
-    "Isolation BA (0.851–0.993)",
-    "False-alarm rate (target ≤ 5%)",
-    "Stage-0 clean alarm rate",
+    "Conditional isolation: 99.3% (SAM 25R), 89.7% (ARTS 30Q), 85.1% (CAT NCR)",
+    "Cross-cell CUSUM clean-run FA: 6.9–27.8% (target ≤ 5% after per-cell tuning)",
+    "Stage-0 A1 clean alarms: 100% → 0% (CAT NCR), 53.7% → 5.6% (ARTS 30Q)",
+    "Pi 5 latency: 0.302–0.913 ms/reading (≤ 1.42 MB heap, 30.9 ms worst-case)",
   ],
   split: "Cell- & run-wise held-out twins (zero row-level leakage)",
 } as const;

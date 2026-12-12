@@ -34,6 +34,7 @@ import {
   DHT11_LAB_PHOTOS,
   DS18B20_CALIBRATION,
   DS18B20_LAB_PHOTOS,
+  GUM_BUDGET,
   INA219_CALIBRATION,
   INA219_LAB_PHOTOS,
   UNIFIED_CALIBRATION_TABLE,
@@ -334,44 +335,48 @@ export function CalibrationView() {
                 tone="dark"
               />
               <span className="num rounded-pill bg-ink-muted px-3 py-1 text-xs font-semibold text-lime">
-                {CALIBRATION_SUMMARY.totalLoggedReadings.toLocaleString()} Logged Lab Readings ·{" "}
-                {CALIBRATION_SUMMARY.datesLabel}
+                n = {CALIBRATION_SUMMARY.steadyReadings} Steady (
+                {CALIBRATION_SUMMARY.totalLoggedReadings.toLocaleString()} Logged) ·{" "}
+                {CALIBRATION_SUMMARY.maeDropRange} MAE Drop
               </span>
             </div>
             <h2
               id="calib-overview-banner"
               className="mt-4 text-2xl leading-tight font-bold tracking-tight sm:text-3xl"
             >
-              Complete 3-Sensor Laboratory Calibration &amp; Metrological Verification
+              GUM-Audited 3-Sensor Laboratory Calibration &amp; Metrology
             </h2>
             <p className="mt-2.5 text-sm leading-relaxed text-on-ink-muted">
-              Every sensor on the Raspberry Pi 5 test rig—INA219 voltage/current (I²C 0x40), DS18B20
-              waterproof surface probe (1-Wire GPIO4), and DHT11 ambient sensor (GPIO17)—is
-              empirically calibrated with inline software correction equations and backed by 6-page
-              metrological PDF reports and unedited lab photography.
+              Every sensor on the {CALIBRATION_SUMMARY.stationBomActive} Raspberry Pi 5 (4 GB,
+              ARM64) station—INA219 voltage/current (I²C 0x40), DS18B20 surface probe (1-Wire GPIO4,
+              τ = 38.5 s), and DHT11 ambient sensor (GPIO22 on live rig; GPIO17 bench run)—is
+              empirically calibrated with inline OLS equations, formal GUM uncertainty bounds (U95 ={" "}
+              {GUM_BUDGET.u95VoltageRange}), and 6-page PDF reports.
             </p>
           </div>
 
           <dl className="grid shrink-0 grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4">
             <div className="rounded-inner bg-lime p-4 text-on-lime">
-              <dt className="text-[11px] font-semibold text-on-lime/75">Calibration Status</dt>
-              <dd className="num mt-1 text-2xl leading-none font-bold">3 / 3</dd>
-              <dd className="mt-1 text-[11px] font-medium text-on-lime/80">100% Verified</dd>
+              <dt className="text-[11px] font-semibold text-on-lime/75">MAE Reduction</dt>
+              <dd className="num mt-1 text-2xl leading-none font-bold">63.1–89.3%</dd>
+              <dd className="num mt-1 text-[11px] font-medium text-on-lime/80">n = 929 Steady</dd>
             </div>
             <div className="rounded-inner bg-ink-muted p-4">
-              <dt className="text-[11px] font-semibold text-on-ink-muted">INA219 Voltage</dt>
-              <dd className="num mt-1 text-2xl leading-none font-bold text-lime">28.6 mV</dd>
-              <dd className="num mt-1 text-[11px] text-on-ink-muted">R² = 0.99995 · n=235</dd>
+              <dt className="text-[11px] font-semibold text-on-ink-muted">INA219 V / I</dt>
+              <dd className="num mt-1 text-xl leading-none font-bold text-lime">
+                28.6 mV / 1.42 mA
+              </dd>
+              <dd className="num mt-1 text-[11px] text-on-ink-muted">−89.3% / −63.1% · n=235</dd>
             </div>
             <div className="rounded-inner bg-ink-muted p-4">
               <dt className="text-[11px] font-semibold text-on-ink-muted">DS18B20 Surface</dt>
-              <dd className="num mt-1 text-2xl leading-none font-bold text-lime">0.18 °C</dd>
-              <dd className="num mt-1 text-[11px] text-on-ink-muted">R² = 0.999974 · n=409</dd>
+              <dd className="num mt-1 text-2xl leading-none font-bold text-lime">0.175 °C</dd>
+              <dd className="num mt-1 text-[11px] text-on-ink-muted">−71.1% · τ = 38.5 s</dd>
             </div>
             <div className="rounded-inner bg-ink-muted p-4">
               <dt className="text-[11px] font-semibold text-on-ink-muted">DHT11 Ambient</dt>
-              <dd className="num mt-1 text-2xl leading-none font-bold text-lime">0.18 °C</dd>
-              <dd className="num mt-1 text-[11px] text-on-ink-muted">38.7% RH · n=378</dd>
+              <dd className="num mt-1 text-2xl leading-none font-bold text-lime">0.177 °C</dd>
+              <dd className="num mt-1 text-[11px] text-on-ink-muted">−79.6% · 7 gated</dd>
             </div>
           </dl>
         </div>
@@ -396,6 +401,48 @@ export function CalibrationView() {
           cardTitle={(r) => <span className="font-semibold">{r.channel}</span>}
           caption="Summary of verified laboratory calibration parameters across INA219, DS18B20, and DHT11"
         />
+
+        {/* Formal GUM Uncertainty Budget & Hardware Boundaries */}
+        <dl className="mt-5 grid grid-cols-1 gap-3 border-t border-line pt-5 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="rounded-inner bg-warn-soft p-3.5">
+            <dt className="text-[11px] font-semibold text-warn-text uppercase">
+              GUM Expanded Uncertainty
+            </dt>
+            <dd className="num mt-1 text-base font-bold text-fg">{GUM_BUDGET.u95VoltageRange}</dd>
+            <dd className="mt-1 text-xs text-fg-muted">
+              {GUM_BUDGET.distribution}; {GUM_BUDGET.turStatus}
+            </dd>
+          </div>
+          <div className="rounded-inner bg-surface-muted p-3.5">
+            <dt className="text-[11px] font-semibold text-fg-muted uppercase">
+              Breadboard Upstream Bus
+            </dt>
+            <dd className="num mt-1 text-base font-bold text-fg">R_up ≈ 1.86 ± 0.36 Ω</dd>
+            <dd className="mt-1 text-xs text-fg-muted">
+              Quantified jumper &amp; contact drop compensated via inverse OLS
+            </dd>
+          </div>
+          <div className="rounded-inner bg-surface-muted p-3.5">
+            <dt className="text-[11px] font-semibold text-fg-muted uppercase">
+              Thermal Dynamics &amp; Gating
+            </dt>
+            <dd className="num mt-1 text-base font-bold text-fg">τ = 38.5 s · 7 Gated</dd>
+            <dd className="mt-1 text-xs text-fg-muted">
+              DS18B20 sheath lag τ = 38.5 s; 7 DHT11 0.0 °C dropouts filtered
+            </dd>
+          </div>
+          <div className="rounded-inner bg-ink p-3.5 text-on-ink">
+            <dt className="text-[11px] font-semibold text-on-ink-muted uppercase">
+              Verified Station BOM
+            </dt>
+            <dd className="num mt-1 text-base font-bold text-lime">
+              {CALIBRATION_SUMMARY.stationBomActive}
+            </dd>
+            <dd className="num mt-1 text-xs text-on-ink-muted">
+              {CALIBRATION_SUMMARY.stationBomWithSpares}
+            </dd>
+          </div>
+        </dl>
       </Panel>
 
       {/* Sticky 3-Tab Sensor Switcher */}
@@ -732,8 +779,8 @@ function Ina219TabContent({
           toleranceLabel={activeFit.datasheetToleranceLabel}
           footnote={
             channel === "voltage"
-              ? "Software OLS correction cuts bus voltage MAE by 89.3% (266.6 mV → 28.6 mV), bringing it well below the ±0.5% IC tolerance at 12.1 V."
-              : "Linear correction cuts load current MAE by 63.0% (3.84 mA → 1.42 mA), well inside the bench PSU's ±5 mA half-step display resolution."
+              ? "Software OLS correction cuts bus voltage MAE by 89.3% (266.6 → 28.6 mV), while formal GUM analysis bounds U95 = 0.21–0.26 V (TUR < 1 under GPD-3303D)."
+              : "Linear correction cuts load current MAE by 63.1% (3.84 → 1.42 mA), well inside the bench PSU's ±5 mA half-step display resolution."
           }
         />
       </div>
@@ -978,7 +1025,7 @@ function Ds18b20TabContent() {
           digits={3}
           toleranceValue={fit.datasheetToleranceValue}
           toleranceLabel={fit.datasheetToleranceLabel}
-          footnote="Two-point OLS cuts steady-state MAE by 71.2% (0.607 °C → 0.175 °C; CAL_PT MAE 0.156 °C)—nearly 3× tighter than the ±0.5 °C datasheet tolerance."
+          footnote="Two-point OLS cuts steady-state MAE by 71.1% (0.607 → 0.175 °C; τ = 38.5 s probe lag; CAL_PT MAE 0.156 °C)—nearly 3× tighter than the ±0.5 °C datasheet tolerance."
         />
       </div>
 

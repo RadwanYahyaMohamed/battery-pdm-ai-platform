@@ -6,6 +6,7 @@ import { REFERENCES } from "@/data/project";
 import { Panel } from "@/components/dashboard/panel";
 import { StatusPill, type PillTone } from "@/components/dashboard/status-pill";
 import { EvidenceBadge, type EvidenceKind } from "@/components/dashboard/evidence-badge";
+import { ValidationRigor } from "@/components/shared/validation-rigor";
 
 interface DatasetInfo {
   name: string;
@@ -37,7 +38,7 @@ const DATASETS: DatasetInfo[] = [
       "28 Samsung SDI INR18650-25R cells (2.5 Ah, 25 °C chamber, CC-CV mixed protocols, 1C discharge). Basis of our matched-cohort LOCO proof (1,849 rows) and Fault v1–v4 cohort.",
     variables: ["28 cells", "1,849 LOCO rows", "Voltage / Current / Capacity", "EFC"],
     size: "28 cells · CC BY 4.0",
-    use: "Matched-cohort RUL benchmark (ANN 23.1 / RF 24.6 vs 90.3 baseline) & Fault v1–v4",
+    use: "Matched-cohort RUL (5-seed ANN 21.91 ± 0.83 / 23.08 single-run vs. 90.31 BASE, 28/28, p = 7.45×10⁻⁹, EOL 8.16% → 3.68%)",
     status: { kind: "offline", label: "Verified Offline · LOCO Passed" },
   },
   {
@@ -46,10 +47,10 @@ const DATASETS: DatasetInfo[] = [
     image: IMAGES.curatedSolarBess,
     source: { label: "NASA Prognostics Data Repository", href: refUrl(1) },
     description:
-      "All 34 cells inspected; 5 cells at 24 °C / 2 A CC discharge (B0005, B0006, B0007, B0018, B0036) used to validate unseen-cell SOH transfer (0.50 pp RF) and cross-campaign RUL limits.",
-    variables: ["B0005–B0018", "B0036", "EOL 1.6 Ah / 1.4 Ah", "6 V/I/T features"],
+      "All 34 cells inspected; 5 cells at 24 °C / 2 A CC discharge (B0005, B0006, B0007, B0018, B0036) used to validate unseen-cell SOH transfer (0.50 pp RF) and TREND-W own-trend RUL.",
+    variables: ["B0005–B0018", "B0036", "TREND-W −65.9%", "1,387/1,387 parity"],
     size: "5 of 34 cells used",
-    use: "SOH transfer proof, TREND-W validation (15.8 vs 46.3 EFC), offline replay",
+    use: "SOH transfer proof, TREND-W validation (46.27 → 15.76 EFC, −65.9%), offline replay",
     status: { kind: "offline", label: "Verified Offline · Replay Active" },
   },
   {
@@ -58,47 +59,47 @@ const DATASETS: DatasetInfo[] = [
     image: IMAGES.curatedBatteryCabinets,
     source: { label: "Zenodo / RWTH ISEA Public Repositories", href: refUrl(3) },
     description:
-      "146 cross-lab 18650 cells pooled across XJTU (55 cells), Tongji/KIT, RWTH ISEA (48 cells), and NASA Randomized Usage to audit cross-lab transferability and shuffle controls.",
-    variables: ["146 pool cells", "Leave-one-dataset-out", "Shuffle control"],
+      "146 cross-lab 18650 cells pooled across XJTU (55 cells), Tongji/KIT, RWTH ISEA (48 cells), and NASA Randomized Usage to audit cross-lab transferability and Scenario A shuffle controls.",
+    variables: ["146 pool cells", "RF collapse 151.8 EFC", "Shuffle 0.844 < 1.10"],
     size: "146 cells across 4 labs",
-    use: "Proved cross-lab ML RUL fails (151.8 vs 73.2 EFC), justifying deployed TREND-W",
+    use: "Proved cross-lab ML RUL collapses (151.8 vs. 73.2 EFC), justifying deployed TREND-W",
     status: { kind: "offline", label: "Verified Offline · LODO Audit" },
   },
   {
     name: "Fault Diagnosis v1–v4 Cohorts & E-CUI Emulated Short",
     track: "Fault",
     image: IMAGES.curatedDatacenterHall,
-    source: { label: "25R · NCR18650B · 30Q + Cui et al. (2023)", href: refUrl(6) },
+    source: { label: "SAM 25R · CAT NCR · ARTS 30Q + Cui et al. (2023)", href: refUrl(6) },
     description:
-      "24,988 held-out fault twins across Samsung 25R (28), NCR18650B (6), and Samsung 30Q (6), plus Cui et al. (70 NCM cells, 10–1000 Ω external resistors) offline soft-short study.",
-    variables: ["24,988 twins", "99.3% isolation (25R)", "64.1% det / 6.9% FA", "E-CUI 10–100 Ω"],
+      "Held-out fault twins across SAM 25R (99.3% 2-class), ARTS 30Q (89.7% 3-class), and CAT NCR (85.1% 3-class), plus Cui et al. (70 NCM cells, 10–1000 Ω) soft-short study (92.9–98.0% at 10–100 Ω, credible < 200 Ω).",
+    variables: ["99.3% / 89.7% / 85.1%", "0.302–0.913 ms", "FA 6.9–27.8%", "E-CUI < 200 Ω"],
     size: "40 cells + 70 E-CUI cells",
-    use: "Stage-0 rules + physics residual + CUSUM + RF/SVM/ANN isolation (CUSUM tuning next)",
-    status: { kind: "partially-evidenced", label: "Offline v4 Complete · Below Target Bar" },
+    use: "Stage-0 A1 guards + 1-RC/thermal residuals + CUSUM + RF (≤ 1.42 MB heap on RPi 5)",
+    status: { kind: "partially-evidenced", label: "Pi 5 Profiled · CUSUM Tuning Next" },
   },
   {
     name: "3-Sensor Physical Lab Calibration Suite (22–23 Nov 2026)",
     track: "Calibration",
     image: IMAGES.labDs18b20_1,
-    source: { label: "Raspberry Pi 5 · INA219 + DS18B20 + DHT11 (3 PDF Reports)" },
+    source: { label: "Raspberry Pi 5 (4,678 L.E. BOM) · INA219 + DS18B20 + DHT11" },
     description:
-      "1,022 logged laboratory readings across all 3 sensors: INA219 (n=235, 28.6 mV / 1.42 mA), DS18B20 (n=409, 0.175 °C, R² = 0.999974), and DHT11 (n=378, 0.177 °C, 38.7% RH).",
-    variables: ["3 / 3 sensors", "1,022 samples", "OLS + offset fits", "3 PDF reports"],
-    size: "1,022 samples · 100% verified",
-    use: "Inline software calibration on Raspberry Pi 5 prior to feature extraction",
+      "n = 929 steady readings (1,022 logged): INA219 V −89.3% (28.6 mV) / I −63.1% (1.42 mA), DS18B20 −71.1% (0.175 °C, τ = 38.5 s), DHT11 −79.6% (0.177 °C, 7 gated). GUM U95 = 0.21–0.26 V (TUR < 1), R_up ≈ 1.86 ± 0.36 Ω.",
+    variables: ["n = 929 steady", "63.1–89.3% drop", "U95 0.21–0.26 V", "R_up 1.86 Ω"],
+    size: "929 steady · 1,022 logged",
+    use: "Inline inverse OLS calibration on Raspberry Pi 5 prior to feature extraction",
     status: { kind: "completed", label: "3 / 3 Sensors Calibrated" },
   },
   {
     name: "Single-Cell 18650 Edge Station Logs (Samsung 25R)",
     track: "RUL",
     image: IMAGES.curatedRpi5,
-    source: { label: "Raspberry Pi 5 Test Station · Appwrite sensor_readings" },
+    source: { label: "Raspberry Pi 5 (4 GB, ARM64) · Appwrite sensor_readings" },
     description:
-      "All 3 sensors calibrated and verified. Next milestone: run ≥ 14 clean Samsung INR18650-25R endurance cycles to stream live Appwrite telemetry and calibrate on-cell CUSUM thresholds.",
-    variables: ["INA219 V/I", "DS18B20 GPIO4", "DHT11 GPIO17", "4 A fuse + interlock"],
-    size: "Calibrated · Cycling next",
+      "4,678 L.E. (≈ US$94) active station (4,898 L.E. w/ 2 spares) streaming calibrated 1 Hz/5 s telemetry into Appwrite Cloud. Next milestone: log ≥ 14 clean Samsung 25R endurance cycles for on-cell CUSUM tuning.",
+    variables: ["INA219 I²C 0x40", "DS18B20 GPIO4", "DHT11 GPIO22", "4 A fuse + interlock"],
+    size: "Live Streaming · Cycling next",
     use: "Live SOH tracking, refusal-code verification & on-cell CUSUM calibration",
-    status: { kind: "in-progress", label: "Rig Ready (3/3) · Cycling Pending" },
+    status: { kind: "in-progress", label: "Live Telemetry · Cycling Pending" },
   },
 ];
 
@@ -125,8 +126,8 @@ const PROTOCOL: {
   {
     criterion: "RUL error & safety bias",
     metric:
-      "MAE, R², bias (pred − true; positive = dangerous over-prediction), worst-cell over-prediction, and refusal codes",
-    target: "23.1 EFC (25R)",
+      "MAE, R², bias, median EOL error (8.16% → 3.68%), exact Wilcoxon p = 7.45×10⁻⁹, and explicit refusal codes",
+    target: "21.91 ± 0.83 EFC",
     track: "RUL",
   },
   {
@@ -144,16 +145,17 @@ const PROTOCOL: {
     track: "Fault",
   },
   {
-    criterion: "MATLAB-to-NumPy parity",
+    criterion: "Cross-ISA MATLAB-to-ARM64 parity",
     metric:
-      "Exact numerical verification between offline training artifacts and Python/NumPy edge runtime",
-    target: "≤ 1.14e-12",
+      "Exact numerical verification across 1,387/1,387 records between MATLAB reference and Raspberry Pi 5 NumPy runtime",
+    target: "1.14×10⁻¹² EFC",
     track: "Both",
   },
   {
-    criterion: "On-device Raspberry Pi 5 latency",
-    metric: "End-to-end runtime and RSS memory measured directly on Raspberry Pi 5 hardware",
-    target: `≤ ${RESPONSE_TIME_TARGET_S} s (Pending)`,
+    criterion: "On-device Raspberry Pi 5 latency & heap",
+    metric:
+      "TREND-W 1.17 ms/discharge (735 B); Fault-ID v4 0.302–0.913 ms/reading, ≤ 1.42 MB heap (30.9 ms worst-case alarm+RF)",
+    target: `Measured (≪ ${RESPONSE_TIME_TARGET_S} s)`,
     track: "Both",
   },
 ];
@@ -242,12 +244,12 @@ export function DatasetsView() {
           </div>
           <div className="grid grid-cols-2 gap-2.5">
             <div className="rounded-inner bg-lime p-4 text-on-lime">
-              <p className="text-xs font-semibold">NumPy Parity</p>
-              <p className="num mt-1 text-xl font-bold">≤ 1.14e-12</p>
+              <p className="text-xs font-semibold">Cross-ISA Parity</p>
+              <p className="num mt-1 text-lg font-bold">1,387/1,387</p>
             </div>
             <div className="rounded-inner bg-ink-muted p-4">
-              <p className="text-xs font-semibold text-on-ink-muted">Pi 5 Target</p>
-              <p className="num mt-1 text-xl font-bold">≤ {RESPONSE_TIME_TARGET_S} s</p>
+              <p className="text-xs font-semibold text-on-ink-muted">Pi 5 TREND-W</p>
+              <p className="num mt-1 text-lg font-bold">1.17 ms</p>
             </div>
           </div>
         </div>
@@ -273,6 +275,8 @@ export function DatasetsView() {
           </ol>
         </Panel>
       </section>
+
+      <ValidationRigor contained={false} />
     </div>
   );
 }

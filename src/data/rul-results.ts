@@ -25,18 +25,19 @@ export interface Samsung25rRow {
 /**
  * Samsung INR18650-25R Dataset 3 (Jeong 2025, Mendeley DOI 10.17632/npjy7vdgky.1).
  * 28 cells, leave-one-cell-out (same lab, same usage), 1,849 rows where all systems answer.
- * All 4 learned models beat baseline on 28/28 cells (Wilcoxon p = 3.8e-6).
+ * 5-seed ANN achieves 21.91 ± 0.83 EFC (single-run 23.08 EFC) vs. 90.31 EFC BASE,
+ * winning 28/28 cells (exact Wilcoxon p = 7.45e-9) and cutting median EOL error 8.16% -> 3.68%.
  */
 export const SAMSUNG_25R_RESULTS: Samsung25rRow[] = [
   {
-    model: "ANN (MLP)",
+    model: "ANN (MLP · 5-Seed / Single)",
     kind: "Learned",
-    maeEfc: 23.1,
+    maeEfc: 21.91,
     biasEfc: -6.5,
     r2: 0.89,
     modelSize: "4 kB",
-    desktopLatencyMs: "0.013 ms",
-    note: "Lowest MAE & smallest edge footprint",
+    desktopLatencyMs: "0.016 ms (Pi 5)",
+    note: "21.91 ± 0.83 EFC (5-seed; 23.08 single-run) · EOL error 8.16% → 3.68%",
     highlight: true,
   },
   {
@@ -72,12 +73,12 @@ export const SAMSUNG_25R_RESULTS: Samsung25rRow[] = [
   {
     model: "Linear Baseline (BASE)",
     kind: "Baseline",
-    maeEfc: 90.3,
+    maeEfc: 90.31,
     biasEfc: 51.0,
     r2: null,
     modelSize: "< 1 kB",
     desktopLatencyMs: "< 0.01 ms",
-    note: "Dangerous +51.0 EFC optimistic bias",
+    note: "Dangerous +51.0 EFC optimistic bias (median EOL error 8.16%)",
   },
   {
     model: "TREND-W (W = 10 EFC)",
@@ -85,9 +86,9 @@ export const SAMSUNG_25R_RESULTS: Samsung25rRow[] = [
     maeEfc: 127.9,
     biasEfc: -119.1,
     r2: null,
-    modelSize: "< 1 kB",
-    desktopLatencyMs: "1.60 ms",
-    note: "Own-trend trailing window (deployed fallback for cross-lab safety)",
+    modelSize: "735 B",
+    desktopLatencyMs: "1.17 ms (Pi 5)",
+    note: "Own-trend trailing window (deployed fallback: 15.76 vs. 46.27 EFC on NASA)",
   },
 ];
 
@@ -96,14 +97,17 @@ export const SAMSUNG_25R_META = {
   doi: "10.17632/npjy7vdgky.1",
   cells: 28,
   rowsEvaluated: 1849,
-  winRate: "28 / 28 cells beat baseline",
-  pValue: "p = 3.8 × 10⁻⁶ (Wilcoxon signed-rank)",
+  fiveSeedAnnMae: "21.91 ± 0.83 EFC",
+  singleRunAnnMae: "23.08 EFC",
+  baselineMae: "90.31 EFC",
+  medianEolReduction: "8.16% → 3.68%",
+  winRate: "28 / 28 cells beat BASE",
+  pValue: "p = 7.45 × 10⁻⁹ (exact Wilcoxon signed-rank)",
   limits: [
-    "Same-lab, same-protocol validation only — not a live test on our physical test-station cell.",
-    "Learned models still over-predict remaining life on certain cells (worst over-prediction: +49.5 EFC).",
-    "Prediction errors are larger early in a cell's life before degradation slope stabilizes.",
-    "74-cell multi-group ML (18.9 vs 107.9 EFC) was intentionally NOT deployed because its label-shuffle control test failed (ratio 0.844 vs required ≥ 1.10).",
-    "Raspberry Pi 5 hardware timing was measured on 2026-11-25 (TREND-W 1.165 ms/discharge; ANN 0.016 ms, SVR 0.066 ms, RF 2.771 ms), while validation on physical rig discharges remains pending.",
+    "Same-lab, same-protocol validation only — not yet validated on physical endurance cycles from our test-station cell.",
+    "Learned models still over-predict remaining life on certain cells (worst over-prediction: +49.5 EFC) and show larger early-life errors before slope stabilizes.",
+    "Pre-registered Scenario A negative control: 74-cell multi-group ML failed the cross-cell label shuffle test (ratio 0.844 < 1.10) and was intentionally withheld.",
+    "146-cell cross-lab LODO Random Forest collapsed to 151.8 EFC (vs. 73.2 EFC baseline), confirming why deployed edge RUL stays TREND-W (735 B, 1.17 ms/discharge, 1,387/1,387 exact parity within 1.14×10⁻¹² EFC).",
   ],
 } as const;
 
@@ -185,14 +189,14 @@ export const CROSS_LAB_FINDINGS = [
     text: "Across NASA cells at the same ~93% SOH, true remaining life ranged from 20 to 92 cycles because fade rates vary up to 6×. Relative voltage-timing features read SOH within 0.50 pp (0.97 pp even on unseen campaign B0036), but direct RUL fails on B0036 (−77.6 cycles).",
   },
   {
-    title: "Cross-lab ML RUL failed; deployed edge RUL is TREND-W",
-    metric: "151.8 vs 73.2 EFC (cross-lab RF) → 15.8 vs 46.3 EFC (TREND-W)",
-    text: "When trained on 146 pool cells (XJTU, Tongji/KIT, NASA RW, RWTH) and tested on NASA, RF degraded to 151.8 EFC vs 73.2 EFC baseline. The deployed edge forecaster therefore uses TREND-W (W = 10 EFC trailing own-capacity window: 15.8 vs 46.3 EFC on NASA, 1.60 ms desktop latency) with explicit refusal codes.",
+    title: "Cross-lab ML RUL collapsed; deployed edge RUL is TREND-W",
+    metric: "151.8 vs 73.2 EFC (cross-lab RF) → 46.27 → 15.76 EFC (−65.9% TREND-W)",
+    text: "When trained on 146 pool cells (XJTU, Tongji/KIT, NASA RW, RWTH) and tested on NASA, RF degraded to 151.8 EFC vs. 73.2 EFC baseline. The deployed edge forecaster therefore uses TREND-W (735 B, 1.17 ms/discharge on RPi 5, 1,387/1,387 exact cross-ISA parity within 1.14×10⁻¹² EFC, NASA LOBO MAE 46.27 → 15.76 EFC, −65.9%) with explicit refusal codes.",
   },
   {
     title: "Matched-cohort ML works when cell type & protocol align",
-    metric: "23.1 EFC ANN vs 90.3 EFC Baseline (28/28 cells)",
-    text: "Inside the 28-cell Samsung INR18650-25R cohort, all four learned models decisively beat the linear baseline (p = 3.8×10⁻⁶). Meanwhile, a 74-cell multi-group ML run (18.9 vs 107.9 EFC) was rejected because its shuffle control test failed (0.844 vs ≥ 1.10).",
+    metric: "21.91 ± 0.83 EFC ANN vs 90.31 EFC BASE (28/28 · p = 7.45×10⁻⁹)",
+    text: "Inside the 28-cell Samsung INR18650-25R cohort, 5-seed ANN reaches 21.91 ± 0.83 EFC (23.08 single-run) vs. 90.31 BASE, winning 28/28 cells (exact Wilcoxon p = 7.45×10⁻⁹) and cutting median EOL error from 8.16% to 3.68%. Meanwhile, Scenario A 74-cell ML was rejected because its cross-cell shuffle control failed (0.844 < 1.10).",
   },
 ] as const;
 
@@ -241,29 +245,28 @@ export const RISK_LEVELS = [
 
 export const EDGE_BENCHMARKS = [
   {
-    metric: "MATLAB-to-NumPy Numerical Parity",
-    rul: "≤ 1.14 × 10⁻¹² (verified)",
-    fault: "≤ 1.14 × 10⁻¹² (verified)",
+    metric: "Cross-ISA Numerical Parity (MATLAB → ARM64 NumPy)",
+    rul: "1,387 / 1,387 exact · max diff 1.14 × 10⁻¹² EFC",
+    fault: "Exact NumPy parity verified (≤ 1.14 × 10⁻¹²)",
   },
   {
-    metric: "Serialized Model Size (Desktop)",
-    rul: "ANN 4 kB · SVR 87 kB · RF 3.6 MB",
-    fault: "Pending final rig calibration",
+    metric: "Serialized Edge Model Footprint",
+    rul: "TREND-W 735 B · ANN 4 kB · SVR 87 kB · RF 3.6 MB",
+    fault: "Stage-0 + 1-RC EKF + CUSUM + RF (compact JSON)",
   },
   {
-    metric: "Desktop Inference Latency / Row",
-    rul: "ANN 0.013 ms · SVR 0.043 ms · RF 1.81 ms · TREND-W 1.60 ms",
-    fault: "Pending final rig calibration",
+    metric: "Raspberry Pi 5 (ARM64) Runtime Latency",
+    rul: "TREND-W 1.17 ms/discharge · ANN 0.016 ms · SVR 0.066 ms · RF 2.771 ms",
+    fault: "0.302–0.913 ms/reading · worst-case alarm + RF 30.9 ms",
   },
   {
-    metric: "Raspberry Pi 5 Runtime Latency",
-    rul: "TREND-W 1.165 ms/discharge · ANN 0.016 ms · SVR 0.066 ms · RF 2.771 ms (2026-11-25)",
-    fault:
-      "v3/v4 chain 0.30–0.93 ms/reading · isolation 22.5–30.4 ms (failed criterion; limitation)",
+    metric: "Raspberry Pi 5 Peak Memory Footprint",
+    rul: "ANN 29.9 MB · RF 35.2 MB · SVR 67.9 MB (RSS)",
+    fault: "≤ 1.42 MB Python heap (tracemalloc)",
   },
   {
-    metric: "Raspberry Pi 5 Peak RSS Memory",
-    rul: "ANN 29.9 MB · RF 35.2 MB · SVR 67.9 MB",
-    fault: "0.38–1.44 MB peak Python memory",
+    metric: "Deployment Readiness & Boundary",
+    rul: "TREND-W deployed live (NASA 46.27 → 15.76 EFC, −65.9%)",
+    fault: "99.3% SAM 25R · 89.7% ARTS 30Q · 85.1% CAT NCR (6.9–27.8% cross-cell FA)",
   },
 ] as const;

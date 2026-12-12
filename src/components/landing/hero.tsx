@@ -116,8 +116,8 @@ export function Hero() {
                   <ul className="absolute inset-x-3 bottom-3 flex flex-wrap gap-1.5">
                     {[
                       { icon: Zap, label: "INA219 · 28.6 mV" },
-                      { icon: Thermometer, label: "DS18B20 · 0.18 °C" },
-                      { icon: Thermometer, label: "DHT11 · 0.18 °C" },
+                      { icon: Thermometer, label: "DS18B20 · 0.175 °C" },
+                      { icon: Thermometer, label: "DHT11 · 0.177 °C" },
                     ].map((c) => (
                       <li
                         key={c.label}
@@ -182,7 +182,7 @@ export function Hero() {
           <Reveal delay={0.18}>
             <div className="mt-8 border-t border-on-ink/10 pt-6">
               <p className="mb-3 text-[11px] font-semibold tracking-wider text-on-ink-muted uppercase">
-                Verified Engineering Metrics · November 2026
+                Verified Engineering Metrics · IEEE-Format Preprint (2026)
               </p>
               <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 {HERO_KPIS.map((kpi) => (

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Brand } from "@/components/layout/brand";
 import { PLATFORM_NAV_ITEMS } from "@/lib/nav";
+import { PAPER_DOI_URL, PAPER_PDF_PATH } from "@/lib/seo";
 
 export function Footer() {
   return (
@@ -10,7 +11,7 @@ export function Footer() {
         <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-xl">
             <p className="text-[clamp(1.65rem,1.1rem+1.8vw,2.6rem)] leading-[1.06] font-bold tracking-[-0.035em] text-balance">
-              Inspect verified offline telemetry &amp; INA219 calibration data.
+              Inspect live Pi 5 telemetry, GUM calibration, &amp; our IEEE preprint.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Link
@@ -19,12 +20,22 @@ export function Footer() {
               >
                 Explore Dashboard <ArrowRight aria-hidden className="size-4" />
               </Link>
-              <Link
-                href="/calibration"
+              <a
+                href={PAPER_PDF_PATH}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="inline-flex h-11 items-center rounded-pill bg-ink-muted px-5 text-sm font-semibold text-on-ink transition-colors hover:bg-on-ink/15"
               >
-                Calibration Lab
-              </Link>
+                Read Paper (PDF)
+              </a>
+              <a
+                href={PAPER_DOI_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-11 items-center rounded-pill border border-on-ink/15 px-5 text-sm font-semibold text-on-ink-muted transition-colors hover:text-on-ink"
+              >
+                ResearchGate DOI
+              </a>
             </div>
           </div>
 

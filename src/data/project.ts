@@ -39,29 +39,29 @@ export interface HeroKpi {
 
 export const HERO_KPIS: HeroKpi[] = [
   {
-    value: "0.50 pp",
-    label: "Unseen-Cell SOH Error",
-    sublabel: "NASA LOBO · Random Forest",
+    value: "21.91 ± 0.83",
+    label: "Samsung 25R RUL MAE (EFC)",
+    sublabel: "5-Seed ANN vs. 90.31 BASE · 28/28 (p = 7.45×10⁻⁹)",
     href: "/models",
     accent: "lime",
   },
   {
-    value: "23.1 EFC",
-    label: "Matched 25R RUL MAE",
-    sublabel: "ANN vs. 90.3 EFC Baseline (p = 3.8×10⁻⁶)",
-    href: "/models",
+    value: "1.17 ms",
+    label: "TREND-W ARM64 Runtime",
+    sublabel: "735 B · 1,387/1,387 Parity (1.14×10⁻¹² EFC)",
+    href: "/rul",
   },
   {
-    value: "3 / 3 Sensors",
-    label: "100% Lab Calibrated",
-    sublabel: "1,022 Readings · 28.6 mV · 0.18 °C",
+    value: "63.1–89.3%",
+    label: "3 / 3 Sensor MAE Drop",
+    sublabel: "n = 929 Steady (1,022 Logged) · 4,678 L.E. Station",
     href: "/calibration",
   },
   {
-    value: "< 10⁻¹²",
-    label: "MATLAB-to-NumPy Parity",
-    sublabel: "Max Diff ≤ 1.14e-12 · Exact Edge Port",
-    href: "/models",
+    value: "99.3%",
+    label: "Fault Isolation (SAM 25R)",
+    sublabel: "0.302–0.913 ms/reading · ≤ 1.42 MB Heap",
+    href: "/fault-diagnosis",
   },
 ];
 
@@ -98,12 +98,18 @@ export const WORKFLOW_STAGES: WorkflowStage[] = [
     imageCaption: "Physical bench fixture · GW Instek PSU, 47 Ω load & Raspberry Pi 5",
     specs: [
       {
-        label: "Target / Mounted Cell",
-        value: "Samsung INR18650-25R (2.5 Ah) · EVE 26V mounted",
+        label: "Target Cell & BOM",
+        value: "Samsung INR18650-25R (2.5 Ah, 3.6 V) · 4,678 L.E. (≈ US$94) active BOM",
       },
       { label: "Charging Module", value: "TP4056 1.0 A CC-CV (0.4C slow charge)" },
-      { label: "Discharge Loads", value: "~1.8 Ω ageing load / 10 Ω health-check resistor" },
-      { label: "Hardware Protection", value: "4 A fuse + Relay & IRFZ44N MOSFET series interlock" },
+      {
+        label: "Discharge Loads",
+        value: "~1.8 Ω ageing load / 10 Ω health-check resistor (4,898 L.E. w/ 2 spares)",
+      },
+      {
+        label: "Hardware Protection",
+        value: "4 A fuse + Relay & IRFZ44N MOSFET series interlock (GPIO17)",
+      },
     ],
     details: [
       "LOW-trigger relay stays OFF on boot, blocking unintended load current before software starts.",
@@ -121,27 +127,27 @@ export const WORKFLOW_STAGES: WorkflowStage[] = [
     shortTitle: "Calibrated Sensing",
     title: "3 / 3 Calibrated Sensing Layer",
     summary:
-      "All 3 sensors verified across 1,022 lab readings: INA219 (28.6 mV), DS18B20 (0.18 °C), DHT11 (0.18 °C).",
+      "All 3 sensors verified across n = 929 steady readings (1,022 logged): 63.1–89.3% MAE reduction with formal GUM uncertainty budget.",
     status: "completed",
-    statusLabel: "3 / 3 Sensors Calibrated (1,022 Readings)",
+    statusLabel: "3 / 3 Sensors Calibrated (n = 929 Steady / 1,022 Logged)",
     imageKey: "labDs18b20_1",
     imageCaption: "Verified lab metrology · INA219, DS18B20 0 °C / 99.5 °C & DHT11 dry-air",
     specs: [
       {
         label: "INA219 (I²C 0x40)",
-        value: "n = 235 · V MAE 28.6 mV (R² 0.99995) · I MAE 1.42 mA",
+        value: "n = 235 · V 266.6 → 28.6 mV (−89.3%) · I 3.84 → 1.42 mA (−63.1%)",
       },
       {
         label: "DS18B20 (GPIO4)",
-        value: "n = 409 (323 eq.) · MAE 0.175 °C (R² 0.999974 · ±0.5 °C spec)",
+        value: "n = 323 eq. (409 logged) · 0.607 → 0.175 °C (−71.1%, τ = 38.5 s lag)",
       },
       {
-        label: "DHT11 (GPIO17)",
-        value: "n = 378 (371 valid) · MAE 0.177 °C · 38.7% RH (7 dropouts filtered)",
+        label: "DHT11 (GPIO22 Rig)",
+        value: "n = 371 valid (378 logged) · 0.867 → 0.177 °C (−79.6%, 7 dropouts gated)",
       },
       {
-        label: "Inline Pi 5 Equations",
-        value: "OLS & offset models applied prior to feature extraction",
+        label: "GUM & Bus Audit",
+        value: "U95 = 0.21–0.26 V (TUR < 1, GPD-3303D) · R_up ≈ 1.86 ± 0.36 Ω",
       },
     ],
     details: [
@@ -160,30 +166,36 @@ export const WORKFLOW_STAGES: WorkflowStage[] = [
     shortTitle: "Pi 5 Edge AI",
     title: "Raspberry Pi 5 Edge AI Engine",
     summary:
-      "Real-time safety stops and two strictly isolated NumPy inference tracks (parity < 10⁻¹²).",
-    status: "partially-evidenced",
-    statusLabel: "Parity Verified · Pi Timing Pending",
+      "Real-time safety stops and two strictly isolated ARM64 NumPy tracks (1,387/1,387 parity within 1.14×10⁻¹² EFC).",
+    status: "completed",
+    statusLabel: "Pi 5 Benchmarked · 1,387/1,387 Parity",
     imageKey: "curatedRpi5",
-    imageCaption: "Raspberry Pi 5 (4 GB) · Python/NumPy local inference node",
+    imageCaption: "Raspberry Pi 5 (4 GB, ARM64) · Python/NumPy local inference node",
     specs: [
-      { label: "Compute Node", value: "Raspberry Pi 5 (4 GB) · Python / NumPy inference" },
-      { label: "Software Safety Stops", value: "V < 3.0 V · T ≥ 55 °C · |I| > 2.6 A" },
       {
-        label: "Track 1 (Fault v4)",
-        value: "99.3% isolation · 64.1% det · 6.9% FA (below ≥80% / ≤5% bar)",
+        label: "Compute Node",
+        value: "Raspberry Pi 5 (4 GB, ARM64) · 4,678 L.E. (≈ US$94) station",
       },
       {
-        label: "Track 2 (SOH / RUL)",
-        value: "Voltage-timing SOH + TREND-W (W = 10 EFC) + refusal codes",
+        label: "Software Safety Stops",
+        value: "V < 3.0 V · T ≥ 55 °C · |I| > 2.6 A (Stage-0 guards)",
+      },
+      {
+        label: "Track B (Fault-ID v4)",
+        value: "0.302–0.913 ms/reading (≤ 1.42 MB heap, 30.9 ms worst-case) · 99.3% SAM 25R",
+      },
+      {
+        label: "Track A (TREND-W RUL)",
+        value: "735 B · 1.17 ms/discharge · NASA 46.27 → 15.76 EFC (−65.9%) + refusal codes",
       },
     ],
     details: [
-      "Track 1 and Track 2 never share labels, training splits, or evaluation metrics.",
+      "Track A (RUL) and Track B (Fault-ID) never share labels, training splits, or evaluation metrics.",
       "Honest refusal codes (HISTORY, TREND, TEMP, RANGE) prevent guessing on fresh or out-of-range cells.",
-      "MATLAB-to-NumPy port verified within ≤ 1.14e-12; on-hardware Pi 5 latency profiling next.",
+      "Measured on Raspberry Pi 5: 1,387/1,387 exact cross-ISA parity (1.14×10⁻¹² EFC), 1.17 ms TREND-W, and 0.302–0.913 ms/reading Fault-ID.",
     ],
     safetyOrNote:
-      "Deployed edge RUL stays TREND-W (15.8 vs 46.3 EFC on NASA) because cross-lab ML failed across unseen protocols.",
+      "Deployed edge RUL stays TREND-W (46.27 → 15.76 EFC on NASA) because 146-cell cross-lab RF collapsed to 151.8 EFC.",
     href: "/models",
     hrefLabel: "Review Model Benchmarks",
   },
@@ -195,11 +207,11 @@ export const WORKFLOW_STAGES: WorkflowStage[] = [
     summary:
       "Time-series TablesDB persistence, operator risk alerts, and sensor calibration audit trail.",
     status: "completed",
-    statusLabel: "Live Backend · Awaiting Rig Ingestion",
+    statusLabel: "Live Backend · Appwrite Cloud Active",
     imageKey: "labDht11_2",
     imageCaption: "Live PiCalib paired telemetry capture · 290 logged samples on Pi 5",
     specs: [
-      { label: "Database", value: "Appwrite TablesDB (battery_pdm · 5 separated tables)" },
+      { label: "Database", value: "Appwrite TablesDB (battery_pdm · 6 separated tables)" },
       { label: "Risk Alerts", value: "OK (≥ 90%) · WATCH (85–90%) · REPLACE-SOON (< 85%)" },
       {
         label: "Telemetry Stream",
@@ -232,43 +244,43 @@ export interface ReadinessItem {
 
 export const SYSTEM_READINESS: ReadinessItem[] = [
   {
-    area: "3 / 3 Sensor Laboratory Calibration",
+    area: "3 / 3 Sensor Laboratory Calibration & GUM Budget",
     tier: "verified",
     tierLabel: "Verified",
     summary:
-      "All 3 rig sensors calibrated across 1,022 readings: INA219 (n=235, 28.6 mV / 1.42 mA), DS18B20 (n=409, 0.175 °C), and DHT11 (n=378, 0.177 °C, 38.7% RH).",
-    metric: "3 / 3 Complete · 1,022 Readings",
+      "n = 929 steady readings (1,022 logged): INA219 V −89.3% (28.6 mV) / I −63.1% (1.42 mA), DS18B20 −71.1% (0.175 °C, τ = 38.5 s), DHT11 −79.6% (0.177 °C, 7 dropouts gated). GUM U95 = 0.21–0.26 V (TUR < 1), R_up ≈ 1.86 ± 0.36 Ω.",
+    metric: "63.1–89.3% MAE Drop · 4,678 L.E. BOM",
   },
   {
-    area: "MATLAB-to-NumPy Edge Parity",
+    area: "ARM64 Pi 5 Runtime & Cross-ISA Parity",
     tier: "verified",
     tierLabel: "Verified",
     summary:
-      "Exact numerical port of SOH, RUL TREND-W, and Fault Track v4 inference pipelines to lightweight Python/NumPy.",
-    metric: "Max diff ≤ 1.14e-12 (< 10⁻¹²)",
+      "Measured on Raspberry Pi 5 (4 GB, ARM64): TREND-W 735 B at 1.17 ms/discharge with 1,387/1,387 exact parity (1.14×10⁻¹² EFC); Fault-ID v4 0.302–0.913 ms/reading, ≤ 1.42 MB heap (30.9 ms worst-case alarm+RF).",
+    metric: "1.17 ms TREND-W · 1,387/1,387 Parity",
   },
   {
-    area: "Offline SOH & RUL Benchmarks",
+    area: "Offline Track A SOH & RUL Benchmarks",
     tier: "verified",
     tierLabel: "Verified",
     summary:
-      "NASA LOBO SOH (0.50 pp RF), deployed TREND-W (15.8 vs 46.3 EFC), and 28-cell Samsung 25R LOCO proof (ANN 23.1 / RF 24.6 vs 90.3 EFC).",
-    metric: "23.1 EFC vs 90.3 baseline (p = 3.8×10⁻⁶)",
+      "NASA LOBO TREND-W MAE 46.27 → 15.76 EFC (−65.9%); Samsung 25R 28-cell LOCO ANN 21.91 ± 0.83 EFC (5-seed; 23.08 single-run) vs. 90.31 BASE, winning 28/28 cells (p = 7.45×10⁻⁹), median EOL error 8.16% → 3.68%.",
+    metric: "21.91 ± 0.83 EFC · p = 7.45×10⁻⁹",
   },
   {
-    area: "Fault Diagnosis Progression (v1 → v4)",
+    area: "Track B Fault-ID v4 & E-CUI Offline Study",
     tier: "verified",
     tierLabel: "Verified Offline",
     summary:
-      "4 pre-registered rounds across 24,988 held-out twins. Primary Samsung 25R reaches 99.3% fault-type isolation, 64.1% detection, and 6.9% FA (below ≥80% / ≤5% bar).",
-    metric: "99.3% isolation · 64.1% det · 6.9% FA",
+      "Amendment A1 clean alarms 100% → 0% (CAT NCR) and 53.7% → 5.6% (ARTS 30Q); conditional isolation 99.3% (SAM 25R), 89.7% (ARTS 30Q), 85.1% (CAT NCR); E-CUI 92.9–98.0% (10–100 Ω, credible < 200 Ω).",
+    metric: "99.3% / 89.7% / 85.1% Isolation",
   },
   {
     area: "Samsung 25R Rig Endurance Cycling",
     tier: "in-progress",
     tierLabel: "In Progress",
     summary:
-      "All 3 sensors are calibrated and ready; next step is running ≥ 14 clean baseline cycles on Samsung INR18650-25R cells and streaming into Appwrite.",
+      "Live calibrated Appwrite telemetry is active on rpi5-rig-01; next milestone is logging ≥ 14 full Samsung INR18650-25R endurance cycles on the physical rig.",
     metric: "Target ≥ 14 clean runs",
   },
   {
@@ -276,23 +288,23 @@ export const SYSTEM_READINESS: ReadinessItem[] = [
     tier: "in-progress",
     tierLabel: "In Progress",
     summary:
-      "Tune per-cell 1-RC & thermal residual CUSUM thresholds on rig data to close the Fault v4 gap (64.1% det / 6.9% FA → ≥ 80% / ≤ 5%).",
-    metric: "Target ≥ 80% det / ≤ 5% FA",
+      "Close the cross-cell CUSUM clean-run false-alarm gap (6.9–27.8% FA; 6.9% on SAM 25R) down to ≤ 5% FA via per-cell tuning on ≥ 14 clean rig cycles.",
+    metric: "6.9–27.8% FA → Target ≤ 5%",
   },
   {
-    area: "Raspberry Pi 5 Runtime & Memory Benchmarks",
+    area: "Stage S2 Soldered Bus & Reference Metrology",
     tier: "next",
     tierLabel: "Next Milestone",
     summary:
-      "Profile real end-to-end execution latency, throughput, and RSS memory footprint directly on Raspberry Pi 5 hardware (not measured yet).",
-    metric: "Target ≤ 2.0 s per window",
+      "Eliminate breadboard upstream resistance (R_up ≈ 1.86 ± 0.36 Ω) with Kelvin sensing and re-verify under a higher-grade reference instrument (TUR ≥ 4).",
+    metric: "TUR < 1 → Target TUR ≥ 4",
   },
   {
     area: "Multi-Cell Industrial String Expansion",
     tier: "next",
     tierLabel: "Next Milestone",
     summary:
-      "Scale from the calibrated single-cell 18650 prototype to multiplexed UPS racks and containerized BESS battery modules.",
+      "Scale from the 4,678 L.E. (≈ US$94) single-cell 18650 prototype to multiplexed UPS racks and containerized BESS battery modules.",
     metric: "Stage S2 → S3 Pilot",
   },
 ];
@@ -313,11 +325,11 @@ export const INDUSTRIAL_GALLERY: IndustrialGalleryItem[] = [
     key: "pi5",
     category: "Edge Compute",
     title: "Raspberry Pi 5 Edge Compute Node",
-    spec: "4 GB RAM · Python / NumPy · Parity < 10⁻¹²",
+    spec: "4 GB ARM64 · 4,678 L.E. (≈ $94) · 1,387/1,387 Parity",
     description:
-      "Runs calibrated telemetry acquisition, Stage-0 safety stops, and isolated Track 1 / Track 2 inference locally without cloud dependence.",
+      "Runs calibrated telemetry, 735 B TREND-W (1.17 ms/discharge), and 1 Hz Fault-ID v4 (0.302–0.913 ms/reading, ≤ 1.42 MB heap) locally without cloud dependence.",
     imageKey: "curatedRpi5",
-    highlights: ["4 kB ANN / 87 kB SVR", "Offline-first reliability"],
+    highlights: ["1.17 ms TREND-W", "≤ 1.42 MB Fault-ID heap"],
     wide: true,
   },
   {
@@ -326,18 +338,18 @@ export const INDUSTRIAL_GALLERY: IndustrialGalleryItem[] = [
     title: "Samsung INR18650-25R Lithium-Ion Cells",
     spec: "2.5 Ah · 3.6 V Nominal · 28-Cell LOCO Proof",
     description:
-      "Matched 28-cell LOCO RUL benchmark (23.1 EFC ANN / 24.6 EFC RF vs 90.3 baseline) and physical single-cell station with 4 A fuse protection.",
+      "Matched 28-cell LOCO RUL benchmark: 5-seed ANN 21.91 ± 0.83 EFC (23.08 single-run) vs. 90.31 BASE (p = 7.45×10⁻⁹), cutting median EOL error from 8.16% to 3.68%.",
     imageKey: "curatedSamsung25r",
-    highlights: ["28/28 cells beat baseline", "TP4056 0.4C safe charge"],
+    highlights: ["28/28 cells beat baseline", "EOL error 8.16% → 3.68%"],
     wide: true,
   },
   {
     key: "instrumentation",
     category: "3 / 3 Calibrated Bench",
-    title: "Verified Sensing & Lab Metrology",
-    spec: "1,022 Lab Samples · 3 / 3 Sensors Verified",
+    title: "GUM-Audited Sensing & Lab Metrology",
+    spec: "n = 929 Steady (1,022 Logged) · −63.1% to −89.3% MAE",
     description:
-      "INA219 (28.6 mV / 1.42 mA), DS18B20 (0.175 °C, R² = 0.999974), and DHT11 (0.177 °C, 38.7% RH) calibrated with inline Pi 5 correction.",
+      "INA219 (28.6 mV / 1.42 mA), DS18B20 (0.175 °C, τ = 38.5 s), and DHT11 (0.177 °C, 7 dropouts gated) with GUM U95 = 0.21–0.26 V and R_up ≈ 1.86 ± 0.36 Ω.",
     imageKey: "labDht11_2",
     highlights: ["3 PDF lab reports", "9 authentic bench photos"],
   },

@@ -76,40 +76,43 @@ export function FaultView() {
                 tone="dark"
               />
               <span className="num rounded-pill bg-ink-muted px-3 py-1 text-xs font-semibold text-lime">
-                24,988 Held-Out Twins · Parity &lt; 10⁻¹²
+                0.302–0.913 ms/reading · ≤ 1.42 MB Heap · 30.9 ms Worst-Case
               </span>
             </div>
             <h2 id="fault-v4-summary" className="mt-3 text-xl font-bold tracking-tight sm:text-2xl">
-              Primary Samsung 25R Cohort: 99.3% Isolation, Pending On-Cell CUSUM Tuning
+              Conditional Isolation up to 99.3% (SAM 25R), Pending On-Cell CUSUM Tuning
             </h2>
             <p className="mt-2 text-xs leading-relaxed text-on-ink-muted sm:text-sm">
-              Once an anomaly triggers, the physics-residual classifier isolates fault type with
-              99.3% balanced accuracy on Samsung 25R. However, overall detection (64.1%) and false
-              alarms (6.9%) remain honestly below our ≥ 80% / ≤ 5% deployment bar until per-cell
-              CUSUM thresholds are calibrated on ≥ 14 clean rig cycles.
+              Stage-0 Amendment A1 cut clean alarms from 100% → 0% (CAT NCR) and 53.7% → 5.6% (ARTS
+              30Q). Once triggered, conditional isolation reaches 99.3% (SAM 25R 2-class), 89.7%
+              (ARTS 30Q 3-class), and 85.1% (CAT NCR 3-class). Cross-cell CUSUM clean-run FA
+              (6.9–27.8%; 6.9% on 25R) remains above the ≤ 5% ceiling until tuned on ≥ 14 clean rig
+              cycles.
             </p>
           </div>
 
           <dl className="grid shrink-0 grid-cols-2 gap-2.5 sm:grid-cols-4">
             <div className="rounded-inner bg-lime p-3.5 text-on-lime">
-              <dt className="text-[11px] font-semibold text-on-lime/75">Fault Isolation (25R)</dt>
+              <dt className="text-[11px] font-semibold text-on-lime/75">SAM 25R (2-Class)</dt>
               <dd className="num mt-1 text-2xl leading-none font-bold">99.3%</dd>
-              <dd className="mt-1 text-[11px] font-medium text-on-lime/80">Balanced Acc.</dd>
+              <dd className="num mt-1 text-[11px] font-medium text-on-lime/80">
+                30Q 89.7% · NCR 85.1%
+              </dd>
             </div>
             <div className="rounded-inner bg-ink-muted p-3.5">
-              <dt className="text-[11px] font-semibold text-on-ink-muted">Detection Rate</dt>
-              <dd className="num mt-1 text-2xl leading-none font-bold text-warn">64.1%</dd>
-              <dd className="mt-1 text-[11px] text-on-ink-muted">Target ≥ 80%</dd>
+              <dt className="text-[11px] font-semibold text-on-ink-muted">Pi 5 Runtime</dt>
+              <dd className="num mt-1 text-lg leading-none font-bold text-lime">0.30–0.91 ms</dd>
+              <dd className="num mt-1 text-[11px] text-on-ink-muted">≤ 1.42 MB · 30.9 ms max</dd>
             </div>
             <div className="rounded-inner bg-ink-muted p-3.5">
-              <dt className="text-[11px] font-semibold text-on-ink-muted">False Alarms</dt>
-              <dd className="num mt-1 text-2xl leading-none font-bold text-warn">6.9%</dd>
-              <dd className="mt-1 text-[11px] text-on-ink-muted">Target ≤ 5%</dd>
+              <dt className="text-[11px] font-semibold text-on-ink-muted">Cross-Cell FA</dt>
+              <dd className="num mt-1 text-xl leading-none font-bold text-warn">6.9–27.8%</dd>
+              <dd className="mt-1 text-[11px] text-on-ink-muted">Target ≤ 5% on-cell</dd>
             </div>
             <div className="rounded-inner bg-ink-muted p-3.5">
-              <dt className="text-[11px] font-semibold text-on-ink-muted">NumPy Parity</dt>
-              <dd className="num mt-1 text-2xl leading-none font-bold text-lime">&lt; 10⁻¹²</dd>
-              <dd className="mt-1 text-[11px] text-on-ink-muted">≤ 1.14e-12 max</dd>
+              <dt className="text-[11px] font-semibold text-on-ink-muted">E-CUI (10–100 Ω)</dt>
+              <dd className="num mt-1 text-xl leading-none font-bold text-lime">92.9–98.0%</dd>
+              <dd className="num mt-1 text-[11px] text-on-ink-muted">Credible &lt; 200 Ω</dd>
             </div>
           </dl>
         </div>

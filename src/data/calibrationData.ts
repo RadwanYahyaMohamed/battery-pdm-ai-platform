@@ -103,9 +103,22 @@ export interface Dht11Window {
 export const CALIBRATION_SUMMARY = {
   calibratedCount: 3,
   totalSensors: 3,
+  steadyReadings: 929,
   totalLoggedReadings: 1022,
-  breakdownLabel: "235 INA219 + 409 DS18B20 + 378 DHT11",
+  maeDropRange: "63.1–89.3%",
+  breakdownLabel: "235 INA219 + 323 DS18B20 eq. (409 logged) + 371 DHT11 valid (378 logged)",
   datesLabel: "22–23 Nov 2026",
+  stationBomActive: "4,678 L.E. (≈ US$94)",
+  stationBomWithSpares: "4,898 L.E. (with 2 spare cells)",
+} as const;
+
+export const GUM_BUDGET = {
+  u95VoltageRange: "0.21–0.26 V",
+  distribution: "Exact rectangular–Gaussian convolution",
+  turStatus: "TUR < 1 under GW Instek GPD-3303D bench supply (0.1 V / 10 mA step)",
+  upstreamResistance: "R_up ≈ 1.86 ± 0.36 Ω (breadboard jumper & contact resistance)",
+  ds18b20ThermalLag: "τ = 38.5 s probe-sheath thermal time constant",
+  dht11GatedDropouts: "7 / 378 transient 0.0 °C dropouts gated (98.15% valid)",
 } as const;
 
 export const UNIFIED_CALIBRATION_TABLE: UnifiedCalibrationRow[] = [
@@ -117,7 +130,7 @@ export const UNIFIED_CALIBRATION_TABLE: UnifiedCalibrationRow[] = [
     samplesLabel: "235 (5 plateaus · 1.9–12.1 V)",
     correctionEquation: "V_corr = 1.0380·V_raw − 0.0101 V",
     fitMetric: "R² = 0.99995",
-    maeReduction: "266.6 mV → 28.6 mV",
+    maeReduction: "266.6 → 28.6 mV (−89.3%)",
     datasheetTolerance: "±0.5% IC (±60 mV @ 12 V)",
     dateCompleted: "22 Nov 2026",
     reportHref: "/reports/INA219_Calibration_Report.pdf",
@@ -130,7 +143,7 @@ export const UNIFIED_CALIBRATION_TABLE: UnifiedCalibrationRow[] = [
     samplesLabel: "235 (5 plateaus · 30–240 mA)",
     correctionEquation: "I_corr = 1.0460·I_raw − 9.16 mA",
     fitMetric: "R² = 0.99958",
-    maeReduction: "3.84 mA → 1.42 mA",
+    maeReduction: "3.84 → 1.42 mA (−63.1%)",
     datasheetTolerance: "±0.5% IC (10 mA PSU step)",
     dateCompleted: "22 Nov 2026",
     reportHref: "/reports/INA219_Calibration_Report.pdf",
@@ -143,7 +156,7 @@ export const UNIFIED_CALIBRATION_TABLE: UnifiedCalibrationRow[] = [
     samplesLabel: "409 logged (323 eq. · 52 CAL_PT)",
     correctionEquation: "T_corr = 1.01230·T_raw − 0.6251 °C",
     fitMetric: "R² = 0.999974",
-    maeReduction: "0.607 °C → 0.175 °C",
+    maeReduction: "0.607 → 0.175 °C (−71.1%)",
     datasheetTolerance: "±0.5 °C (−10 to +85 °C)",
     dateCompleted: "23 Nov 2026",
     reportHref: "/reports/DS18B20_Calibration_Report.pdf",
@@ -152,11 +165,11 @@ export const UNIFIED_CALIBRATION_TABLE: UnifiedCalibrationRow[] = [
     id: "dht11-t",
     sensorKey: "dht11",
     channel: "DHT11 · Ambient Temp & RH",
-    bus: "GPIO17 (libgpiod2)",
-    samplesLabel: "378 logged (371 valid · 15 CAL_PT)",
+    bus: "GPIO22 live rig (GPIO17 bench cal.)",
+    samplesLabel: "371 valid (378 logged · 7 gated)",
     correctionEquation: "T_corr = T_dht_raw − 0.87 °C",
     fitMetric: "1-pt offset (38.7% RH)",
-    maeReduction: "0.867 °C → 0.177 °C",
+    maeReduction: "0.867 → 0.177 °C (−79.6%)",
     datasheetTolerance: "±2.0 °C / ±5% RH",
     dateCompleted: "23 Nov 2026",
     reportHref: "/reports/DHT11_Calibration_Report.pdf",
@@ -318,9 +331,9 @@ export const INA219_CALIBRATION = {
     nominalBand: "47 Ω ± 5% (44.65–49.35 Ω)",
     artifacts: [
       {
-        title: "Proportional −3.66% bus voltage bias",
+        title: "Proportional −3.66% bus voltage bias & R_up ≈ 1.86 ± 0.36 Ω",
         explanation:
-          "Stems from breadboard jumper and contact resistance (R_leads ≈ 1.6 Ω) plus the 0.1 Ω shunt drop between the bench PSU terminals and INA219 VIN−. Software linear correction cuts voltage MAE from 266.6 mV to 28.6 mV.",
+          "Stems from breadboard upstream jumper/contact resistance (R_up ≈ 1.86 ± 0.36 Ω) plus the 0.1 Ω shunt drop between the GW Instek GPD-3303D terminals and INA219 VIN−. Software linear correction cuts voltage MAE by 89.3% (266.6 → 28.6 mV), while formal GUM analysis bounds U95 = 0.21–0.26 V (TUR < 1).",
       },
       {
         title: "P1 +8.09 mA current offset (PSU quantization)",
@@ -430,7 +443,7 @@ export const DS18B20_CALIBRATION = {
     {
       title: "Upper span roll-off (−0.33 to −0.98 °C at 99.5–99.8 °C)",
       explanation:
-        "Above the IC's ±0.5 °C rated −10 to +85 °C band, natural high-temperature gain roll-off (~1.25%) and convective surface cooling cause slight under-reading. Two-point OLS scaling corrects zero and span simultaneously, bringing steady-state MAE from 0.607 °C down to 0.175 °C (CAL_PT MAE 0.156 °C).",
+        "Above the IC's ±0.5 °C rated −10 to +85 °C band, natural high-temperature gain roll-off (~1.25%), convective cooling, and probe-sheath thermal lag (τ = 38.5 s) affect transient readings. Two-point OLS scaling cuts steady-state MAE by 71.1% from 0.607 °C down to 0.175 °C (CAL_PT MAE 0.156 °C).",
     },
   ],
 } as const;

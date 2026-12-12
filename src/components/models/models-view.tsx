@@ -60,7 +60,7 @@ const samsungColumns: Column<Samsung25rRow>[] = [
     key: "mae",
     header: "MAE (EFC)",
     align: "right",
-    cell: (r) => <span className="num font-semibold">{r.maeEfc.toFixed(1)}</span>,
+    cell: (r) => <span className="num font-semibold">{r.maeEfc.toFixed(2)}</span>,
   },
   {
     key: "bias",
@@ -182,15 +182,17 @@ export function ModelsView() {
               </div>
               <p className="mt-5 flex items-baseline gap-2">
                 <span className="num text-hero-metric leading-[0.85] font-extralight tracking-tighter">
-                  23.1
+                  21.91
                 </span>
-                <span className="text-xl font-medium">EFC</span>
+                <span className="num text-lg font-semibold">± 0.83 EFC</span>
               </p>
               <p className="mt-4 text-sm text-on-lime/85">
-                MAE across <strong>1,849 rows</strong> (28 held-out Samsung 25R cells, R² = 0.89, RF{" "}
-                <strong>24.6 EFC</strong>, 4 kB ANN, 0.013 ms desktop latency) versus{" "}
-                <strong>90.3 EFC</strong> linear baseline ({SAMSUNG_25R_META.winRate}, Wilcoxon p =
-                3.8×10⁻⁶).
+                5-seed ANN MAE across <strong>1,849 rows</strong> (single-run{" "}
+                <strong className="num">23.08 EFC</strong>, 28 held-out Samsung 25R cells, 4 kB
+                footprint, 0.016 ms on RPi 5) versus <strong className="num">90.31 EFC</strong>{" "}
+                BASE, winning <strong>28/28 cells</strong> (exact Wilcoxon{" "}
+                <strong className="num">p = 7.45×10⁻⁹</strong>) and cutting median EOL error{" "}
+                <strong className="num">8.16% → 3.68%</strong>.
               </p>
               <p className="mt-5">
                 <span className="inline-flex rounded-pill bg-ink px-3.5 py-2 text-xs font-semibold text-on-ink">
@@ -258,7 +260,8 @@ export function ModelsView() {
               <p className="mt-4 text-xs text-on-ink-muted">
                 MAE and bias (pred − true) in cycles across 5 LOBO folds. *B0036 comes from a
                 separate test campaign (−77.6 cycle bias), proving direct RUL does not transfer
-                across campaigns. Deployed TREND-W achieves 15.8 EFC vs 46.3 EFC baseline on NASA.
+                across campaigns. Deployed TREND-W (735 B, 1.17 ms) cuts NASA LOBO MAE from 46.27 →
+                15.76 EFC (−65.9%).
               </p>
             </Panel>
 
@@ -412,9 +415,9 @@ export function ModelsView() {
                 </div>
                 <div className="p-card">
                   <p className="text-lg font-bold">{ECUI_CASE_STUDY.code} · Cui et al.</p>
-                  <p className="num mt-2 text-2xl font-bold text-lime">0.93–0.98 BA</p>
+                  <p className="num mt-2 text-2xl font-bold text-lime">92.9–98.0% BA</p>
                   <p className="mt-1 text-xs text-on-ink-muted">
-                    10–100 Ω whole-cycle detection across 70 NCM cells.
+                    10–100 Ω emulated soft shorts across 70 NCM cells (credible &lt; 200 Ω).
                   </p>
                   <p className="mt-3 rounded-inner bg-ink-muted p-3 text-xs leading-relaxed text-on-ink/85">
                     {ECUI_CASE_STUDY.caveat}
@@ -482,7 +485,7 @@ export function ModelsView() {
               <div className="relative flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <Timer aria-hidden className="size-5" strokeWidth={1.6} />
-                  <p className="font-semibold">On-Device Latency Target</p>
+                  <p className="font-semibold">Measured Pi 5 ARM64 Runtime</p>
                 </div>
                 <div className="relative size-11 shrink-0 overflow-hidden rounded-full border-2 border-ink/20 bg-white">
                   <Image
@@ -496,14 +499,19 @@ export function ModelsView() {
               </div>
               <p className="flex items-baseline gap-2">
                 <span className="num text-hero-metric leading-[0.85] font-extralight tracking-tighter">
-                  ≤{RESPONSE_TIME_TARGET_S}
+                  1.17
                 </span>
-                <span className="text-xl">s</span>
+                <span className="text-xl font-medium">ms</span>
               </p>
               <p className="text-sm text-on-lime/80">
-                MATLAB-to-NumPy parity is verified within <strong>&lt; 10⁻¹²</strong> (≤ 1.14 ×
-                10⁻¹²). Direct Raspberry Pi 5 hardware timing and peak RSS memory remain{" "}
-                <strong>not measured yet</strong>.
+                Measured directly on Raspberry Pi 5 (4 GB, ARM64): <strong>TREND-W</strong> (735 B)
+                at <strong className="num">1.17 ms/discharge</strong> with{" "}
+                <strong className="num">1,387/1,387</strong> exact parity (
+                <span className="num">1.14×10⁻¹² EFC</span>), and <strong>Fault-ID v4</strong> at{" "}
+                <strong className="num">0.302–0.913 ms/reading</strong> (
+                <span className="num">≤ 1.42 MB</span> heap, <span className="num">30.9 ms</span>{" "}
+                worst-case alarm+RF) — orders of magnitude below the ≤ {RESPONSE_TIME_TARGET_S} s
+                target.
               </p>
             </div>
           </div>

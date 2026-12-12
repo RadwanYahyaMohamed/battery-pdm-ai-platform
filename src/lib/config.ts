@@ -4,7 +4,7 @@
  */
 export const appwriteConfig = {
   endpoint: process.env.NEXT_PUBLIC_APPWRITE_ENDPOINT || "https://fra.cloud.appwrite.io/v1",
-  projectId: process.env.NEXT_PUBLIC_APPWRITE_PROJECT_ID || "6ad3b32900096a76a144",
+  projectId: process.env.NEXT_PUBLIC_APPWRITE_PROJECT_ID || "6b1d72e10026240114ab",
   projectName: process.env.NEXT_PUBLIC_APPWRITE_PROJECT_NAME ?? "",
   /** Matches live Appwrite TablesDB schema in docs/appwrite-schema.md. */
   databaseId: "battery_pdm",

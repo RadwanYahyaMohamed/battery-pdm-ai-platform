@@ -88,7 +88,7 @@ export const REPLAY_PROFILES: ReplayDatasetProfile[] = [
     eolAh: 1.6,
     eolEfc: 75,
     forecasterSummary:
-      "Deployed TREND-W (W = 10 EFC) · NASA MAE 15.8 EFC vs 46.3 EFC linear baseline",
+      "Deployed TREND-W (735 B, 1.17 ms) · NASA LOBO MAE 46.27 → 15.76 EFC (−65.9%) · 1,387/1,387 parity",
     benchmarkNote:
       "Unseen-cell SOH error: 0.50 pp (RF LOBO). Early cycles correctly emit HISTORY or TREND refusal codes rather than guessing remaining life.",
     defaultIndex: 7,
@@ -314,9 +314,9 @@ export const REPLAY_PROFILES: ReplayDatasetProfile[] = [
     eolAh: 2.0,
     eolEfc: 620,
     forecasterSummary:
-      "Matched-cohort ANN 23.1 EFC (R² = 0.89, 4 kB) vs 90.3 EFC linear baseline · Deployed fallback: TREND-W",
+      "5-seed ANN 21.91 ± 0.83 EFC (23.08 single-run, 4 kB) vs. 90.31 EFC BASE · Deployed fallback: TREND-W (735 B, 1.17 ms)",
     benchmarkNote:
-      "Same-lab validation across 28 cells (1,849 rows, Wilcoxon p = 3.8e-6). Visible limits: worst over-prediction +49.5 EFC; larger errors early in cell life; not yet tested on physical rig cycles.",
+      "Same-lab validation across 28 cells (1,849 rows, 28/28 win, exact Wilcoxon p = 7.45×10⁻⁹, median EOL error 8.16% → 3.68%). Visible limits: worst over-prediction +49.5 EFC; larger errors early in cell life; not yet tested on physical rig cycles.",
     defaultIndex: 6,
     checkpoints: [
       {

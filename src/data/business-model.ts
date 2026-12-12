@@ -106,24 +106,24 @@ export const BMC: Record<BmcBlock["key"], BmcBlock> = {
             text: "V, I, T logging on Raspberry Pi 5 with hardware interlock and software stops",
           },
           {
-            lead: "Sensor metrology",
+            lead: "Sensor metrology & GUM budget",
             stage: "S1",
-            text: "INA219 verified (235 samples); DS18B20 ice-bath & DHT11 dry-air calibration in progress",
+            text: "3/3 sensors calibrated (n = 929 steady / 1,022 logged): 63.1–89.3% MAE drop; GUM U95 = 0.21–0.26 V (TUR < 1), R_up ≈ 1.86 ± 0.36 Ω",
           },
           {
             lead: "RUL & SOH prognostics",
             stage: "S1",
-            text: "NASA LOBO SOH + matched Samsung 25R LOCO proof + TREND-W own-trend edge forecaster",
+            text: "TREND-W (735 B, 1.17 ms, NASA 46.27 → 15.76 EFC, −65.9%) + Samsung 25R 28-cell LOCO ANN 21.91 ± 0.83 EFC (p = 7.45×10⁻⁹)",
           },
           {
-            lead: "Fault diagnosis (v1–v4)",
+            lead: "Fault diagnosis (v1–v4 & E-CUI)",
             stage: "S1",
-            text: "Stage-0 guards + 1-RC/thermal physics residuals + CUSUM calibration on ≥ 14 clean rig runs",
+            text: "0.302–0.913 ms/reading (≤ 1.42 MB heap); 99.3% SAM 25R / 89.7% ARTS 30Q / 85.1% CAT NCR isolation; per-cell CUSUM tuning next",
           },
           {
             lead: "Edge deployment",
             stage: "S1",
-            text: "NumPy edge parity verified (≤ 1.14e-12); on-device Pi 5 latency/memory profiling next",
+            text: "1,387/1,387 exact cross-ISA parity (1.14×10⁻¹² EFC) and full RPi 5 (4 GB, ARM64) runtime/memory benchmarks verified",
           },
           {
             lead: "IoT Platform",
@@ -175,10 +175,10 @@ export const BMC: Record<BmcBlock["key"], BmcBlock> = {
         ],
       },
       {
-        heading: "Demonstrated (verified offline & lab)",
+        heading: "Demonstrated (verified on ARM64 Pi 5 & lab bench)",
         status: "Demonstrated",
         paragraph:
-          "Unseen-cell SOH within 0.50 pp (NASA LOBO); matched 28-cell Samsung 25R RUL MAE 23.1 EFC (ANN) vs 90.3 EFC baseline (p = 3.8e-6); INA219 lab calibration R² = 0.99995 (n = 235); NumPy parity ≤ 1.14e-12.",
+          "4,678 L.E. (≈ US$94) RPi 5 station; 63.1–89.3% calibration MAE drop (n = 929 steady); TREND-W 735 B at 1.17 ms/discharge with 1,387/1,387 parity and NASA MAE 46.27 → 15.76 EFC (−65.9%); Samsung 25R 28-cell LOCO ANN 21.91 ± 0.83 EFC vs. 90.31 BASE (28/28, p = 7.45×10⁻⁹, EOL error 8.16% → 3.68%); Fault-ID v4 0.302–0.913 ms/reading and up to 99.3% isolation.",
       },
       {
         heading: "Expected (to verify in field pilots)",
@@ -311,8 +311,9 @@ export const BMC: Record<BmcBlock["key"], BmcBlock> = {
             text: "industrial-grade sensors, enclosures, multi-cell isolation, electrical safety certification",
           },
           {
-            lead: "Unit BOM",
-            text: "edge compute node, current/voltage/thermal sensing, harnessing",
+            lead: "Verified Prototype BOM",
+            stage: "S1",
+            text: "4,678 L.E. (≈ US$94) active RPi 5 (4 GB) station BOM (4,898 L.E. including 2 spare Samsung 25R cells)",
           },
           {
             lead: "Deployment",
@@ -338,7 +339,7 @@ export const BMC: Record<BmcBlock["key"], BmcBlock> = {
         items: [
           {
             lead: "Edge & sensing stack",
-            text: "Raspberry Pi 5 (4 GB), lab-calibrated INA219 (V/I), DS18B20 (cell T), DHT11 (ambient T), hardware relay + IRFZ44N interlock",
+            text: "Raspberry Pi 5 (4 GB, ARM64), 4,678 L.E. (≈ US$94) active BOM: GUM-audited INA219 (V/I), DS18B20 (cell T, τ = 38.5 s), DHT11 (ambient T, GPIO22), 4 A fuse + relay/MOSFET interlock",
           },
           {
             lead: "Verified models & benchmarks",
