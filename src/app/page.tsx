@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { LandingNav } from "@/components/landing/landing-nav";
 import { Hero } from "@/components/landing/hero";
 import { IndustrialChallenge } from "@/components/landing/industrial-challenge";
@@ -6,6 +7,12 @@ import { BenchmarksShowcase } from "@/components/landing/benchmarks-showcase";
 import { IndustrialGallery } from "@/components/landing/industrial-gallery";
 import { References } from "@/components/landing/references";
 import { Footer } from "@/components/landing/footer";
+
+export const metadata: Metadata = {
+  alternates: {
+    canonical: "/",
+  },
+};
 
 export default function Home() {
   return (

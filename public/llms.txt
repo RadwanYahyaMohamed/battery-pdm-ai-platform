@@ -1,0 +1,45 @@
+# PdM Engineer — Battery PdM AI Platform
+
+> A Predictive Maintenance System for Industrial Batteries Using Edge AI
+
+- **Canonical URL:** https://pdm.engineer
+- **Repository:** https://github.com/RadwanYahyaMohamed/battery-pdm-ai-platform
+- **Research Paper:** *Calibration-Audited Dual-Branch Edge Diagnostics for Lithium-Ion Battery Prognostics and Fault Isolation on ARM64 Hardware*
+- **Authors / Team:** Amr Mousa Abdel-Haii, Radwan Yahia Mohamed, Abdalrhman Mohamed Adel (Assiut STEM School, Group 14335)
+
+## Overview
+
+PdM Engineer is a low-cost, calibration-audited dual-branch Edge AI platform for industrial lithium-ion battery prognostics and fault isolation running on **Raspberry Pi 5 (ARM64)** hardware for **Samsung INR18650-25R** cells, paired with offline-resilient **Appwrite Cloud** telemetry and a live read-only **Next.js 16** engineering dashboard.
+
+## Hardware & GUM-Audited Calibration
+
+- **Edge Node:** Raspberry Pi 5 (ARM64) monitoring station with `INA219` (voltage & current), `DS18B20` (cell temperature), `DHT11` (ambient temperature), TP4056 CC-CV charger, resistive loads, and relay/MOSFET safety interlock.
+- **Metrological Calibration:** Inverse Ordinary Least Squares (OLS) calibration across all three sensors (`INA219`, `DS18B20`, `DHT11`, 1,022 logged readings) backed by a formal **GUM (Guide to the Expression of Uncertainty in Measurement)** uncertainty budget.
+
+## Dual-Branch Edge AI Architecture & Verified Metrics
+
+- **Track A — SOH & Remaining Useful Life (RUL) Estimation:**
+  - Refusal-guarded `TREND-W` own-trend forecaster (`735 B` footprint, **`1.17 ms/discharge`** on ARM64).
+  - **`1,387 / 1,387` cross-ISA parity** between desktop/MATLAB reference and ARM64 edge execution.
+  - Explicit refusal codes (`HISTORY`, `TREND`, `TEMP`, `RANGE`) to prevent unsafe extrapolation, plus relative voltage-timing SOH estimation and matched 28-cell Samsung INR18650-25R LOCO evaluation.
+- **Track B — 1 Hz Real-Time Fault-ID v4:**
+  - Deterministic Stage-0 safety rules + 1-RC Equivalent Circuit Model (ECM) / Extended Kalman Filter (EKF) + CUSUM residual detector + Random Forest fault classifier.
+  - Achieves up to **`99.3%` sensor-fault isolation** across 24,988 held-out twins.
+
+## Public Platform Routes
+
+- `https://pdm.engineer/` — Engineering overview, workflow diagram, benchmarks showcase, industrial applications, and technical references
+- `https://pdm.engineer/dashboard` — Telemetry & Prognostics Dashboard (Offline Dataset Replay & Live Edge Station standby)
+- `https://pdm.engineer/calibration` — Sensor Calibration Lab (INA219, DS18B20, DHT11 regression curves, error analysis, and PDF reports)
+- `https://pdm.engineer/fault-diagnosis` — Track B Fault Diagnosis (v1 → v4 progression, Stage-0 rules, live fault log)
+- `https://pdm.engineer/rul` — Track A SOH & RUL Prognostics (TREND-W architecture, refusal codes, capacity fade replay)
+- `https://pdm.engineer/models` — Model Evaluation & Benchmarks (cross-lab LODO, 28-cell LOCO, cross-ISA parity)
+- `https://pdm.engineer/datasets` — Datasets & Evaluation Protocol (Samsung 25R, NASA PCoE, Fault cohorts)
+- `https://pdm.engineer/business-model` — Industrial Commercialization & Roadmap (Stage S1 → S2 → S3)
+- `https://pdm.engineer/settings` — Cloud Connection Health, Hardware Spec & Image Credits
+
+## Calibration Lab Reports (PDF)
+
+- `https://pdm.engineer/reports/INA219_Calibration_Report.pdf`
+- `https://pdm.engineer/reports/DS18B20_Calibration_Report.pdf`
+- `https://pdm.engineer/reports/DHT11_Calibration_Report.pdf`

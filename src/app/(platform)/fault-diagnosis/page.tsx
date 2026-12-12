@@ -1,8 +1,13 @@
-import type { Metadata } from "next";
 import { PageHeader } from "@/components/layout/page-header";
 import { FaultView } from "@/components/fault/fault-view";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Fault Diagnosis" };
+export const metadata = buildPageMetadata({
+  title: "Real-Time Battery Fault Diagnosis",
+  description:
+    "1 Hz Fault-ID v4 combining 1-RC ECM/EKF residuals, CUSUM, and Random Forest isolation for up to 99.3% sensor-fault accuracy across 24,988 twins.",
+  path: "/fault-diagnosis",
+});
 
 export default function FaultDiagnosisPage() {
   return (

@@ -1,6 +1,20 @@
 import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import { AppProviders } from "@/components/providers/app-providers";
+import {
+  AUTHORS,
+  BRAND_NAME,
+  DEFAULT_DESCRIPTION,
+  DEFAULT_TITLE,
+  OG_IMAGE_ALT,
+  OG_IMAGE_URL,
+  PROJECT_TITLE,
+  SEO_KEYWORDS,
+  SITE_JSON_LD,
+  SITE_NAME,
+  SITE_URL,
+  TEAM_AFFILIATION,
+} from "@/lib/seo";
 import "./globals.css";
 
 const jakarta = Plus_Jakarta_Sans({
@@ -10,38 +24,53 @@ const jakarta = Plus_Jakarta_Sans({
   display: "swap",
 });
 
-const SITE_TITLE = "Battery PdM · Industrial Battery Predictive Maintenance & Edge AI";
-const SITE_DESCRIPTION =
-  "Industrial Battery Predictive Maintenance & Edge AI Engineering Platform: calibrated INA219/DS18B20/DHT11 sensing on Raspberry Pi 5, physics-informed fault diagnosis, and RUL prognostics.";
-
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: SITE_TITLE,
-    template: "%s · Battery PdM",
+    default: DEFAULT_TITLE,
+    template: `%s | ${SITE_NAME}`,
   },
-  description: SITE_DESCRIPTION,
-  keywords: [
-    "Industrial Lithium-ion Batteries",
-    "Predictive Maintenance",
-    "Edge AI",
-    "Fault Diagnosis",
-    "Remaining Useful Life",
-    "State of Health",
-    "Raspberry Pi 5",
-    "INA219 Calibration",
-    "UPS Backup Power",
-    "Warehouse AGVs",
-  ],
+  description: DEFAULT_DESCRIPTION,
+  applicationName: BRAND_NAME,
+  authors: AUTHORS,
+  creator: TEAM_AFFILIATION,
+  publisher: TEAM_AFFILIATION,
+  alternates: {
+    canonical: "/",
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+  },
+  keywords: SEO_KEYWORDS,
   openGraph: {
-    title: SITE_TITLE,
-    description: SITE_DESCRIPTION,
-    siteName: "Battery PdM",
+    title: PROJECT_TITLE,
+    description: DEFAULT_DESCRIPTION,
+    url: SITE_URL,
+    siteName: SITE_NAME,
     type: "website",
+    locale: "en_US",
+    images: [
+      {
+        url: OG_IMAGE_URL,
+        width: 1200,
+        height: 630,
+        alt: OG_IMAGE_ALT,
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
-    title: SITE_TITLE,
-    description: SITE_DESCRIPTION,
+    title: PROJECT_TITLE,
+    description: DEFAULT_DESCRIPTION,
+    images: [OG_IMAGE_URL],
   },
 };
 
@@ -58,6 +87,12 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en" className={jakarta.variable} suppressHydrationWarning>
       <body className="min-h-dvh antialiased">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(SITE_JSON_LD).replace(/</g, "\\u003c"),
+          }}
+        />
         <AppProviders>{children}</AppProviders>
       </body>
     </html>

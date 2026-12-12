@@ -1,8 +1,13 @@
-import type { Metadata } from "next";
 import { PageHeader } from "@/components/layout/page-header";
 import { BusinessModelView } from "@/components/business/business-model-view";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Industrial Roadmap" };
+export const metadata = buildPageMetadata({
+  title: "Industrial Commercialization Roadmap",
+  description:
+    "Stage S1–S3 deployment roadmap transforming Raspberry Pi 5 edge battery monitoring into an industrial condition-based maintenance platform.",
+  path: "/business-model",
+});
 
 export default function BusinessModelPage() {
   return (
