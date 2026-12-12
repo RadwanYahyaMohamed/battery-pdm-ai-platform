@@ -3,6 +3,7 @@
 import Image from "next/image";
 import {
   AlertTriangle,
+  ArrowRight,
   GitCommitHorizontal,
   History,
   ListTree,
@@ -63,59 +64,177 @@ const columns: Column<FaultPrediction>[] = [
   },
 ];
 
+const HERO_ISOLATION_BARS = [
+  {
+    label: "SAM 25R (2-Class V/I)",
+    value: "99.3%",
+    pct: 99.3,
+    barClass: "bg-lime",
+  },
+  {
+    label: "ARTS 30Q (3-Class V/I/T)",
+    value: "89.7%",
+    pct: 89.7,
+    barClass: "bg-lavender",
+  },
+  {
+    label: "CAT NCR (3-Class V/I/T)",
+    value: "85.1%",
+    pct: 85.1,
+    barClass: "bg-lime/80",
+  },
+] as const;
+
+const HERO_PIPELINE_STAGES = [
+  { code: "Stage 0", label: "Physical Bounds" },
+  { code: "Stage 1", label: "1-RC/EKF + CUSUM" },
+  { code: "Stage 2", label: "Event RF" },
+] as const;
+
 export function FaultView() {
   const { data, source, loading, error, reload } = useService(fetchHistory);
 
+  const jumpTo = (id: string) => {
+    document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
   return (
     <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-      {/* Primary Fault v4 Benchmark Summary Banner (Samsung 25R · Honest Status) */}
+      {/* Primary Fault v4 Benchmark Summary Banner (Balanced 2-Column Hero) */}
       <section
         aria-labelledby="fault-v4-summary"
-        className="rounded-shell bg-ink p-6 text-on-ink shadow-2 lg:col-span-12"
+        className="relative overflow-hidden rounded-shell bg-ink p-6 text-on-ink shadow-2 sm:p-8 lg:col-span-12"
       >
-        <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-          <div className="max-w-2xl">
-            <div className="flex flex-wrap items-center gap-2">
-              <EvidenceBadge
-                kind="in-progress"
-                label="Fault v4 (A1) · Below ≥ 80% / ≤ 5% Target Bar"
-                tone="dark"
-              />
-              <span className="num rounded-pill bg-ink-muted px-3 py-1 text-xs font-semibold text-lime">
-                0.302–0.913 ms/reading · ≤ 1.42 MB Heap · 30.9 ms Worst-Case
-              </span>
+        <div
+          aria-hidden
+          className="absolute inset-0 bg-[radial-gradient(circle_at_90%_12%,rgb(217_242_107/0.16),transparent_48%)]"
+        />
+        <div className="relative flex flex-col gap-6">
+          {/* Balanced 2-column top hero area */}
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-center">
+            {/* Left column: badges, title, concise 2-3 line summary, quick-jump pills */}
+            <div className="flex flex-col gap-4 lg:col-span-7">
+              <div className="flex flex-wrap items-center gap-2">
+                <EvidenceBadge
+                  kind="in-progress"
+                  label="Fault v4 (A1) · Below ≥ 80% / ≤ 5% Target Bar"
+                  tone="dark"
+                />
+                <span className="num rounded-pill bg-ink-muted px-3 py-1 text-xs font-semibold text-lime">
+                  0.302–0.913 ms/reading · ≤ 1.42 MB Heap
+                </span>
+              </div>
+              <h2
+                id="fault-v4-summary"
+                className="text-2xl leading-[1.12] font-medium sm:text-3xl lg:text-[2rem]"
+              >
+                Conditional Isolation up to 99.3% (SAM 25R), Pending On-Cell CUSUM Tuning
+              </h2>
+              <p className="max-w-prose text-sm text-on-ink/80">
+                Stage-0 Amendment A1 cut clean alarms from 100% → 0% (CAT NCR) and 53.7% → 5.6%
+                (ARTS 30Q). Cross-cell CUSUM clean-run false alarms (6.9–27.8%; 6.9% on 25R) stay
+                above the ≤ 5% ceiling until tuned on ≥ 14 clean rig cycles.
+              </p>
+              <div className="flex flex-wrap items-center gap-2 pt-1">
+                <span className="text-[11px] font-semibold tracking-wide text-on-ink-muted uppercase">
+                  Jump to
+                </span>
+                {[
+                  { id: "fault-stage0-a1", label: "Stage-0 A1" },
+                  { id: "fault-confusion", label: "Confusion Matrix" },
+                  { id: "fault-ecui", label: "E-CUI Sweep" },
+                  { id: "fault-pipeline", label: "v4 Pipeline" },
+                ].map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => jumpTo(item.id)}
+                    className="rounded-pill bg-ink-muted px-3 py-1.5 text-xs font-semibold text-on-ink transition-colors hover:bg-lime hover:text-on-lime"
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
             </div>
-            <h2 id="fault-v4-summary" className="mt-3 text-xl font-bold tracking-tight sm:text-2xl">
-              Conditional Isolation up to 99.3% (SAM 25R), Pending On-Cell CUSUM Tuning
-            </h2>
-            <p className="mt-2 text-xs leading-relaxed text-on-ink-muted sm:text-sm">
-              Stage-0 Amendment A1 cut clean alarms from 100% → 0% (CAT NCR) and 53.7% → 5.6% (ARTS
-              30Q). Once triggered, conditional isolation reaches 99.3% (SAM 25R 2-class), 89.7%
-              (ARTS 30Q 3-class), and 85.1% (CAT NCR 3-class). Cross-cell CUSUM clean-run FA
-              (6.9–27.8%; 6.9% on 25R) remains above the ≤ 5% ceiling until tuned on ≥ 14 clean rig
-              cycles.
-            </p>
+
+            {/* Right column: Integrated 3-Stage Pipeline & Isolation Breakdown Card */}
+            <div className="rounded-card border border-on-ink/10 bg-ink-muted/75 p-5 backdrop-blur-sm lg:col-span-5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-xs font-semibold tracking-wide text-on-ink uppercase">
+                  3-Stage Pipeline &amp; Isolation
+                </p>
+                <span className="num rounded-pill bg-lime/15 px-2.5 py-0.5 text-[11px] font-semibold text-lime">
+                  Balanced Accuracy
+                </span>
+              </div>
+
+              {/* Compact 3-stage flow pills */}
+              <div className="mt-3.5 flex flex-wrap items-center gap-1.5">
+                {HERO_PIPELINE_STAGES.map((st, idx) => (
+                  <div key={st.code} className="inline-flex items-center gap-1.5">
+                    <span className="inline-flex items-center gap-1 rounded-pill border border-on-ink/12 bg-ink px-2.5 py-1 text-[11px]">
+                      <strong className="num font-bold text-lime">{st.code}:</strong>
+                      <span className="text-on-ink/90">{st.label}</span>
+                    </span>
+                    {idx < HERO_PIPELINE_STAGES.length - 1 && (
+                      <ArrowRight aria-hidden className="size-3 shrink-0 text-on-ink-muted" />
+                    )}
+                  </div>
+                ))}
+              </div>
+
+              {/* 3 horizontal conditional isolation progress bars */}
+              <ul className="mt-4 flex flex-col gap-3">
+                {HERO_ISOLATION_BARS.map((row) => (
+                  <li key={row.label} className="flex flex-col gap-1.5">
+                    <div className="flex items-baseline justify-between gap-2 text-xs">
+                      <span className="font-semibold text-on-ink">{row.label}</span>
+                      <span className="num font-bold text-lime">{row.value}</span>
+                    </div>
+                    <div className="h-2 w-full overflow-hidden rounded-pill bg-ink">
+                      <div
+                        className={cn(
+                          "h-full rounded-pill transition-all duration-500",
+                          row.barClass,
+                        )}
+                        style={{ width: `${row.pct}%` }}
+                      />
+                    </div>
+                  </li>
+                ))}
+              </ul>
+
+              <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-on-ink/10 pt-3">
+                <span className="num rounded-pill bg-ink px-2.5 py-1 text-[11px] font-medium text-on-ink">
+                  Stage-0 A1: CAT 0% · 30Q 5.6%
+                </span>
+                <span className="num rounded-pill bg-ink px-2.5 py-1 text-[11px] font-medium text-lime">
+                  Worst-case RF: 30.9 ms
+                </span>
+              </div>
+            </div>
           </div>
 
-          <dl className="grid shrink-0 grid-cols-2 gap-2.5 sm:grid-cols-4">
-            <div className="rounded-inner bg-lime p-3.5 text-on-lime">
+          {/* 4 bottom KPI cards spanning cleanly below the 2-column top hero */}
+          <dl className="grid grid-cols-2 gap-3 border-t border-on-ink/10 pt-5 sm:grid-cols-4">
+            <div className="rounded-inner bg-lime p-4 text-on-lime">
               <dt className="text-[11px] font-semibold text-on-lime/75">SAM 25R (2-Class)</dt>
               <dd className="num mt-1 text-2xl leading-none font-bold">99.3%</dd>
               <dd className="num mt-1 text-[11px] font-medium text-on-lime/80">
                 30Q 89.7% · NCR 85.1%
               </dd>
             </div>
-            <div className="rounded-inner bg-ink-muted p-3.5">
+            <div className="rounded-inner bg-ink-muted p-4">
               <dt className="text-[11px] font-semibold text-on-ink-muted">Pi 5 Runtime</dt>
-              <dd className="num mt-1 text-lg leading-none font-bold text-lime">0.30–0.91 ms</dd>
+              <dd className="num mt-1 text-xl leading-none font-bold text-lime">0.30–0.91 ms</dd>
               <dd className="num mt-1 text-[11px] text-on-ink-muted">≤ 1.42 MB · 30.9 ms max</dd>
             </div>
-            <div className="rounded-inner bg-ink-muted p-3.5">
+            <div className="rounded-inner bg-ink-muted p-4">
               <dt className="text-[11px] font-semibold text-on-ink-muted">Cross-Cell FA</dt>
               <dd className="num mt-1 text-xl leading-none font-bold text-warn">6.9–27.8%</dd>
               <dd className="mt-1 text-[11px] text-on-ink-muted">Target ≤ 5% on-cell</dd>
             </div>
-            <div className="rounded-inner bg-ink-muted p-3.5">
+            <div className="rounded-inner bg-ink-muted p-4">
               <dt className="text-[11px] font-semibold text-on-ink-muted">E-CUI (10–100 Ω)</dt>
               <dd className="num mt-1 text-xl leading-none font-bold text-lime">92.9–98.0%</dd>
               <dd className="num mt-1 text-[11px] text-on-ink-muted">Credible &lt; 200 Ω</dd>
@@ -125,64 +244,71 @@ export function FaultView() {
       </section>
 
       {/* Interactive Fault Diagnostics Visualizations (Stage-0 A1 + Confusion Matrices + E-CUI) */}
-      <Stage0AmendmentChart className="lg:col-span-6" />
-      <ConfusionMatrixExplorer className="lg:col-span-6" />
-      <EcuiCredibilityChart className="lg:col-span-12" />
+      <div id="fault-stage0-a1" className="scroll-mt-6 lg:col-span-6">
+        <Stage0AmendmentChart className="h-full" />
+      </div>
+      <div id="fault-confusion" className="scroll-mt-6 lg:col-span-6">
+        <ConfusionMatrixExplorer className="h-full" />
+      </div>
+      <div id="fault-ecui" className="scroll-mt-6 lg:col-span-12">
+        <EcuiCredibilityChart />
+      </div>
 
       {/* Architecture Pipeline */}
-      <Panel
-        title="Track 1 Inference Pipeline (v4 Architecture)"
-        icon={GitCommitHorizontal}
-        menu={false}
-        badge={<EvidenceBadge kind="in-progress" label="Pre-Deployment Research Mode" />}
-        className="lg:col-span-12"
-      >
-        <ol className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
-          {FAULT_PIPELINE.map((s) => (
-            <li
-              key={s.step}
-              className={cn(
-                "flex flex-col gap-2.5 rounded-inner p-4",
-                s.status === "completed" && "bg-ok-soft",
-                s.status === "partially-evidenced" && "bg-lime/35",
-                s.status === "in-progress" && "bg-warn-soft",
-                s.status === "pending" && "border-2 border-dashed border-line-strong",
-              )}
-            >
-              <span className="num grid size-8 place-items-center rounded-full bg-surface text-xs font-bold shadow-1">
-                {s.step}
-              </span>
-              <p className="text-sm font-semibold">{s.title}</p>
-              <p className="text-xs leading-relaxed text-fg-muted">{s.detail}</p>
-              <EvidenceBadge kind={s.status} className="mt-auto self-start" />
-            </li>
-          ))}
-        </ol>
+      <div id="fault-pipeline" className="scroll-mt-6 lg:col-span-12">
+        <Panel
+          title="Track 1 Inference Pipeline (v4 Architecture)"
+          icon={GitCommitHorizontal}
+          menu={false}
+          badge={<EvidenceBadge kind="in-progress" label="Pre-Deployment Research Mode" />}
+        >
+          <ol className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+            {FAULT_PIPELINE.map((s) => (
+              <li
+                key={s.step}
+                className={cn(
+                  "flex flex-col gap-2.5 rounded-inner p-4",
+                  s.status === "completed" && "bg-ok-soft",
+                  s.status === "partially-evidenced" && "bg-lime/35",
+                  s.status === "in-progress" && "bg-warn-soft",
+                  s.status === "pending" && "border-2 border-dashed border-line-strong",
+                )}
+              >
+                <span className="num grid size-8 place-items-center rounded-full bg-surface text-xs font-bold shadow-1">
+                  {s.step}
+                </span>
+                <p className="text-sm font-semibold">{s.title}</p>
+                <p className="text-xs leading-relaxed text-fg-muted">{s.detail}</p>
+                <EvidenceBadge kind={s.status} className="mt-auto self-start" />
+              </li>
+            ))}
+          </ol>
 
-        {/* Formal Physics Residual & Two-Sided CUSUM Equations */}
-        <div className="mt-4 grid grid-cols-1 gap-3 border-t border-line pt-4 md:grid-cols-2">
-          <div className="rounded-inner bg-surface-muted p-3.5">
-            <p className="text-[11px] font-semibold tracking-wide text-fg-muted uppercase">
-              Stage-1 Physics Residual Generator (1-RC + Thermal)
-            </p>
-            <MathFormula
-              tex="r_V(t) = V_{\text{meas}}(t) - \hat{V}_{\text{1-RC}}(t), \quad r_T(t) = T_{\text{cell}}(t) - \hat{T}_{\text{th}}(t)"
-              display
-              className="mt-1 text-xs text-fg"
-            />
+          {/* Formal Physics Residual & Two-Sided CUSUM Equations */}
+          <div className="mt-4 grid grid-cols-1 gap-3 border-t border-line pt-4 md:grid-cols-2">
+            <div className="rounded-inner bg-surface-muted p-3.5">
+              <p className="text-[11px] font-semibold tracking-wide text-fg-muted uppercase">
+                Stage-1 Physics Residual Generator (1-RC + Thermal)
+              </p>
+              <MathFormula
+                tex="r_V(t) = V_{\text{meas}}(t) - \hat{V}_{\text{1-RC}}(t), \quad r_T(t) = T_{\text{cell}}(t) - \hat{T}_{\text{th}}(t)"
+                display
+                className="mt-1 text-xs text-fg"
+              />
+            </div>
+            <div className="rounded-inner bg-ink p-3.5 text-on-ink">
+              <p className="text-[11px] font-semibold tracking-wide text-on-ink-muted uppercase">
+                Stage-2 Two-Sided CUSUM Change Detector
+              </p>
+              <MathFormula
+                tex="S_t^{+} = \max\!\left(0,\; S_{t-1}^{+} + z_t - k\right), \quad S_t^{-} = \max\!\left(0,\; S_{t-1}^{-} - z_t - k\right)"
+                display
+                className="mt-1 text-xs text-lime"
+              />
+            </div>
           </div>
-          <div className="rounded-inner bg-ink p-3.5 text-on-ink">
-            <p className="text-[11px] font-semibold tracking-wide text-on-ink-muted uppercase">
-              Stage-2 Two-Sided CUSUM Change Detector
-            </p>
-            <MathFormula
-              tex="S_t^{+} = \max\!\left(0,\; S_{t-1}^{+} + z_t - k\right), \quad S_t^{-} = \max\!\left(0,\; S_{t-1}^{-} - z_t - k\right)"
-              display
-              className="mt-1 text-xs text-lime"
-            />
-          </div>
-        </div>
-      </Panel>
+        </Panel>
+      </div>
 
       {/* v1 -> v4 Engineering Progression */}
       <Panel

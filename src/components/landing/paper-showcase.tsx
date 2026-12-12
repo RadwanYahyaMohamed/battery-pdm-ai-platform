@@ -1,8 +1,21 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Check, Copy, Download, ExternalLink, FileText, Quote, Sparkles } from "lucide-react";
+import {
+  BookOpen,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Copy,
+  Download,
+  ExternalLink,
+  FileText,
+  Maximize2,
+  Quote,
+  Sparkles,
+  X,
+} from "lucide-react";
 import {
   PAPER_DOI,
   PAPER_DOI_URL,
@@ -12,10 +25,24 @@ import {
   TEAM_AFFILIATION,
 } from "@/lib/seo";
 import { cn } from "@/lib/utils";
-import { MathFormula } from "@/components/shared/math-formula";
 import { Reveal } from "./reveal";
 
 type CitationFormat = "ieee" | "bibtex";
+
+const TOTAL_PAGES = 25;
+
+const QUICK_JUMP_PAGES = [
+  { page: 1, label: "p.1 Abstract" },
+  { page: 4, label: "p.4 Architecture" },
+  { page: 7, label: "p.7 Calibration" },
+  { page: 14, label: "p.14 Results" },
+  { page: 17, label: "p.17 RPi 5" },
+  { page: 22, label: "p.22 Conclusion" },
+] as const;
+
+function pageImageSrc(page: number) {
+  return `/paper/pages/page-${String(page).padStart(2, "0")}.webp`;
+}
 
 const HIGHLIGHTS = [
   {
@@ -58,6 +85,69 @@ export function PaperShowcase() {
   const [format, setFormat] = useState<CitationFormat>("ieee");
   const [copied, setCopied] = useState<CitationFormat | null>(null);
 
+  const [page, setPage] = useState(1);
+  const [direction, setDirection] = useState<1 | -1>(1);
+  const [zoomOpen, setZoomOpen] = useState(false);
+  const touchStartX = useRef<number | null>(null);
+
+  const goToPage = useCallback(
+    (target: number) => {
+      const clamped = Math.max(1, Math.min(TOTAL_PAGES, target));
+      if (clamped === page) return;
+      setDirection(clamped > page ? 1 : -1);
+      setPage(clamped);
+    },
+    [page],
+  );
+
+  const prevPage = useCallback(() => goToPage(page - 1), [goToPage, page]);
+  const nextPage = useCallback(() => goToPage(page + 1), [goToPage, page]);
+
+  // Preload adjacent pages silently for instant flipping
+  useEffect(() => {
+    const neighbors = [page - 1, page + 1].filter((p) => p >= 1 && p <= TOTAL_PAGES);
+    neighbors.forEach((p) => {
+      const img = new window.Image();
+      img.src = pageImageSrc(p);
+    });
+  }, [page]);
+
+  // Keyboard navigation while zoom modal is open
+  useEffect(() => {
+    if (!zoomOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setZoomOpen(false);
+      else if (e.key === "ArrowLeft") prevPage();
+      else if (e.key === "ArrowRight") nextPage();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [zoomOpen, prevPage, nextPage]);
+
+  function handleTouchStart(e: React.TouchEvent) {
+    touchStartX.current = e.changedTouches[0]?.clientX ?? null;
+  }
+
+  function handleTouchEnd(e: React.TouchEvent) {
+    if (touchStartX.current === null) return;
+    const endX = e.changedTouches[0]?.clientX ?? touchStartX.current;
+    const delta = endX - touchStartX.current;
+    touchStartX.current = null;
+    if (Math.abs(delta) < 36) return;
+    if (delta < 0) nextPage();
+    else prevPage();
+  }
+
+  function handleFlipperKeyDown(e: React.KeyboardEvent) {
+    if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      prevPage();
+    } else if (e.key === "ArrowRight") {
+      e.preventDefault();
+      nextPage();
+    }
+  }
+
   async function handleCopy(targetFormat: CitationFormat) {
     try {
       await navigator.clipboard.writeText(CITATIONS[targetFormat]);
@@ -70,6 +160,8 @@ export function PaperShowcase() {
     }
   }
 
+  const progressPct = (page / TOTAL_PAGES) * 100;
+
   return (
     <section
       id="paper"
@@ -79,8 +171,8 @@ export function PaperShowcase() {
       <Reveal>
         <div className="relative overflow-hidden rounded-shell border border-line-strong bg-surface shadow-2">
           <div className="grid grid-cols-1 lg:grid-cols-12">
-            {/* Main Publication Content */}
-            <div className="flex flex-col justify-between p-6 sm:p-8 lg:col-span-8 lg:p-10">
+            {/* Left Column: Publication Details, 4 Metric Pills & Actions */}
+            <div className="flex flex-col justify-between p-6 sm:p-8 lg:col-span-7 lg:p-10">
               <div>
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="inline-flex items-center gap-2 rounded-pill bg-ink px-3.5 py-1.5 text-xs font-semibold text-on-ink">
@@ -100,12 +192,12 @@ export function PaperShowcase() {
 
                 <h2
                   id="paper-showcase-title"
-                  className="mt-5 text-2xl leading-[1.12] font-bold tracking-[-0.03em] text-balance text-fg sm:text-3xl"
+                  className="mt-5 text-2xl leading-[1.14] font-medium text-balance text-fg sm:text-3xl"
                 >
                   {PAPER_TITLE}
                 </h2>
 
-                <p className="mt-3 text-sm leading-relaxed text-fg-muted">
+                <p className="mt-3 max-w-prose text-sm leading-relaxed text-fg-muted">
                   <strong className="font-semibold text-fg">
                     Amr Mousa Abdel-Haii, Radwan Yahia Mohamed, Abdalrhman Mohamed Adel
                   </strong>{" "}
@@ -257,57 +349,241 @@ export function PaperShowcase() {
               </AnimatePresence>
             </div>
 
-            {/* Right Publication Dossier Rail */}
-            <aside className="flex flex-col justify-between gap-6 bg-ink-card p-6 text-on-ink sm:p-8 lg:col-span-4">
-              <div>
-                <p className="text-xs font-semibold tracking-wider text-lime uppercase">
-                  Manuscript Dossier
-                </p>
-                <p className="mt-2 text-sm leading-relaxed text-on-ink-muted">
-                  Full IEEE-format preprint documenting the GUM uncertainty budget, inverse OLS
-                  calibration, Track A SOH/RUL prognostics, Track B 1 Hz Fault-ID v4, E-CUI emulated
-                  short boundaries, and pre-registered negative controls.
-                </p>
+            {/* Right Column: Interactive 25-Page Manuscript Page Flipper */}
+            <aside
+              aria-label="Interactive manuscript page flipper"
+              tabIndex={0}
+              onKeyDown={handleFlipperKeyDown}
+              className="flex flex-col justify-between gap-4 border-t border-line bg-surface-muted/75 p-5 focus-visible:outline-none sm:p-6 lg:col-span-5 lg:border-t-0 lg:border-l"
+            >
+              {/* Flipper Header */}
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-2 text-xs font-semibold tracking-wide text-fg uppercase">
+                  <BookOpen aria-hidden className="size-4 text-indigo" strokeWidth={1.8} />
+                  Browse Manuscript
+                </span>
+                <div className="flex items-center gap-1.5">
+                  <span className="num rounded-pill bg-surface px-3 py-1 text-xs font-semibold text-fg shadow-1">
+                    Page {page} / {TOTAL_PAGES}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setZoomOpen(true)}
+                    aria-label="Expand manuscript page"
+                    title="Expand / Zoom Page"
+                    className="inline-flex h-7 items-center gap-1 rounded-pill border border-line-strong bg-surface px-2.5 text-xs font-semibold text-fg transition-colors hover:bg-ink hover:text-on-ink"
+                  >
+                    <Maximize2 aria-hidden className="size-3" />
+                    <span className="hidden sm:inline">Zoom</span>
+                  </button>
+                </div>
               </div>
 
-              <dl className="flex flex-col divide-y divide-on-ink/10 text-xs">
-                <div className="flex items-center justify-between gap-3 py-2.5">
-                  <dt className="text-on-ink-muted">Target Hardware</dt>
-                  <dd className="num text-right font-semibold text-on-ink">RPi 5 (4 GB, ARM64)</dd>
-                </div>
-                <div className="flex items-center justify-between gap-3 py-2.5">
-                  <dt className="text-on-ink-muted">Active Station BOM</dt>
-                  <dd className="num text-right font-semibold text-lime">4,678 L.E. (≈ $94)</dd>
-                </div>
-                <div className="flex items-center justify-between gap-3 py-2.5">
-                  <dt className="text-on-ink-muted">Cross-ISA Parity</dt>
-                  <dd className="num text-right font-semibold text-on-ink">
-                    1,387/1,387 · <MathFormula tex="1.14 \times 10^{-12}" />
-                  </dd>
-                </div>
-                <div className="flex items-center justify-between gap-3 py-2.5">
-                  <dt className="text-on-ink-muted">Fault-ID Runtime</dt>
-                  <dd className="num text-right font-semibold text-on-ink">
-                    0.302–0.913 ms · ≤1.42 MB
-                  </dd>
-                </div>
-                <div className="flex items-center justify-between gap-3 py-2.5">
-                  <dt className="text-on-ink-muted">Format &amp; Access</dt>
-                  <dd className="num text-right font-semibold text-on-ink">
-                    PDF (4.0 MB) · Open Access
-                  </dd>
-                </div>
-              </dl>
+              {/* Paper Stage with Swipe & Prev/Next Arrows */}
+              <div
+                onTouchStart={handleTouchStart}
+                onTouchEnd={handleTouchEnd}
+                className="relative mx-auto flex w-full max-w-[360px] items-center justify-center py-1"
+              >
+                {/* Left Arrow */}
+                <button
+                  type="button"
+                  onClick={prevPage}
+                  disabled={page <= 1}
+                  aria-label="Previous page"
+                  className="absolute -left-2 z-20 grid size-9 place-items-center rounded-full border border-line-strong bg-surface/95 text-fg shadow-1 backdrop-blur transition-all hover:scale-105 hover:bg-ink hover:text-lime disabled:pointer-events-none disabled:opacity-30 sm:-left-3"
+                >
+                  <ChevronLeft aria-hidden className="size-4" strokeWidth={2.2} />
+                </button>
 
-              <p className="rounded-inner bg-ink-muted/80 px-3.5 py-2.5 text-[11px] leading-relaxed text-on-ink-muted">
-                Every figure reported across{" "}
-                <span className="num font-semibold text-on-ink">pdm.engineer</span> is synchronized
-                directly with this manuscript and its frozen experimental ledger.
-              </p>
+                {/* Framed Paper Sheet */}
+                <button
+                  type="button"
+                  onClick={() => setZoomOpen(true)}
+                  aria-label={`Zoom page ${page} of ${TOTAL_PAGES}`}
+                  className="group relative aspect-[860/1112] w-full overflow-hidden rounded-inner border border-line-strong bg-white shadow-[0_12px_32px_-12px_rgb(20_20_20/0.22),0_2px_6px_rgb(20_20_20/0.06)] transition-transform duration-200 hover:scale-[1.008]"
+                >
+                  <AnimatePresence mode="wait" initial={false}>
+                    <motion.img
+                      key={page}
+                      src={pageImageSrc(page)}
+                      alt={`Research paper page ${page} of ${TOTAL_PAGES}`}
+                      loading={page === 1 ? "eager" : "lazy"}
+                      decoding="async"
+                      initial={{ opacity: 0, x: direction * 18 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={{ opacity: 0, x: direction * -18 }}
+                      transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                      className="h-full w-full object-contain select-none"
+                      draggable={false}
+                    />
+                  </AnimatePresence>
+                  <span className="pointer-events-none absolute right-2.5 bottom-2.5 inline-flex items-center gap-1 rounded-pill bg-ink/80 px-2.5 py-1 text-[10px] font-semibold text-on-ink opacity-0 backdrop-blur transition-opacity group-hover:opacity-100">
+                    <Maximize2 aria-hidden className="size-3 text-lime" />
+                    Click to zoom
+                  </span>
+                </button>
+
+                {/* Right Arrow */}
+                <button
+                  type="button"
+                  onClick={nextPage}
+                  disabled={page >= TOTAL_PAGES}
+                  aria-label="Next page"
+                  className="absolute -right-2 z-20 grid size-9 place-items-center rounded-full border border-line-strong bg-surface/95 text-fg shadow-1 backdrop-blur transition-all hover:scale-105 hover:bg-ink hover:text-lime disabled:pointer-events-none disabled:opacity-30 sm:-right-3"
+                >
+                  <ChevronRight aria-hidden className="size-4" strokeWidth={2.2} />
+                </button>
+              </div>
+
+              {/* Progress Bar + Quick-Jump Section Pills */}
+              <div className="flex flex-col gap-3">
+                <div className="flex items-center gap-2.5">
+                  <div className="h-1.5 flex-1 overflow-hidden rounded-pill bg-surface-sunken">
+                    <div
+                      className="h-full rounded-pill bg-ink transition-all duration-300 dark:bg-lime"
+                      style={{ width: `${progressPct}%` }}
+                    />
+                  </div>
+                  <span className="num text-[11px] font-medium text-fg-muted">← / → or swipe</span>
+                </div>
+
+                <div className="flex flex-wrap gap-1.5">
+                  {QUICK_JUMP_PAGES.map((item) => {
+                    const active = page === item.page;
+                    return (
+                      <button
+                        key={item.page}
+                        type="button"
+                        onClick={() => goToPage(item.page)}
+                        className={cn(
+                          "num rounded-pill px-2.5 py-1 text-[11px] font-semibold transition-colors",
+                          active
+                            ? "bg-ink text-lime shadow-1"
+                            : "border border-line bg-surface text-fg-muted hover:border-line-strong hover:text-fg",
+                        )}
+                      >
+                        {item.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
             </aside>
           </div>
         </div>
       </Reveal>
+
+      {/* Expand / Zoom Lightbox Modal */}
+      <AnimatePresence>
+        {zoomOpen && (
+          <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Manuscript reader — Page ${page} of ${TOTAL_PAGES}`}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.18 }}
+            onClick={() => setZoomOpen(false)}
+            className="fixed inset-0 z-50 flex flex-col items-center justify-between gap-3 bg-ink/90 p-3 backdrop-blur-md sm:p-6"
+          >
+            {/* Modal Top Controls */}
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="flex w-full max-w-4xl flex-wrap items-center justify-between gap-2 rounded-pill border border-on-ink/15 bg-ink-card/95 px-4 py-2 text-on-ink shadow-2"
+            >
+              <div className="flex items-center gap-2.5">
+                <span className="num rounded-pill bg-lime px-3 py-1 text-xs font-bold text-on-lime">
+                  Page {page} / {TOTAL_PAGES}
+                </span>
+                <span className="hidden text-xs text-on-ink-muted sm:inline">
+                  Use ← / → keys or swipe to turn pages
+                </span>
+              </div>
+              <div className="flex items-center gap-2">
+                <a
+                  href={`${PAPER_PDF_PATH}#page=${page}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex h-8 items-center gap-1.5 rounded-pill bg-ink-muted px-3 text-xs font-semibold text-on-ink transition-colors hover:bg-on-ink/15"
+                >
+                  <FileText aria-hidden className="size-3.5 text-lime" />
+                  Open Full PDF
+                </a>
+                <button
+                  type="button"
+                  onClick={() => setZoomOpen(false)}
+                  aria-label="Close zoom reader"
+                  className="grid size-8 place-items-center rounded-full bg-ink-muted text-on-ink transition-colors hover:bg-on-ink/20"
+                >
+                  <X aria-hidden className="size-4" />
+                </button>
+              </div>
+            </div>
+
+            {/* Modal Paper Viewport */}
+            <div
+              onClick={(e) => e.stopPropagation()}
+              onTouchStart={handleTouchStart}
+              onTouchEnd={handleTouchEnd}
+              className="relative flex min-h-0 flex-1 items-center justify-center gap-3"
+            >
+              <button
+                type="button"
+                onClick={prevPage}
+                disabled={page <= 1}
+                aria-label="Previous page"
+                className="grid size-10 shrink-0 place-items-center rounded-full border border-on-ink/15 bg-ink-card text-on-ink shadow-2 transition-colors hover:bg-lime hover:text-on-lime disabled:opacity-30"
+              >
+                <ChevronLeft aria-hidden className="size-5" />
+              </button>
+
+              <div className="relative flex max-h-[76dvh] items-center justify-center overflow-hidden rounded-inner bg-white shadow-2">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={pageImageSrc(page)}
+                  alt={`Research paper page ${page} of ${TOTAL_PAGES}`}
+                  className="max-h-[76dvh] w-auto max-w-[82vw] object-contain select-none"
+                  draggable={false}
+                />
+              </div>
+
+              <button
+                type="button"
+                onClick={nextPage}
+                disabled={page >= TOTAL_PAGES}
+                aria-label="Next page"
+                className="grid size-10 shrink-0 place-items-center rounded-full border border-on-ink/15 bg-ink-card text-on-ink shadow-2 transition-colors hover:bg-lime hover:text-on-lime disabled:opacity-30"
+              >
+                <ChevronRight aria-hidden className="size-5" />
+              </button>
+            </div>
+
+            {/* Modal Quick-Jump Bar */}
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="flex flex-wrap justify-center gap-1.5"
+            >
+              {QUICK_JUMP_PAGES.map((item) => (
+                <button
+                  key={item.page}
+                  type="button"
+                  onClick={() => goToPage(item.page)}
+                  className={cn(
+                    "num rounded-pill px-3 py-1 text-xs font-semibold transition-colors",
+                    page === item.page
+                      ? "bg-lime text-on-lime"
+                      : "bg-ink-card/90 text-on-ink-muted hover:text-on-ink",
+                  )}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </section>
   );
 }
