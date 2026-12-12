@@ -12,6 +12,7 @@ import {
   TEAM_AFFILIATION,
 } from "@/lib/seo";
 import { cn } from "@/lib/utils";
+import { MathFormula } from "@/components/shared/math-formula";
 import { Reveal } from "./reveal";
 
 type CitationFormat = "ieee" | "bibtex";
@@ -281,7 +282,7 @@ export function PaperShowcase() {
                 <div className="flex items-center justify-between gap-3 py-2.5">
                   <dt className="text-on-ink-muted">Cross-ISA Parity</dt>
                   <dd className="num text-right font-semibold text-on-ink">
-                    1,387/1,387 · 1.14×10⁻¹²
+                    1,387/1,387 · <MathFormula tex="1.14 \times 10^{-12}" />
                   </dd>
                 </div>
                 <div className="flex items-center justify-between gap-3 py-2.5">

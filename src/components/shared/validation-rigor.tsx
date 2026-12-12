@@ -1,9 +1,11 @@
 import { AlertTriangle, FlaskConical, ShieldAlert } from "lucide-react";
+import { MathFormula } from "@/components/shared/math-formula";
 import { cn } from "@/lib/utils";
 
 interface RigorItem {
   title: string;
   metric: string;
+  metricTex?: string;
   badge: string;
   detail: string;
 }
@@ -26,6 +28,7 @@ const NEGATIVE_CONTROLS: RigorItem[] = [
   {
     title: "E-CUI High-Resistance Credibility Bound",
     metric: "< 200 Ω · ≥ 400 Ω CE flip",
+    metricTex: "R_{\\text{short}} < 200\\,\\Omega \\;\\cdot\\; \\ge 400\\,\\Omega\\text{ CE flip}",
     badge: "Audited",
     detail:
       "Emulated soft-short detection achieves 92.9–98.0% at 10–100 Ω; apparent separability at ≥ 400 Ω reflects a wrong-sign Coulombic-efficiency artifact.",
@@ -36,6 +39,7 @@ const OPEN_BOUNDARIES: RigorItem[] = [
   {
     title: "Bench Supply Uncertainty (TUR < 1)",
     metric: "U95 = 0.21–0.26 V",
+    metricTex: "U_{95} = 0.21\\text{--}0.26\\,\\text{V} \\quad (\\text{TUR} < 1)",
     badge: "GUM Budget",
     detail:
       "Exact rectangular–Gaussian uncertainty under GW Instek GPD-3303D display quantization yields TUR < 1; higher-grade reference calibration is planned for Stage S2.",
@@ -43,6 +47,7 @@ const OPEN_BOUNDARIES: RigorItem[] = [
   {
     title: "Breadboard Upstream Bus Resistance",
     metric: "R_up ≈ 1.86 ± 0.36 Ω",
+    metricTex: "R_{\\text{up}} \\approx 1.86 \\pm 0.36\\,\\Omega",
     badge: "Hardware Bound",
     detail:
       "Upstream jumper and contact resistance explains the raw voltage droop compensated by inverse OLS; soldered Kelvin sensing is targeted for pilot enclosures.",
@@ -117,7 +122,9 @@ export function ValidationRigor({
                       {item.badge}
                     </span>
                   </div>
-                  <p className="num mt-1 text-xs font-semibold text-lime">{item.metric}</p>
+                  <p className="num mt-1 text-xs font-semibold text-lime">
+                    {item.metricTex ? <MathFormula tex={item.metricTex} /> : item.metric}
+                  </p>
                   <p className="mt-1.5 text-xs leading-relaxed text-on-ink-muted">{item.detail}</p>
                 </li>
               ))}
@@ -151,7 +158,9 @@ export function ValidationRigor({
                       {item.badge}
                     </span>
                   </div>
-                  <p className="num mt-1 text-xs font-semibold text-indigo">{item.metric}</p>
+                  <p className="num mt-1 text-xs font-semibold text-indigo">
+                    {item.metricTex ? <MathFormula tex={item.metricTex} /> : item.metric}
+                  </p>
                   <p className="mt-1.5 text-xs leading-relaxed text-fg-muted">{item.detail}</p>
                 </li>
               ))}

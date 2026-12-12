@@ -48,10 +48,10 @@ export function Hero() {
               <Reveal delay={0.05}>
                 <h1
                   id="hero-title"
-                  className="mt-5 text-[clamp(2.1rem,1.4rem+2.6vw,3.6rem)] leading-[1.01] font-bold tracking-[-0.04em] text-balance"
+                  className="mt-5 text-[clamp(2.15rem,1.4rem+2.7vw,3.75rem)] leading-[1.06] font-medium text-balance"
                 >
                   Calibrated edge diagnostics &amp; RUL prognostics for{" "}
-                  <span className="relative mx-[0.04em] inline-block">
+                  <span className="relative mx-[0.04em] inline-block italic">
                     <span className="relative z-10 text-on-lime">industrial Li-ion</span>
                     <span
                       aria-hidden

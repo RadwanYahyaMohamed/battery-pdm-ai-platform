@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 
 export default function Home() {
   return (
-    <div className="min-h-dvh bg-bg pt-3">
+    <div className="min-h-dvh overflow-x-hidden bg-bg pt-3">
       <a
         href="#main"
         className="sr-only z-50 rounded-pill bg-lime px-4 py-2 font-semibold text-on-lime focus:not-sr-only focus:fixed focus:top-3 focus:left-3"

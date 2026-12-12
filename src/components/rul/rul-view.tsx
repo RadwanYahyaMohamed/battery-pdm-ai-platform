@@ -19,6 +19,7 @@ import { DataTable, type Column } from "@/components/dashboard/data-table";
 import { StatusPill, type PillTone } from "@/components/dashboard/status-pill";
 import { ErrorNote } from "@/components/dashboard/error-note";
 import { EvidenceBadge } from "@/components/dashboard/evidence-badge";
+import { MathFormula } from "@/components/shared/math-formula";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ChartLegend, SplineChart, paddedDomain } from "@/components/charts/spline-chart";
 
@@ -162,15 +163,21 @@ export function RulView() {
             <p className="num mt-1 text-2xl font-bold">21.91 ± 0.83 EFC</p>
             <p className="mt-1.5 text-xs text-fg-muted">
               5-seed ANN (single-run 23.08 EFC) vs. 90.31 EFC BASE ({SAMSUNG_25R_META.winRate},
-              exact Wilcoxon p = 7.45×10⁻⁹), cutting median EOL error 8.16% → 3.68%.
+              exact Wilcoxon <MathFormula tex="p = 7.45 \times 10^{-9}" />
+              ), cutting median EOL error 8.16% → 3.68%.
             </p>
           </div>
           <div className="rounded-inner bg-surface-muted p-4">
             <p className="text-xs font-semibold text-fg-muted">End-of-Life &amp; SOH Definition</p>
             <p className="num mt-1 text-2xl font-bold">80% SOH (Persistent)</p>
-            <p className="mt-1.5 text-xs text-fg-muted">
-              Health h = Q / Q_ref via coulomb counting to 3.0 V. EOL = first cycle where h ≤ 0.80
-              persists across 3 consecutive discharges (NASA 1.60 Ah; Samsung 25R 2.00 Ah).
+            <MathFormula
+              tex="Q_k = \frac{1}{3600}\int |I(t)|\,dt, \quad h_k = \frac{Q_k}{Q_{\text{ref}}} \le 0.80"
+              display
+              className="mt-1 text-xs text-fg"
+            />
+            <p className="mt-1 text-xs text-fg-muted">
+              EOL = first cycle where <MathFormula tex="h_k \le 0.80" /> persists across 3
+              consecutive discharges (NASA 1.60 Ah; Samsung 25R 2.00 Ah).
             </p>
           </div>
         </div>
@@ -293,9 +300,10 @@ export function RulView() {
           5–95% RUL range is a straight-line fit range, not a calibrated 90% confidence interval.
         </p>
         <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-fg-muted">
-          <span className="flex items-center gap-1.5">
+          <span className="flex flex-wrap items-center gap-1.5">
             <Gauge aria-hidden className="size-3.5" />
-            1,387/1,387 exact MATLAB-to-ARM64 NumPy parity verified within ≤ 1.14×10⁻¹² EFC.
+            1,387/1,387 exact MATLAB-to-ARM64 NumPy parity verified within{" "}
+            <MathFormula tex="\le 1.14 \times 10^{-12}\,\text{EFC}" />.
           </span>
           <Link href="/models" className="inline-flex items-center gap-1 font-semibold text-fg">
             Inspect full RUL &amp; SOH benchmarks <ArrowRight aria-hidden className="size-3.5" />

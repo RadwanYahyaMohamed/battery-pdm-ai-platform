@@ -31,6 +31,7 @@ export interface UnifiedCalibrationRow {
   bus: string;
   samplesLabel: string;
   correctionEquation: string;
+  correctionTex: string;
   fitMetric: string;
   maeReduction: string;
   datasheetTolerance: string;
@@ -63,9 +64,11 @@ export interface OlsFitSummary {
   unit: string;
   errorUnit: string;
   rawFitEquation: string;
+  rawFitTex: string;
   rSquared: number | null;
   fitNote?: string;
   correctionEquation: string;
+  correctionTex: string;
   rawMae: number;
   postCorrMae: number;
   postCorrRmse: number;
@@ -129,6 +132,7 @@ export const UNIFIED_CALIBRATION_TABLE: UnifiedCalibrationRow[] = [
     bus: "I²C 0x40 (GPIO2/3)",
     samplesLabel: "235 (5 plateaus · 1.9–12.1 V)",
     correctionEquation: "V_corr = 1.0380·V_raw − 0.0101 V",
+    correctionTex: "V_{\\text{corr}} = 1.0380\\,V_{\\text{raw}} - 0.0101\\,\\text{V}",
     fitMetric: "R² = 0.99995",
     maeReduction: "266.6 → 28.6 mV (−89.3%)",
     datasheetTolerance: "±0.5% IC (±60 mV @ 12 V)",
@@ -142,6 +146,7 @@ export const UNIFIED_CALIBRATION_TABLE: UnifiedCalibrationRow[] = [
     bus: "I²C 0x40 (0.1 Ω R100)",
     samplesLabel: "235 (5 plateaus · 30–240 mA)",
     correctionEquation: "I_corr = 1.0460·I_raw − 9.16 mA",
+    correctionTex: "I_{\\text{corr}} = 1.0460\\,I_{\\text{raw}} - 9.16\\,\\text{mA}",
     fitMetric: "R² = 0.99958",
     maeReduction: "3.84 → 1.42 mA (−63.1%)",
     datasheetTolerance: "±0.5% IC (10 mA PSU step)",
@@ -155,6 +160,7 @@ export const UNIFIED_CALIBRATION_TABLE: UnifiedCalibrationRow[] = [
     bus: "1-Wire GPIO4 (4.7 kΩ)",
     samplesLabel: "409 logged (323 eq. · 52 CAL_PT)",
     correctionEquation: "T_corr = 1.01230·T_raw − 0.6251 °C",
+    correctionTex: "T_{\\text{cell}} = 1.01230\\,T_{\\text{raw}} - 0.6251\\,^\\circ\\text{C}",
     fitMetric: "R² = 0.999974",
     maeReduction: "0.607 → 0.175 °C (−71.1%)",
     datasheetTolerance: "±0.5 °C (−10 to +85 °C)",
@@ -168,6 +174,7 @@ export const UNIFIED_CALIBRATION_TABLE: UnifiedCalibrationRow[] = [
     bus: "GPIO22 (GPIO17 reserved for MOSFET)",
     samplesLabel: "371 valid (378 logged · 7 gated)",
     correctionEquation: "T_corr = T_dht_raw − 0.87 °C",
+    correctionTex: "T_{\\text{amb}} = T_{\\text{raw}} - 0.87\\,^\\circ\\text{C}",
     fitMetric: "1-pt offset (38.7% RH)",
     maeReduction: "0.867 → 0.177 °C (−79.6%)",
     datasheetTolerance: "±2.0 °C / ±5% RH",
@@ -299,8 +306,10 @@ export const INA219_CALIBRATION = {
     unit: "V",
     errorUnit: "mV",
     rawFitEquation: "V_raw = 0.96335·V_ref + 0.0101 V",
+    rawFitTex: "V_{\\text{raw}} = 0.96335\\,V_{\\text{ref}} + 0.0101\\,\\text{V}",
     rSquared: 0.99995,
     correctionEquation: "V_corr = 1.0380·V_raw − 0.0101 V",
+    correctionTex: "V_{\\text{corr}} = 1.0380\\,V_{\\text{raw}} - 0.0101\\,\\text{V}",
     rawMae: 266.6,
     postCorrMae: 28.6,
     postCorrRmse: 30.5,
@@ -314,8 +323,10 @@ export const INA219_CALIBRATION = {
     unit: "mA",
     errorUnit: "mA",
     rawFitEquation: "I_raw = 0.95561·I_ref + 8.82 mA",
+    rawFitTex: "I_{\\text{raw}} = 0.95561\\,I_{\\text{ref}} + 8.82\\,\\text{mA}",
     rSquared: 0.99958,
     correctionEquation: "I_corr = 1.0460·I_raw − 9.16 mA",
+    correctionTex: "I_{\\text{corr}} = 1.0460\\,I_{\\text{raw}} - 9.16\\,\\text{mA}",
     rawMae: 3.84,
     postCorrMae: 1.42,
     postCorrRmse: 1.74,
@@ -417,8 +428,10 @@ export const DS18B20_CALIBRATION = {
     unit: "°C",
     errorUnit: "°C",
     rawFitEquation: "T_raw = 0.98782·T_ref + 0.6188 °C",
+    rawFitTex: "T_{\\text{raw}} = 0.98782\\,T_{\\text{ref}} + 0.6188\\,^\\circ\\text{C}",
     rSquared: 0.999974,
     correctionEquation: "T_corr = 1.01230·T_raw − 0.6251 °C",
+    correctionTex: "T_{\\text{cell}} = 1.01230\\,T_{\\text{raw}} - 0.6251\\,^\\circ\\text{C}",
     rawMae: 0.607,
     postCorrMae: 0.175,
     postCorrRmse: 0.253,
@@ -531,10 +544,12 @@ export const DHT11_CALIBRATION = {
     unit: "°C",
     errorUnit: "°C",
     rawFitEquation: "T_dht_raw = T_ref + 0.87 °C (slope a = 1 fixed)",
+    rawFitTex: "T_{\\text{raw}} = T_{\\text{ref}} + 0.87\\,^\\circ\\text{C}\\quad(a = 1)",
     rSquared: null,
     fitNote:
       "1-parameter offset model applied across the 0.50 °C ambient plateau (26.83–27.33 °C) to avoid overfitting an unconstrained slope.",
     correctionEquation: "T_corr = T_dht_raw − 0.87 °C",
+    correctionTex: "T_{\\text{amb}} = T_{\\text{raw}} - 0.87\\,^\\circ\\text{C}",
     rawMae: 0.867,
     postCorrMae: 0.177,
     postCorrRmse: 0.196,

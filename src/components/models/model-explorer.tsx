@@ -36,6 +36,7 @@ import { cn } from "@/lib/utils";
 import { Panel } from "@/components/dashboard/panel";
 import { EvidenceBadge } from "@/components/dashboard/evidence-badge";
 import { StatusPill, type PillTone } from "@/components/dashboard/status-pill";
+import { MathFormula } from "@/components/shared/math-formula";
 import { Skeleton } from "@/components/ui/skeleton";
 
 type CohortKey = "samsung" | "nasa";
@@ -1084,12 +1085,18 @@ export function ModelExplorer() {
             </h3>
             <p className="mt-1 text-xs leading-relaxed text-on-ink-muted sm:text-sm">
               Executes the exact frozen <span className="num text-on-ink">trend-w-model.json</span>{" "}
-              (W = 10 EFC local OLS tangent + Student-t 90% slope test) right in your browser. Push{" "}
-              <span className="num text-on-ink">T_start</span> or{" "}
-              <span className="num text-on-ink">rel_t</span> outside validated bounds to trigger{" "}
-              <span className="num text-lime">TEMP</span> or{" "}
+              (<MathFormula tex="W = 10\,\text{EFC}" /> local OLS tangent{" "}
+              <MathFormula tex="\hat{\beta}_k" /> + Student-
+              <MathFormula tex="t" /> 90% slope test) in your browser. Push{" "}
+              <MathFormula tex="T_{\text{start}}" /> or <MathFormula tex="\text{rel}_t" /> outside
+              validated bounds to trigger <span className="num text-lime">TEMP</span> or{" "}
               <span className="num text-lime">RANGE</span> refusals.
             </p>
+            <MathFormula
+              tex="\widehat{\text{RUL}}_k = \max\!\left(0,\; \frac{h_{\text{EOL}} - h_k}{\hat{\beta}_k}\right), \qquad h_k = \frac{Q_k}{Q_{\text{ref}}}"
+              display
+              className="mt-2.5 inline-block max-w-full rounded-inner bg-ink/80 px-4 py-2 text-xs text-lime"
+            />
           </div>
 
           <button
@@ -1136,7 +1143,7 @@ export function ModelExplorer() {
             <div>
               <div className="flex items-center justify-between text-xs">
                 <label htmlFor="tw-temp-slider" className="font-semibold text-on-ink">
-                  Start Temperature T_start (°C)
+                  Start Temperature <MathFormula tex="T_{\text{start}}" /> (°C)
                 </label>
                 <span
                   className={cn(
@@ -1257,7 +1264,9 @@ export function ModelExplorer() {
                   </div>
 
                   <div className="rounded-inner bg-ink-muted p-3">
-                    <dt className="text-[11px] text-on-ink-muted">OLS Slope β̂ (Δh/EFC)</dt>
+                    <dt className="text-[11px] text-on-ink-muted">
+                      OLS Slope <MathFormula tex="\hat{\beta}" /> (Δh/EFC)
+                    </dt>
                     <dd className="num mt-1 text-base font-bold text-on-ink">
                       {liveTrendW.slope !== null ? liveTrendW.slope.toExponential(2) : "—"}
                     </dd>

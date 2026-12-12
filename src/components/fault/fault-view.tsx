@@ -28,6 +28,7 @@ import { DataTable, type Column } from "@/components/dashboard/data-table";
 import { StatusPill } from "@/components/dashboard/status-pill";
 import { ErrorNote } from "@/components/dashboard/error-note";
 import { EvidenceBadge } from "@/components/dashboard/evidence-badge";
+import { MathFormula } from "@/components/shared/math-formula";
 import { faultMeta } from "./fault-meta";
 import {
   ConfusionMatrixExplorer,
@@ -157,6 +158,30 @@ export function FaultView() {
             </li>
           ))}
         </ol>
+
+        {/* Formal Physics Residual & Two-Sided CUSUM Equations */}
+        <div className="mt-4 grid grid-cols-1 gap-3 border-t border-line pt-4 md:grid-cols-2">
+          <div className="rounded-inner bg-surface-muted p-3.5">
+            <p className="text-[11px] font-semibold tracking-wide text-fg-muted uppercase">
+              Stage-1 Physics Residual Generator (1-RC + Thermal)
+            </p>
+            <MathFormula
+              tex="r_V(t) = V_{\text{meas}}(t) - \hat{V}_{\text{1-RC}}(t), \quad r_T(t) = T_{\text{cell}}(t) - \hat{T}_{\text{th}}(t)"
+              display
+              className="mt-1 text-xs text-fg"
+            />
+          </div>
+          <div className="rounded-inner bg-ink p-3.5 text-on-ink">
+            <p className="text-[11px] font-semibold tracking-wide text-on-ink-muted uppercase">
+              Stage-2 Two-Sided CUSUM Change Detector
+            </p>
+            <MathFormula
+              tex="S_t^{+} = \max\!\left(0,\; S_{t-1}^{+} + z_t - k\right), \quad S_t^{-} = \max\!\left(0,\; S_{t-1}^{-} - z_t - k\right)"
+              display
+              className="mt-1 text-xs text-lime"
+            />
+          </div>
+        </div>
       </Panel>
 
       {/* v1 -> v4 Engineering Progression */}

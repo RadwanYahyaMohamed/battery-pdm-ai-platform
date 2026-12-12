@@ -51,6 +51,7 @@ import { Panel } from "@/components/dashboard/panel";
 import { DataTable, type Column } from "@/components/dashboard/data-table";
 import { EvidenceBadge } from "@/components/dashboard/evidence-badge";
 import { PillTabs } from "@/components/dashboard/pill-tabs";
+import { MathFormula } from "@/components/shared/math-formula";
 import { LabPhotoGallery } from "./lab-photo-gallery";
 
 type Ina219Channel = "voltage" | "current";
@@ -110,7 +111,7 @@ const unifiedColumns: Column<UnifiedCalibrationRow>[] = [
   {
     key: "equation",
     header: "Inline Pi 5 Correction",
-    cell: (r) => <span className="num text-xs font-semibold text-fg">{r.correctionEquation}</span>,
+    cell: (r) => <MathFormula tex={r.correctionTex} className="text-xs text-fg" />,
   },
   {
     key: "fit",
@@ -383,9 +384,10 @@ export function CalibrationView() {
                 GUM-Audited 3-Sensor Laboratory Calibration &amp; Metrology
               </h2>
               <p className="max-w-prose text-sm text-on-ink/80">
-                INA219 voltage/current (I²C 0x40), DS18B20 surface probe (1-Wire GPIO4, τ = 38.5 s),
-                and DHT11 ambient sensor (GPIO22; GPIO17 reserved for MOSFET)—calibrated with inline
-                OLS equations and formal GUM uncertainty bounds.
+                INA219 voltage/current (I²C 0x40), DS18B20 surface probe (1-Wire GPIO4,{" "}
+                <MathFormula tex="\hat{\tau} = 38.5\,\text{s}" />
+                ), and DHT11 ambient sensor (GPIO22; GPIO17 reserved for MOSFET)—calibrated with
+                inline OLS equations and formal GUM <MathFormula tex="U_{95}" /> uncertainty bounds.
               </p>
               <div className="flex flex-wrap items-center gap-2 pt-1">
                 <span className="text-[11px] font-semibold tracking-wide text-on-ink-muted uppercase">
@@ -461,8 +463,8 @@ export function CalibrationView() {
                   n = {CALIBRATION_SUMMARY.steadyReadings} steady /{" "}
                   {CALIBRATION_SUMMARY.totalLoggedReadings.toLocaleString()} logged
                 </span>
-                <span className="num rounded-pill bg-ink px-2.5 py-1 text-[11px] font-medium text-lime">
-                  GUM U95 = {GUM_BUDGET.u95VoltageRange}
+                <span className="rounded-pill bg-ink px-2.5 py-1 text-[11px] font-medium text-lime">
+                  GUM <MathFormula tex="U_{95} = 0.21\text{--}0.26\,\text{V}" />
                 </span>
               </div>
             </div>
@@ -525,7 +527,9 @@ export function CalibrationView() {
             <dt className="text-[11px] font-semibold text-warn-text uppercase">
               GUM Expanded Uncertainty
             </dt>
-            <dd className="num mt-1 text-base font-bold text-fg">{GUM_BUDGET.u95VoltageRange}</dd>
+            <dd className="mt-1 text-base font-bold text-fg">
+              <MathFormula tex="U_{95} = 0.21\text{--}0.26\,\text{V}" />
+            </dd>
             <dd className="mt-1 text-xs text-fg-muted">
               {GUM_BUDGET.distribution}; {GUM_BUDGET.turStatus}
             </dd>
@@ -534,7 +538,9 @@ export function CalibrationView() {
             <dt className="text-[11px] font-semibold text-fg-muted uppercase">
               Breadboard Upstream Bus
             </dt>
-            <dd className="num mt-1 text-base font-bold text-fg">R_up ≈ 1.86 ± 0.36 Ω</dd>
+            <dd className="mt-1 text-base font-bold text-fg">
+              <MathFormula tex="R_{\text{up}} \approx 1.86 \pm 0.36\,\Omega" />
+            </dd>
             <dd className="mt-1 text-xs text-fg-muted">
               Quantified jumper &amp; contact drop compensated via inverse OLS
             </dd>
@@ -543,9 +549,13 @@ export function CalibrationView() {
             <dt className="text-[11px] font-semibold text-fg-muted uppercase">
               Thermal Dynamics &amp; Gating
             </dt>
-            <dd className="num mt-1 text-base font-bold text-fg">τ = 38.5 s · 7 Gated</dd>
+            <dd className="mt-1 text-base font-bold text-fg">
+              <MathFormula tex="\hat{\tau} = 38.5\,\text{s}" />{" "}
+              <span className="num text-sm font-semibold">· 7 Gated</span>
+            </dd>
             <dd className="mt-1 text-xs text-fg-muted">
-              DS18B20 sheath lag τ = 38.5 s; 7 DHT11 0.0 °C dropouts filtered
+              DS18B20 sheath lag <MathFormula tex="\hat{\tau} = 38.5\,\text{s}" />; 7 DHT11 0.0 °C
+              dropouts filtered
             </dd>
           </div>
           <div className="rounded-inner bg-ink p-3.5 text-on-ink">
@@ -880,8 +890,8 @@ function Ina219TabContent({
           </div>
 
           <EquationFooter
-            rawEq={activeFit.rawFitEquation}
-            corrEq={activeFit.correctionEquation}
+            rawTex={activeFit.rawFitTex}
+            corrTex={activeFit.correctionTex}
             rSquared={activeFit.rSquared}
           />
         </Panel>
@@ -1132,8 +1142,8 @@ function Ds18b20TabContent() {
           </div>
 
           <EquationFooter
-            rawEq={fit.rawFitEquation}
-            corrEq={fit.correctionEquation}
+            rawTex={fit.rawFitTex}
+            corrTex={fit.correctionTex}
             rSquared={fit.rSquared}
           />
         </Panel>
@@ -1271,7 +1281,9 @@ function Dht11TabContent() {
             </div>
             <div className="flex justify-between gap-3 py-2">
               <dt className="text-fg-muted">Thermal Feature Role</dt>
-              <dd className="num font-semibold">ΔT = T_cell − T_amb</dd>
+              <dd className="font-semibold">
+                <MathFormula tex="\Delta T = T_{\text{cell}} - T_{\text{amb}}" />
+              </dd>
             </div>
           </dl>
         </article>
@@ -1382,8 +1394,8 @@ function Dht11TabContent() {
           </div>
 
           <EquationFooter
-            rawEq={fit.rawFitEquation}
-            corrEq={fit.correctionEquation}
+            rawTex={fit.rawFitTex}
+            corrTex={fit.correctionTex}
             rSquared={null}
             note={fit.fitNote}
           />
@@ -1486,7 +1498,7 @@ function SensorHeaderBanner({
           </div>
         </div>
 
-        <dl className="grid shrink-0 grid-cols-3 gap-2.5 sm:min-w-[320px]">
+        <dl className="grid shrink-0 grid-cols-1 gap-2.5 sm:min-w-[320px] sm:grid-cols-3">
           {stats.map((s) => (
             <div
               key={s.label}
@@ -1532,28 +1544,33 @@ function RegressionLegend() {
 }
 
 function EquationFooter({
-  rawEq,
-  corrEq,
+  rawTex,
+  corrTex,
   rSquared,
   note,
 }: {
-  rawEq: string;
-  corrEq: string;
+  rawTex: string;
+  corrTex: string;
   rSquared: number | null;
   note?: string;
 }) {
   return (
-    <div className="mt-4 flex flex-col gap-2 rounded-inner bg-surface-muted p-3.5 text-xs">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="num font-semibold text-fg">
-          Fit: <code className="rounded bg-surface px-1.5 py-0.5">{rawEq}</code>
+    <div className="mt-4 flex flex-col gap-2.5 rounded-inner bg-surface-muted p-3.5 text-xs">
+      <div className="flex flex-wrap items-center justify-between gap-2.5">
+        <div className="katex-display-wrap flex flex-wrap items-center gap-2 text-fg">
+          <span className="font-semibold text-fg-muted">Fit:</span>
+          <span className="rounded bg-surface px-2 py-1">
+            <MathFormula tex={rawTex} />
+          </span>
           {rSquared !== null && (
-            <span className="ml-2 text-indigo">
-              R² = {rSquared.toFixed(rSquared > 0.99996 ? 6 : 5)}
+            <span className="font-semibold text-indigo">
+              <MathFormula tex={`R^2 = ${rSquared.toFixed(rSquared > 0.99996 ? 6 : 5)}`} />
             </span>
           )}
-        </span>
-        <span className="num rounded-pill bg-ink px-3 py-1 font-bold text-lime">{corrEq}</span>
+        </div>
+        <div className="katex-display-wrap rounded-pill bg-ink px-3.5 py-1.5 text-lime">
+          <MathFormula tex={corrTex} />
+        </div>
       </div>
       {note && <p className="text-fg-muted">{note}</p>}
     </div>
@@ -1670,25 +1687,25 @@ function OlsEquationCard({
       <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
         <div className="rounded-inner bg-surface-muted p-3.5">
           <p className="text-[11px] font-semibold text-fg-muted uppercase">Raw Sensor Fit</p>
-          <p className="num mt-1 text-sm font-semibold">{fit.rawFitEquation}</p>
-          <p className="num mt-1 text-xs text-indigo">
-            {fit.rSquared !== null
-              ? `R² = ${fit.rSquared.toFixed(fit.rSquared > 0.99996 ? 6 : 5)}`
-              : "Fixed slope a = 1 (offset model)"}
+          <MathFormula tex={fit.rawFitTex} display className="mt-1 text-sm text-fg" />
+          <p className="mt-1 text-xs font-semibold text-indigo">
+            {fit.rSquared !== null ? (
+              <MathFormula tex={`R^2 = ${fit.rSquared.toFixed(fit.rSquared > 0.99996 ? 6 : 5)}`} />
+            ) : (
+              "Fixed slope a = 1 (offset model)"
+            )}
           </p>
         </div>
         <div className="rounded-inner bg-ink p-3.5 text-on-ink">
           <p className="text-[11px] font-semibold text-on-ink-muted uppercase">
             Software Correction (Pi 5)
           </p>
-          <p className="num mt-1 text-sm font-bold text-lime">{fit.correctionEquation}</p>
-          <p className="num mt-1 text-xs text-on-ink-muted">
-            Applied inline before feature extraction
-          </p>
+          <MathFormula tex={fit.correctionTex} display className="mt-1 text-sm text-lime" />
+          <p className="mt-1 text-xs text-on-ink-muted">Applied inline before feature extraction</p>
         </div>
       </div>
 
-      <dl className="mt-4 grid grid-cols-3 gap-2.5 text-xs">
+      <dl className="mt-4 grid grid-cols-1 gap-2.5 text-xs sm:grid-cols-3">
         <div className="rounded-inner border border-line p-3">
           <dt className="text-fg-muted">Post-Corr. MAE</dt>
           <dd className="num mt-1 text-base font-bold">

@@ -11,7 +11,7 @@ import { Topbar } from "./topbar";
  */
 export function PlatformShell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-dvh bg-bg xl:bg-ink xl:p-3">
+    <div className="min-h-dvh overflow-x-hidden bg-bg xl:bg-ink xl:p-3">
       <a
         href="#main"
         className="sr-only z-50 rounded-pill bg-lime px-4 py-2 font-semibold text-on-lime focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
