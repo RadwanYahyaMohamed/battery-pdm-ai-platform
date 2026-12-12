@@ -29,6 +29,11 @@ import { StatusPill } from "@/components/dashboard/status-pill";
 import { ErrorNote } from "@/components/dashboard/error-note";
 import { EvidenceBadge } from "@/components/dashboard/evidence-badge";
 import { faultMeta } from "./fault-meta";
+import {
+  ConfusionMatrixExplorer,
+  EcuiCredibilityChart,
+  Stage0AmendmentChart,
+} from "./fault-diagnostics-charts";
 
 const fetchHistory = () => getFaultPredictions(20);
 
@@ -117,6 +122,11 @@ export function FaultView() {
           </dl>
         </div>
       </section>
+
+      {/* Interactive Fault Diagnostics Visualizations (Stage-0 A1 + Confusion Matrices + E-CUI) */}
+      <Stage0AmendmentChart className="lg:col-span-6" />
+      <ConfusionMatrixExplorer className="lg:col-span-6" />
+      <EcuiCredibilityChart className="lg:col-span-12" />
 
       {/* Architecture Pipeline */}
       <Panel

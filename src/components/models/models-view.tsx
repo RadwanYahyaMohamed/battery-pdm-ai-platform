@@ -4,6 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
+  Activity,
   AlertTriangle,
   ArrowRight,
   BarChart3,
@@ -38,11 +39,14 @@ import { DataTable, type Column } from "@/components/dashboard/data-table";
 import { EvidenceBadge } from "@/components/dashboard/evidence-badge";
 import { PairedBarChart } from "@/components/charts/paired-bar-chart";
 import { DivergingBars } from "./diverging-bars";
+import { ModelExplorer } from "./model-explorer";
 
-type ModelsTab = "all" | "samsung-25r" | "nasa-transfer" | "fault-bench" | "edge-bench";
+type ModelsTab =
+  "all" | "explorer" | "samsung-25r" | "nasa-transfer" | "fault-bench" | "edge-bench";
 
 const MODEL_TABS: { id: ModelsTab; label: string; icon: typeof Sigma }[] = [
   { id: "all", label: "All Benchmarks", icon: Layers },
+  { id: "explorer", label: "Interactive Explorer", icon: Activity },
   { id: "samsung-25r", label: "Samsung 25R (RUL)", icon: Sigma },
   { id: "nasa-transfer", label: "NASA SOH & LODO", icon: HeartPulse },
   { id: "fault-bench", label: "Fault v1 → v4", icon: ShieldAlert },
@@ -165,6 +169,18 @@ export function ModelsView() {
           })}
         </div>
       </div>
+
+      {/* Interactive Model Explorer & Live TREND-W Sandbox */}
+      {show("explorer") && (
+        <section aria-labelledby="interactive-explorer" className="flex flex-col gap-5">
+          <TrackHeading
+            id="interactive-explorer"
+            kicker="Interactive Replay & Sandbox"
+            title="Held-Out Cell Explorer & Live TREND-W (735 B) Playground"
+          />
+          <ModelExplorer />
+        </section>
+      )}
 
       {/* Section A: Matched 28-Cell Samsung INR18650-25R Proof */}
       {show("samsung-25r") && (
