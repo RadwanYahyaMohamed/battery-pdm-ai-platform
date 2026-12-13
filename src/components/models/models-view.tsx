@@ -143,7 +143,7 @@ export function ModelsView() {
         <div
           role="tablist"
           aria-label="Filter benchmark sections"
-          className="flex flex-wrap gap-1.5"
+          className="flex scrollbar-none flex-nowrap gap-1.5 overflow-x-auto sm:flex-wrap"
         >
           {MODEL_TABS.map((t) => {
             const Icon = t.icon;
@@ -191,16 +191,18 @@ export function ModelsView() {
             title="Samsung INR18650-25R (28-Cell LOCO Proof)"
           />
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-            <div className="flex flex-col justify-between rounded-card bg-lime p-card text-on-lime shadow-1 lg:col-span-4">
+            <div className="flex min-w-0 flex-col justify-between overflow-hidden rounded-card bg-lime p-card text-on-lime shadow-1 lg:col-span-4">
               <div className="flex items-center gap-2">
-                <Sigma aria-hidden className="size-5" strokeWidth={1.6} />
+                <Sigma aria-hidden className="size-5 shrink-0" strokeWidth={1.6} />
                 <p className="font-semibold">Best Matched-Cohort Model (ANN)</p>
               </div>
-              <p className="mt-5 flex items-baseline gap-2">
-                <span className="num text-hero-metric leading-[0.85] font-extralight tracking-tighter">
+              <p className="mt-5 flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                <span className="num text-4xl leading-none font-bold tracking-tight xl:text-5xl">
                   21.91
                 </span>
-                <span className="num text-lg font-semibold">± 0.83 EFC</span>
+                <span className="num text-sm font-semibold whitespace-nowrap text-on-lime/80 sm:text-base">
+                  ± 0.83 EFC
+                </span>
               </p>
               <p className="mt-4 text-sm text-on-lime/85">
                 5-seed ANN MAE across <strong>1,849 rows</strong> (single-run{" "}
@@ -497,10 +499,10 @@ export function ModelsView() {
               </div>
             </Panel>
 
-            <div className="relative flex flex-col justify-between gap-5 overflow-hidden rounded-card bg-lime p-card text-on-lime shadow-1 lg:col-span-4">
+            <div className="relative flex min-w-0 flex-col justify-between gap-5 overflow-hidden rounded-card bg-lime p-card text-on-lime shadow-1 lg:col-span-4">
               <div className="relative flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <Timer aria-hidden className="size-5" strokeWidth={1.6} />
+                  <Timer aria-hidden className="size-5 shrink-0" strokeWidth={1.6} />
                   <p className="font-semibold">Measured Pi 5 ARM64 Runtime</p>
                 </div>
                 <div className="relative size-11 shrink-0 overflow-hidden rounded-full border-2 border-ink/20 bg-white">
@@ -513,11 +515,13 @@ export function ModelsView() {
                   />
                 </div>
               </div>
-              <p className="flex items-baseline gap-2">
-                <span className="num text-hero-metric leading-[0.85] font-extralight tracking-tighter">
+              <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                <span className="num text-4xl leading-none font-bold tracking-tight xl:text-5xl">
                   1.17
                 </span>
-                <span className="text-xl font-medium">ms</span>
+                <span className="num text-base font-semibold text-on-lime/80 sm:text-lg">
+                  ms / discharge
+                </span>
               </p>
               <p className="text-sm text-on-lime/80">
                 Measured directly on Raspberry Pi 5 (4 GB, ARM64): <strong>TREND-W</strong> (735 B)

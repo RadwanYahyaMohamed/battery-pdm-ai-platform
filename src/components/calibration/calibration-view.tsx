@@ -472,26 +472,33 @@ export function CalibrationView() {
 
           {/* 4 bottom KPI cards spanning cleanly below the 2-column top hero */}
           <dl className="grid grid-cols-2 gap-3 border-t border-on-ink/10 pt-5 sm:grid-cols-4">
-            <div className="rounded-inner bg-lime p-4 text-on-lime">
+            <div className="min-w-0 overflow-hidden rounded-inner bg-lime p-4 text-on-lime">
               <dt className="text-[11px] font-semibold text-on-lime/75">MAE Reduction</dt>
-              <dd className="num mt-1 text-2xl leading-none font-bold">63.1–89.3%</dd>
+              <dd className="num mt-1 text-xl leading-none font-bold xl:text-2xl">63.1–89.3%</dd>
               <dd className="num mt-1 text-[11px] font-medium text-on-lime/80">n = 929 Steady</dd>
             </div>
-            <div className="rounded-inner bg-ink-muted p-4">
+            <div className="min-w-0 overflow-hidden rounded-inner bg-ink-muted p-4">
               <dt className="text-[11px] font-semibold text-on-ink-muted">INA219 V / I</dt>
-              <dd className="num mt-1 text-xl leading-none font-bold text-lime">
-                28.6 mV / 1.42 mA
+              <dd className="mt-1 flex flex-wrap items-baseline gap-x-1.5">
+                <span className="num text-lg leading-none font-bold text-lime xl:text-xl">
+                  28.6 mV
+                </span>
+                <span className="num text-xs font-semibold text-on-ink/80">/ 1.42 mA</span>
               </dd>
               <dd className="num mt-1 text-[11px] text-on-ink-muted">−89.3% / −63.1% · n=235</dd>
             </div>
-            <div className="rounded-inner bg-ink-muted p-4">
+            <div className="min-w-0 overflow-hidden rounded-inner bg-ink-muted p-4">
               <dt className="text-[11px] font-semibold text-on-ink-muted">DS18B20 Surface</dt>
-              <dd className="num mt-1 text-2xl leading-none font-bold text-lime">0.175 °C</dd>
+              <dd className="num mt-1 text-xl leading-none font-bold text-lime xl:text-2xl">
+                0.175 °C
+              </dd>
               <dd className="num mt-1 text-[11px] text-on-ink-muted">−71.1% · τ = 38.5 s</dd>
             </div>
-            <div className="rounded-inner bg-ink-muted p-4">
+            <div className="min-w-0 overflow-hidden rounded-inner bg-ink-muted p-4">
               <dt className="text-[11px] font-semibold text-on-ink-muted">DHT11 Ambient</dt>
-              <dd className="num mt-1 text-2xl leading-none font-bold text-lime">0.177 °C</dd>
+              <dd className="num mt-1 text-xl leading-none font-bold text-lime xl:text-2xl">
+                0.177 °C
+              </dd>
               <dd className="num mt-1 text-[11px] text-on-ink-muted">−79.6% · 7 gated</dd>
             </div>
           </dl>

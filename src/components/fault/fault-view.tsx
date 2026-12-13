@@ -217,26 +217,32 @@ export function FaultView() {
 
           {/* 4 bottom KPI cards spanning cleanly below the 2-column top hero */}
           <dl className="grid grid-cols-2 gap-3 border-t border-on-ink/10 pt-5 sm:grid-cols-4">
-            <div className="rounded-inner bg-lime p-4 text-on-lime">
+            <div className="min-w-0 overflow-hidden rounded-inner bg-lime p-4 text-on-lime">
               <dt className="text-[11px] font-semibold text-on-lime/75">SAM 25R (2-Class)</dt>
-              <dd className="num mt-1 text-2xl leading-none font-bold">99.3%</dd>
+              <dd className="num mt-1 text-xl leading-none font-bold xl:text-2xl">99.3%</dd>
               <dd className="num mt-1 text-[11px] font-medium text-on-lime/80">
                 30Q 89.7% · NCR 85.1%
               </dd>
             </div>
-            <div className="rounded-inner bg-ink-muted p-4">
+            <div className="min-w-0 overflow-hidden rounded-inner bg-ink-muted p-4">
               <dt className="text-[11px] font-semibold text-on-ink-muted">Pi 5 Runtime</dt>
-              <dd className="num mt-1 text-xl leading-none font-bold text-lime">0.30–0.91 ms</dd>
+              <dd className="num mt-1 text-lg leading-none font-bold text-lime xl:text-xl">
+                0.30–0.91 ms
+              </dd>
               <dd className="num mt-1 text-[11px] text-on-ink-muted">≤ 1.42 MB · 30.9 ms max</dd>
             </div>
-            <div className="rounded-inner bg-ink-muted p-4">
+            <div className="min-w-0 overflow-hidden rounded-inner bg-ink-muted p-4">
               <dt className="text-[11px] font-semibold text-on-ink-muted">Cross-Cell FA</dt>
-              <dd className="num mt-1 text-xl leading-none font-bold text-warn">6.9–27.8%</dd>
+              <dd className="num mt-1 text-lg leading-none font-bold text-warn xl:text-xl">
+                6.9–27.8%
+              </dd>
               <dd className="mt-1 text-[11px] text-on-ink-muted">Target ≤ 5% on-cell</dd>
             </div>
-            <div className="rounded-inner bg-ink-muted p-4">
+            <div className="min-w-0 overflow-hidden rounded-inner bg-ink-muted p-4">
               <dt className="text-[11px] font-semibold text-on-ink-muted">E-CUI (10–100 Ω)</dt>
-              <dd className="num mt-1 text-xl leading-none font-bold text-lime">92.9–98.0%</dd>
+              <dd className="num mt-1 text-lg leading-none font-bold text-lime xl:text-xl">
+                92.9–98.0%
+              </dd>
               <dd className="num mt-1 text-[11px] text-on-ink-muted">Credible &lt; 200 Ω</dd>
             </div>
           </dl>

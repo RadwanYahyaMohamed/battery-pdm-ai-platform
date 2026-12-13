@@ -185,43 +185,59 @@ export function Hero() {
                 Verified Engineering Metrics · IEEE-Format Preprint (2026)
               </p>
               <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                {HERO_KPIS.map((kpi) => (
-                  <li key={kpi.label}>
-                    <Link
-                      href={kpi.href}
-                      className={cn(
-                        "group flex h-full flex-col justify-between rounded-inner p-4 transition-transform duration-200 hover:-translate-y-0.5",
-                        kpi.accent === "lime"
-                          ? "bg-lime text-on-lime"
-                          : "bg-ink-muted/85 text-on-ink backdrop-blur hover:bg-ink-muted",
-                      )}
-                    >
-                      <div className="flex items-start justify-between gap-2">
-                        <span className="num text-2xl leading-none font-bold tracking-tight sm:text-[1.7rem]">
-                          {kpi.value}
-                        </span>
-                        <ArrowUpRight
-                          aria-hidden
-                          className={cn(
-                            "size-4 shrink-0 opacity-60 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100",
-                            kpi.accent === "lime" ? "text-on-lime" : "text-lime",
-                          )}
-                        />
-                      </div>
-                      <div className="mt-3">
-                        <p className="text-sm leading-snug font-semibold">{kpi.label}</p>
-                        <p
-                          className={cn(
-                            "mt-0.5 text-xs",
-                            kpi.accent === "lime" ? "text-on-lime/75" : "text-on-ink-muted",
-                          )}
-                        >
-                          {kpi.sublabel}
-                        </p>
-                      </div>
-                    </Link>
-                  </li>
-                ))}
+                {HERO_KPIS.map((kpi) => {
+                  const [primaryVal, ...restVal] = kpi.value.split(" ± ");
+                  const uncertaintySuffix = restVal.length > 0 ? `± ${restVal.join(" ± ")}` : null;
+                  return (
+                    <li key={kpi.label} className="min-w-0">
+                      <Link
+                        href={kpi.href}
+                        className={cn(
+                          "group flex h-full min-w-0 flex-col justify-between overflow-hidden rounded-inner p-4 transition-transform duration-200 hover:-translate-y-0.5",
+                          kpi.accent === "lime"
+                            ? "bg-lime text-on-lime"
+                            : "bg-ink-muted/85 text-on-ink backdrop-blur hover:bg-ink-muted",
+                        )}
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <span className="flex min-w-0 flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
+                            <span className="num text-2xl leading-none font-bold tracking-tight xl:text-[1.65rem]">
+                              {primaryVal}
+                            </span>
+                            {uncertaintySuffix && (
+                              <span
+                                className={cn(
+                                  "num text-xs font-semibold whitespace-nowrap sm:text-sm",
+                                  kpi.accent === "lime" ? "text-on-lime/80" : "text-on-ink-muted",
+                                )}
+                              >
+                                {uncertaintySuffix}
+                              </span>
+                            )}
+                          </span>
+                          <ArrowUpRight
+                            aria-hidden
+                            className={cn(
+                              "size-4 shrink-0 opacity-60 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100",
+                              kpi.accent === "lime" ? "text-on-lime" : "text-lime",
+                            )}
+                          />
+                        </div>
+                        <div className="mt-3">
+                          <p className="text-sm leading-snug font-semibold">{kpi.label}</p>
+                          <p
+                            className={cn(
+                              "mt-0.5 text-xs",
+                              kpi.accent === "lime" ? "text-on-lime/75" : "text-on-ink-muted",
+                            )}
+                          >
+                            {kpi.sublabel}
+                          </p>
+                        </div>
+                      </Link>
+                    </li>
+                  );
+                })}
               </ul>
             </div>
           </Reveal>

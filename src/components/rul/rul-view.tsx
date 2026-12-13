@@ -149,27 +149,36 @@ export function RulView() {
               Samsung INR18650-25R · 28-Cell LOCO Cohort
             </figcaption>
           </figure>
-          <div className="rounded-inner bg-lime p-4 text-on-lime">
+          <div className="min-w-0 overflow-hidden rounded-inner bg-lime p-4 text-on-lime">
             <p className="text-xs font-semibold text-on-lime/75">Deployed Edge RUL Forecaster</p>
-            <p className="num mt-1 text-2xl font-bold">TREND-W (735 B)</p>
+            <p className="mt-1 flex flex-wrap items-baseline gap-x-1.5">
+              <span className="num text-2xl font-bold">TREND-W</span>
+              <span className="num text-sm font-semibold text-on-lime/80">(735 B)</span>
+            </p>
             <p className="mt-1.5 text-xs text-on-lime/80">
               Own-trend trailing window: NASA LOBO MAE 46.27 → 15.76 EFC (−65.9%) at 1.17
               ms/discharge on RPi 5 with 1,387/1,387 exact parity (1.14×10⁻¹² EFC). Retained because
               146-cell cross-lab RF collapsed to 151.8 EFC.
             </p>
           </div>
-          <div className="rounded-inner bg-surface-muted p-4">
+          <div className="min-w-0 overflow-hidden rounded-inner bg-surface-muted p-4">
             <p className="text-xs font-semibold text-fg-muted">Matched 28-Cell Samsung 25R Proof</p>
-            <p className="num mt-1 text-2xl font-bold">21.91 ± 0.83 EFC</p>
+            <p className="mt-1 flex flex-wrap items-baseline gap-x-1.5">
+              <span className="num text-2xl font-bold">21.91</span>
+              <span className="num text-sm font-semibold text-fg-muted">± 0.83 EFC</span>
+            </p>
             <p className="mt-1.5 text-xs text-fg-muted">
               5-seed ANN (single-run 23.08 EFC) vs. 90.31 EFC BASE ({SAMSUNG_25R_META.winRate},
               exact Wilcoxon <MathFormula tex="p = 7.45 \times 10^{-9}" />
               ), cutting median EOL error 8.16% → 3.68%.
             </p>
           </div>
-          <div className="rounded-inner bg-surface-muted p-4">
+          <div className="min-w-0 overflow-hidden rounded-inner bg-surface-muted p-4">
             <p className="text-xs font-semibold text-fg-muted">End-of-Life &amp; SOH Definition</p>
-            <p className="num mt-1 text-2xl font-bold">80% SOH (Persistent)</p>
+            <p className="mt-1 flex flex-wrap items-baseline gap-x-1.5">
+              <span className="num text-2xl font-bold">80% SOH</span>
+              <span className="text-sm font-semibold text-fg-muted">(Persistent)</span>
+            </p>
             <MathFormula
               tex="Q_k = \frac{1}{3600}\int |I(t)|\,dt, \quad h_k = \frac{Q_k}{Q_{\text{ref}}} \le 0.80"
               display

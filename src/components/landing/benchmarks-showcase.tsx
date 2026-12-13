@@ -39,8 +39,8 @@ export function BenchmarksShowcase() {
       aria-labelledby="benchmarks-title"
       className="mx-auto w-full max-w-[1440px] scroll-mt-24 px-gutter"
     >
-      <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-        <Reveal>
+      <div className="flex flex-col gap-6 xl:flex-row xl:items-end xl:justify-between">
+        <Reveal className="min-w-0">
           <SectionHeading
             id="benchmarks-title"
             kicker="Verified Research & Benchmarks"
@@ -49,11 +49,11 @@ export function BenchmarksShowcase() {
           />
         </Reveal>
 
-        <Reveal delay={0.06}>
+        <Reveal delay={0.06} className="max-w-full shrink-0">
           <div
             role="tablist"
             aria-label="Benchmark categories"
-            className="inline-flex flex-wrap gap-1.5 rounded-card bg-surface p-1.5 shadow-1 sm:rounded-pill"
+            className="flex max-w-full scrollbar-none flex-nowrap gap-1.5 overflow-x-auto rounded-2xl bg-surface p-1.5 shadow-1 sm:inline-flex sm:rounded-pill"
           >
             {TABS.map((t) => {
               const Icon = t.icon;
@@ -66,13 +66,13 @@ export function BenchmarksShowcase() {
                   aria-selected={active}
                   onClick={() => setTab(t.id)}
                   className={cn(
-                    "inline-flex items-center gap-2 rounded-pill px-4 py-2.5 text-xs font-semibold transition-colors sm:text-sm",
+                    "inline-flex shrink-0 items-center gap-2 rounded-pill px-3.5 py-2 text-xs font-semibold whitespace-nowrap transition-colors sm:px-4 sm:text-sm",
                     active
                       ? "bg-ink text-on-ink shadow-1"
                       : "text-fg-muted hover:bg-surface-muted hover:text-fg",
                   )}
                 >
-                  <Icon aria-hidden className={cn("size-4", active && "text-lime")} />
+                  <Icon aria-hidden className={cn("size-4 shrink-0", active && "text-lime")} />
                   {t.label}
                 </button>
               );

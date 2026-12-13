@@ -139,7 +139,7 @@ export function LiveDashboard() {
             aria-selected={mode === "replay"}
             onClick={() => setModeOverride("replay")}
             className={cn(
-              "inline-flex items-center justify-center gap-2 rounded-pill px-4 py-2.5 text-xs font-semibold transition-all sm:text-sm",
+              "inline-flex items-center justify-center gap-2 rounded-pill px-4 py-2.5 text-xs font-semibold whitespace-nowrap transition-all sm:text-sm",
               mode === "replay" ? "bg-ink text-on-ink shadow-1" : "text-fg-muted hover:text-fg",
             )}
           >
@@ -152,7 +152,7 @@ export function LiveDashboard() {
             aria-selected={mode === "live"}
             onClick={() => setModeOverride("live")}
             className={cn(
-              "inline-flex items-center justify-center gap-2 rounded-pill px-4 py-2.5 text-xs font-semibold transition-all sm:text-sm",
+              "inline-flex items-center justify-center gap-2 rounded-pill px-4 py-2.5 text-xs font-semibold whitespace-nowrap transition-all sm:text-sm",
               mode === "live" ? "bg-ink text-on-ink shadow-1" : "text-fg-muted hover:text-fg",
             )}
           >
