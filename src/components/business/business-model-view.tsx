@@ -151,21 +151,21 @@ export function BusinessModelView() {
                 >
                   {s.code}
                 </span>
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-semibold">
-                    {s.title}
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                    <span className="text-sm font-semibold">{s.title}</span>
                     <span
                       className={cn(
-                        "ml-2 text-[10px] font-semibold tracking-wide uppercase",
-                        s.current ? "text-on-lime/70" : "text-on-ink-muted",
+                        "rounded-pill px-2 py-0.5 text-[10px] font-semibold tracking-wide uppercase",
+                        s.current ? "bg-ink/15 text-on-lime" : "bg-on-ink/10 text-on-ink-muted",
                       )}
                     >
                       {s.current ? "Active" : i === 1 ? "Next" : "Scale"}
                     </span>
-                  </p>
+                  </div>
                   <p
                     className={cn(
-                      "mt-0.5 truncate text-xs",
+                      "mt-1 text-xs leading-snug",
                       s.current ? "text-on-lime/80" : "text-on-ink-muted",
                     )}
                   >
@@ -203,14 +203,14 @@ export function BusinessModelView() {
                 aria-controls={`bmc-panel-${t.id}`}
                 onClick={() => setActiveTab(t.id)}
                 className={cn(
-                  "flex items-center justify-center gap-2.5 rounded-inner px-4 py-3 text-xs font-semibold transition-all sm:text-sm",
+                  "flex min-h-11 items-center justify-center gap-2 rounded-inner px-3 py-2.5 text-center text-xs leading-snug font-semibold transition-all sm:text-sm",
                   active
                     ? "bg-ink text-on-ink shadow-1"
                     : "text-fg-muted hover:bg-surface-muted hover:text-fg",
                 )}
               >
                 <Icon aria-hidden className={cn("size-4 shrink-0", active && "text-lime")} />
-                <span className="truncate">{t.label}</span>
+                <span>{t.label}</span>
               </button>
             );
           })}
@@ -244,7 +244,7 @@ export function BusinessModelView() {
                     aria-label="Previous phase"
                     disabled={phaseIdx === 0}
                     onClick={() => setPhaseIdx((i) => Math.max(0, i - 1))}
-                    className="grid size-9 place-items-center rounded-full border border-line-strong bg-surface text-fg transition-colors hover:bg-surface-muted disabled:opacity-35"
+                    className="grid size-10 place-items-center rounded-full border border-line-strong bg-surface text-fg transition-colors hover:bg-surface-muted disabled:opacity-35"
                   >
                     <ArrowLeft aria-hidden className="size-4" />
                   </button>
@@ -256,7 +256,7 @@ export function BusinessModelView() {
                     aria-label="Next phase"
                     disabled={phaseIdx === EGYPT_ROADMAP.length - 1}
                     onClick={() => setPhaseIdx((i) => Math.min(EGYPT_ROADMAP.length - 1, i + 1))}
-                    className="grid size-9 place-items-center rounded-full border border-line-strong bg-surface text-fg transition-colors hover:bg-surface-muted disabled:opacity-35"
+                    className="grid size-10 place-items-center rounded-full border border-line-strong bg-surface text-fg transition-colors hover:bg-surface-muted disabled:opacity-35"
                   >
                     <ArrowRight aria-hidden className="size-4" />
                   </button>

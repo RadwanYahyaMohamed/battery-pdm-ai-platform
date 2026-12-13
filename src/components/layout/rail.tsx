@@ -17,7 +17,7 @@ export function Rail() {
 
   return (
     <aside
-      aria-label="Primary"
+      aria-label="Compact navigation"
       className="sticky top-0 z-40 hidden h-dvh w-rail shrink-0 md:block xl:hidden"
     >
       <div

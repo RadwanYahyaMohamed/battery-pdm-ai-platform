@@ -46,21 +46,25 @@ export function Panel({
       )}
     >
       {(title || action) && (
-        <header className="mb-4 flex min-w-0 items-center gap-3">
-          {Icon && <IconCircle icon={Icon} tone={tone} />}
-          <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
-            {title && (
-              <h2 className="min-w-0 text-[1.05rem] leading-snug font-semibold tracking-tight">
-                {title}
-              </h2>
-            )}
-            <DemoBadge source={source} tone={tone} />
-            {badge}
+        <header className="mb-4 flex min-w-0 flex-wrap items-center justify-between gap-3">
+          <div className="flex min-w-0 flex-1 items-center gap-3">
+            {Icon && <IconCircle icon={Icon} tone={tone} />}
+            <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+              {title && (
+                <h2 className="min-w-0 text-[1.05rem] leading-snug font-semibold tracking-tight">
+                  {title}
+                </h2>
+              )}
+              <DemoBadge source={source} tone={tone} />
+              {badge}
+            </div>
           </div>
-          <div className="ml-auto flex shrink-0 items-center gap-2">
-            {action}
-            {menu && <PanelMenu source={source} tone={tone} />}
-          </div>
+          {(action || menu) && (
+            <div className="flex max-w-full flex-wrap items-center gap-2">
+              {action}
+              {menu && <PanelMenu source={source} tone={tone} />}
+            </div>
+          )}
         </header>
       )}
       <div className={cn("flex min-w-0 flex-1 flex-col", bodyClassName)}>{children}</div>

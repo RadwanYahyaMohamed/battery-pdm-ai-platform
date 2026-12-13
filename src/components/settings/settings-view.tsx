@@ -183,8 +183,8 @@ function DeviceCard() {
   const hardware = [
     ["Edge computer", "Raspberry Pi 5 (4 GB)"],
     ["Voltage / current", "INA219 (I²C 0x40 · Calibrated 28.6 mV / 1.42 mA)"],
-    ["Cell surface temp", "DS18B20 (GPIO4 · Calibrated 0.18 °C · n=409)"],
-    ["Ambient temp & RH", "DHT11 (GPIO17 · Calibrated 0.18 °C · 38.7% RH)"],
+    ["Cell surface temp", "DS18B20 (GPIO4 · Calibrated 0.175 °C · τ = 38.5 s)"],
+    ["Ambient temp & RH", "DHT11 (GPIO22; GPIO17 reserved for MOSFET · 0.177 °C · 38.7% RH)"],
     ["Protection & loads", "4 A fuse · Relay + IRFZ44N · ~1.8 Ω / 10 Ω"],
     ["Target / Mounted cell", "Samsung INR18650-25R · EVE 26V mounted"],
   ];
@@ -234,7 +234,7 @@ function PlatformCard() {
         a Raspberry Pi 5 edge compute node and synchronized with Appwrite TablesDB &amp; Realtime.
       </p>
       <div className="mt-5 flex flex-wrap gap-2">
-        <StatusPill tone="ok">3 / 3 Sensors Calibrated (1,022 Samples)</StatusPill>
+        <StatusPill tone="ok">3 / 3 Sensors Calibrated (929 Steady / 1,022 Logged)</StatusPill>
         <StatusPill tone="info">MATLAB-to-NumPy Parity &lt; 10⁻¹²</StatusPill>
         <StatusPill tone="lime">Appwrite TablesDB + Realtime</StatusPill>
       </div>

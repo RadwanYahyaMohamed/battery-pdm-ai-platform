@@ -175,7 +175,7 @@ export function ConfusionMatrixExplorer({ className }: { className?: string }) {
         <div
           role="tablist"
           aria-label="Select confusion matrix cohort"
-          className="inline-flex rounded-pill bg-surface-muted p-1"
+          className="flex max-w-full flex-wrap rounded-2xl bg-surface-muted p-1 sm:inline-flex sm:rounded-pill"
         >
           {(["sam25r", "arts30q"] as const).map((k) => {
             const active = cohort === k;
@@ -190,7 +190,7 @@ export function ConfusionMatrixExplorer({ className }: { className?: string }) {
                   setHovered(null);
                 }}
                 className={cn(
-                  "rounded-pill px-3 py-1 text-xs font-semibold transition-colors",
+                  "min-h-10 rounded-pill px-3.5 py-2 text-xs font-semibold transition-colors sm:min-h-8 sm:px-3 sm:py-1",
                   active ? "bg-ink text-lime shadow-1" : "text-fg-muted hover:text-fg",
                 )}
               >
@@ -357,7 +357,7 @@ export function EcuiCredibilityChart({ className }: { className?: string }) {
                 aria-pressed={on}
                 onClick={() => toggleModel(s.key)}
                 className={cn(
-                  "inline-flex items-center gap-1.5 rounded-pill border px-2.5 py-1 text-xs font-semibold transition-colors",
+                  "inline-flex min-h-10 items-center gap-1.5 rounded-pill border px-3 py-2 text-xs font-semibold transition-colors sm:min-h-8 sm:px-2.5 sm:py-1",
                   on
                     ? "border-line-strong bg-surface text-fg shadow-1"
                     : "border-transparent bg-surface-muted text-fg-muted opacity-60",

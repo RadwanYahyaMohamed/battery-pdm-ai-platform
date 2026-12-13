@@ -149,7 +149,7 @@ export function FaultView() {
                     key={item.id}
                     type="button"
                     onClick={() => jumpTo(item.id)}
-                    className="rounded-pill bg-ink-muted px-3 py-1.5 text-xs font-semibold text-on-ink transition-colors hover:bg-lime hover:text-on-lime"
+                    className="min-h-10 rounded-pill bg-ink-muted px-3.5 py-2 text-xs font-semibold text-on-ink transition-colors hover:bg-lime hover:text-on-lime sm:min-h-8 sm:px-3 sm:py-1.5"
                   >
                     {item.label}
                   </button>

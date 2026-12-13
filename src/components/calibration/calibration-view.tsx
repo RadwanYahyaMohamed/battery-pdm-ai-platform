@@ -405,7 +405,7 @@ export function CalibrationView() {
                     type="button"
                     onClick={() => jumpToSensor(item.key)}
                     className={cn(
-                      "rounded-pill px-3 py-1.5 text-xs font-semibold transition-colors",
+                      "min-h-10 rounded-pill px-3.5 py-2 text-xs font-semibold transition-colors sm:min-h-8 sm:px-3 sm:py-1.5",
                       activeSensor === item.key
                         ? "bg-lime text-on-lime"
                         : "bg-ink-muted text-on-ink hover:bg-on-ink/15",
@@ -417,7 +417,7 @@ export function CalibrationView() {
                 <button
                   type="button"
                   onClick={jumpToGumBudget}
-                  className="rounded-pill border border-on-ink/15 bg-ink-card px-3 py-1.5 text-xs font-semibold text-on-ink transition-colors hover:border-lime/50 hover:text-lime"
+                  className="min-h-10 rounded-pill border border-on-ink/15 bg-ink-card px-3.5 py-2 text-xs font-semibold text-on-ink transition-colors hover:border-lime/50 hover:text-lime sm:min-h-8 sm:px-3 sm:py-1.5"
                 >
                   GUM Budget
                 </button>

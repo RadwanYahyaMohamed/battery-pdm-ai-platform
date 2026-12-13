@@ -472,7 +472,7 @@ export const DHT11_CALIBRATION = {
   reportLabel: "Download DHT11 Calibration Report (PDF)",
   bench: {
     host: "Raspberry Pi 5 (4 GB)",
-    bus: "GPIO17 / Pin 11 (adafruit-circuitpython-dht · libgpiod2 · 3.3 V)",
+    bus: "GPIO22 / Pin 15 on live rig (bench run on GPIO17; GPIO17 reserved for MOSFET)",
     reference:
       "Co-located calibrated DS18B20 probe (T_ref = 1.01230·T_ds_raw − 0.6251 °C, MAE 0.175 °C)",
     environment: "Dry laboratory air: 27.16 °C mean (26.83–27.33 °C) · 38.72 ± 0.45% RH",

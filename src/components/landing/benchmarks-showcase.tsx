@@ -49,11 +49,11 @@ export function BenchmarksShowcase() {
           />
         </Reveal>
 
-        <Reveal delay={0.06} className="max-w-full shrink-0">
+        <Reveal delay={0.06} className="w-full max-w-full sm:w-auto sm:shrink-0">
           <div
             role="tablist"
             aria-label="Benchmark categories"
-            className="flex max-w-full scrollbar-none flex-nowrap gap-1.5 overflow-x-auto rounded-2xl bg-surface p-1.5 shadow-1 sm:inline-flex sm:rounded-pill"
+            className="grid w-full grid-cols-1 gap-1.5 rounded-2xl bg-surface p-1.5 shadow-1 sm:inline-flex sm:w-auto sm:flex-nowrap sm:rounded-pill"
           >
             {TABS.map((t) => {
               const Icon = t.icon;
@@ -66,7 +66,7 @@ export function BenchmarksShowcase() {
                   aria-selected={active}
                   onClick={() => setTab(t.id)}
                   className={cn(
-                    "inline-flex shrink-0 items-center gap-2 rounded-pill px-3.5 py-2 text-xs font-semibold whitespace-nowrap transition-colors sm:px-4 sm:text-sm",
+                    "inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-pill px-4 py-2.5 text-xs font-semibold whitespace-nowrap transition-colors sm:text-sm",
                     active
                       ? "bg-ink text-on-ink shadow-1"
                       : "text-fg-muted hover:bg-surface-muted hover:text-fg",

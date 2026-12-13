@@ -402,7 +402,7 @@ export function ModelExplorer() {
                 aria-selected={cohort === "samsung"}
                 onClick={() => handleCohortSwitch("samsung")}
                 className={cn(
-                  "rounded-pill px-4 py-2 text-xs font-semibold transition-colors sm:text-sm",
+                  "min-h-10 rounded-pill px-4 py-2 text-xs font-semibold transition-colors sm:text-sm",
                   cohort === "samsung"
                     ? "bg-ink text-lime shadow-1"
                     : "text-fg-muted hover:text-fg",
@@ -416,7 +416,7 @@ export function ModelExplorer() {
                 aria-selected={cohort === "nasa"}
                 onClick={() => handleCohortSwitch("nasa")}
                 className={cn(
-                  "rounded-pill px-4 py-2 text-xs font-semibold transition-colors sm:text-sm",
+                  "min-h-10 rounded-pill px-4 py-2 text-xs font-semibold transition-colors sm:text-sm",
                   cohort === "nasa" ? "bg-ink text-lime shadow-1" : "text-fg-muted hover:text-fg",
                 )}
               >
@@ -466,7 +466,7 @@ export function ModelExplorer() {
                   type="button"
                   onClick={() => setSelectedCellId(c.cellId)}
                   className={cn(
-                    "num rounded-pill px-2.5 py-1 text-[11px] font-semibold transition-colors",
+                    "num min-h-9 rounded-pill px-3 py-1.5 text-[11px] font-semibold transition-colors sm:min-h-7 sm:px-2.5 sm:py-1",
                     active
                       ? "bg-lime text-on-lime shadow-1"
                       : "bg-surface-muted text-fg-muted hover:bg-surface-sunken hover:text-fg",
@@ -494,7 +494,7 @@ export function ModelExplorer() {
               <div
                 role="tablist"
                 aria-label="Chart metric view"
-                className="inline-flex rounded-pill bg-surface-muted p-0.5"
+                className="flex max-w-full flex-wrap rounded-2xl bg-surface-muted p-1 sm:inline-flex sm:rounded-pill sm:p-0.5"
               >
                 {(
                   [
@@ -509,7 +509,7 @@ export function ModelExplorer() {
                     aria-selected={chartMode === m.id}
                     onClick={() => setChartMode(m.id)}
                     className={cn(
-                      "rounded-pill px-3 py-1 text-xs font-semibold transition-colors",
+                      "min-h-10 rounded-pill px-3.5 py-2 text-xs font-semibold transition-colors sm:min-h-8 sm:px-3 sm:py-1",
                       chartMode === m.id ? "bg-ink text-lime" : "text-fg-muted hover:text-fg",
                     )}
                   >
@@ -523,7 +523,7 @@ export function ModelExplorer() {
                   aria-pressed={clipYAxis}
                   onClick={() => setClipYAxis((v) => !v)}
                   className={cn(
-                    "rounded-pill border px-2.5 py-1 text-[11px] font-semibold transition-colors",
+                    "min-h-10 rounded-pill border px-3 py-2 text-[11px] font-semibold transition-colors sm:min-h-8 sm:px-2.5 sm:py-1",
                     clipYAxis
                       ? "border-line-strong bg-surface-muted text-fg"
                       : "border-transparent bg-surface-sunken text-fg-muted",
