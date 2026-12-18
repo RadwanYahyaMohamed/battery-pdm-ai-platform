@@ -1,16 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import {
-  Activity,
-  Cpu,
-  FlaskConical,
-  Gauge,
-  Search,
-  ShieldAlert,
-  SlidersHorizontal,
-  TrendingDown,
-} from "lucide-react";
+import { Cpu, FlaskConical, Search, ShieldAlert, SlidersHorizontal } from "lucide-react";
 import {
   Area,
   CartesianGrid,
@@ -33,8 +24,7 @@ import {
 } from "@/lib/trend-w";
 import { fmtSigned } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { Panel } from "@/components/dashboard/panel";
-import { EvidenceBadge } from "@/components/dashboard/evidence-badge";
+import { ChartCard } from "@/components/shared/chapter";
 import { StatusPill, type PillTone } from "@/components/dashboard/status-pill";
 import { MathFormula } from "@/components/shared/math-formula";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -358,9 +348,9 @@ export function ModelExplorer() {
 
   if (loadError) {
     return (
-      <Panel title="Interactive Model Explorer" icon={Activity} menu={false}>
-        <p className="text-sm text-fault-text">Failed to load explorer data: {loadError}</p>
-      </Panel>
+      <ChartCard title="Model explorer">
+        <p className="text-sm text-fault-text">Could not load the explorer data: {loadError}</p>
+      </ChartCard>
     );
   }
 
@@ -368,33 +358,24 @@ export function ModelExplorer() {
 
   const chartHeadline = cellMeta
     ? cellMeta.rightCensored
-      ? `NASA PCoE cell ${cellMeta.cellId} — Right-Censored Trajectory Only`
-      : `${cohort === "samsung" ? "Samsung 25R" : "NASA PCoE"} cell ${cellMeta.cellId} — never seen in training${cellMeta.eolEfc ? ` (EOL at ${cellMeta.eolEfc.toFixed(0)} EFC)` : ""}`
-    : "Loading held-out trajectory…";
+      ? `${cellMeta.cellId}: never reached end of life`
+      : `${cellMeta.cellId}${cellMeta.eolEfc ? `: end of life at ${cellMeta.eolEfc.toFixed(0)} EFC` : ""}`
+    : "Loading…";
 
   return (
     <div className="flex flex-col gap-5">
       {/* Top Selector & Provenance Card */}
-      <Panel
-        title="Interactive Held-Out Model Explorer"
-        icon={Activity}
-        menu={false}
-        badge={
-          <div className="flex flex-wrap items-center gap-1.5">
-            <EvidenceBadge kind="offline" label="REPLAY · Held-Out Cell (Never Seen in Training)" />
-            {cellMeta?.rightCensored && (
-              <StatusPill tone="warn">Right-Censored · Trajectory Only</StatusPill>
-            )}
-          </div>
-        }
-      >
+      <div className="flex flex-col gap-4">
+        {cellMeta?.rightCensored && (
+          <StatusPill tone="warn">This cell never reached end of life: trajectory only</StatusPill>
+        )}
         <div className="flex flex-col gap-4">
           {/* Cohort Switcher + Search/Dropdown */}
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
             <div
               role="tablist"
               aria-label="Select held-out battery cohort"
-              className="inline-flex flex-wrap gap-1.5 rounded-card bg-surface-muted p-1.5 sm:rounded-pill"
+              className="inline-flex flex-wrap gap-1.5 rounded-card border border-paper-line bg-paper-alt p-1.5 sm:rounded-pill"
             >
               <button
                 type="button"
@@ -404,11 +385,11 @@ export function ModelExplorer() {
                 className={cn(
                   "min-h-10 rounded-pill px-4 py-2 text-xs font-semibold transition-colors sm:text-sm",
                   cohort === "samsung"
-                    ? "bg-ink text-lime shadow-1"
-                    : "text-fg-muted hover:text-fg",
+                    ? "bg-charcoal text-on-charcoal shadow-1"
+                    : "text-paper-muted hover:text-paper-ink",
                 )}
               >
-                Samsung INR18650-25R (28 Cells · LOCO)
+                Samsung 25R · 28 cells
               </button>
               <button
                 type="button"
@@ -417,10 +398,12 @@ export function ModelExplorer() {
                 onClick={() => handleCohortSwitch("nasa")}
                 className={cn(
                   "min-h-10 rounded-pill px-4 py-2 text-xs font-semibold transition-colors sm:text-sm",
-                  cohort === "nasa" ? "bg-ink text-lime shadow-1" : "text-fg-muted hover:text-fg",
+                  cohort === "nasa"
+                    ? "bg-charcoal text-on-charcoal shadow-1"
+                    : "text-paper-muted hover:text-paper-ink",
                 )}
               >
-                NASA PCoE (5 Cells · LOBO)
+                NASA · 5 cells
               </button>
             </div>
 
@@ -428,7 +411,7 @@ export function ModelExplorer() {
               <label className="relative flex items-center">
                 <Search
                   aria-hidden
-                  className="pointer-events-none absolute left-3 size-3.5 text-fg-muted"
+                  className="pointer-events-none absolute left-3 size-3.5 text-paper-muted"
                 />
                 <input
                   type="search"
@@ -436,7 +419,7 @@ export function ModelExplorer() {
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Filter cell ID…"
                   aria-label="Filter cell ID"
-                  className="h-9 w-40 rounded-pill border border-line-strong bg-surface-sunken pr-3 pl-8 text-xs text-fg placeholder:text-fg-subtle focus:border-indigo focus:outline-none"
+                  className="h-9 w-40 rounded-pill border border-paper-line-strong bg-paper pr-3 pl-8 text-xs text-paper-ink placeholder:text-paper-subtle focus:border-olive focus:outline-none"
                 />
               </label>
 
@@ -444,7 +427,7 @@ export function ModelExplorer() {
                 aria-label="Select held-out cell"
                 value={selectedCellId}
                 onChange={(e) => setSelectedCellId(e.target.value)}
-                className="num h-9 rounded-pill border border-line-strong bg-surface px-3.5 text-xs font-semibold text-fg focus:border-indigo focus:outline-none"
+                className="num h-9 rounded-pill border border-paper-line-strong bg-paper-card px-3.5 text-xs font-semibold text-paper-ink focus:border-olive focus:outline-none"
               >
                 {filteredCells.map((c) => (
                   <option key={c.cellId} value={c.cellId}>
@@ -457,7 +440,7 @@ export function ModelExplorer() {
           </div>
 
           {/* Quick-Select Cell Pills */}
-          <div className="flex flex-wrap gap-1.5" aria-label="Quick-select cells">
+          <div className="hidden flex-wrap gap-1.5 sm:flex" aria-label="Quick-select cells">
             {filteredCells.map((c) => {
               const active = c.cellId === selectedCellId;
               return (
@@ -468,8 +451,8 @@ export function ModelExplorer() {
                   className={cn(
                     "num min-h-9 rounded-pill px-3 py-1.5 text-[11px] font-semibold transition-colors sm:min-h-7 sm:px-2.5 sm:py-1",
                     active
-                      ? "bg-lime text-on-lime shadow-1"
-                      : "bg-surface-muted text-fg-muted hover:bg-surface-sunken hover:text-fg",
+                      ? "bg-olive text-white shadow-1"
+                      : "border border-paper-line bg-paper text-paper-muted hover:bg-paper-alt hover:text-paper-ink",
                   )}
                 >
                   {c.cellId}
@@ -479,27 +462,25 @@ export function ModelExplorer() {
             })}
           </div>
         </div>
-      </Panel>
+      </div>
 
       {/* Main Chart + Scorecard Grid */}
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
         {/* Interactive Trajectory / Health Chart */}
-        <Panel
+        <ChartCard
           title={chartHeadline}
-          icon={TrendingDown}
-          menu={false}
-          className="lg:col-span-8"
+          className="xl:col-span-8"
           action={
             <div className="flex flex-wrap items-center gap-2">
               <div
                 role="tablist"
                 aria-label="Chart metric view"
-                className="flex max-w-full flex-wrap rounded-2xl bg-surface-muted p-1 sm:inline-flex sm:rounded-pill sm:p-0.5"
+                className="flex max-w-full flex-wrap rounded-2xl border border-paper-line bg-paper-alt p-1 sm:inline-flex sm:rounded-pill sm:p-0.5"
               >
                 {(
                   [
-                    { id: "rul", label: "RUL Trajectory" },
-                    { id: "health", label: "Capacity Health (h_k)" },
+                    { id: "rul", label: "Remaining life" },
+                    { id: "health", label: "Health" },
                   ] as const
                 ).map((m) => (
                   <button
@@ -510,7 +491,9 @@ export function ModelExplorer() {
                     onClick={() => setChartMode(m.id)}
                     className={cn(
                       "min-h-10 rounded-pill px-3.5 py-2 text-xs font-semibold transition-colors sm:min-h-8 sm:px-3 sm:py-1",
-                      chartMode === m.id ? "bg-ink text-lime" : "text-fg-muted hover:text-fg",
+                      chartMode === m.id
+                        ? "bg-charcoal text-on-charcoal"
+                        : "text-paper-muted hover:text-paper-ink",
                     )}
                   >
                     {m.label}
@@ -525,8 +508,8 @@ export function ModelExplorer() {
                   className={cn(
                     "min-h-10 rounded-pill border px-3 py-2 text-[11px] font-semibold transition-colors sm:min-h-8 sm:px-2.5 sm:py-1",
                     clipYAxis
-                      ? "border-line-strong bg-surface-muted text-fg"
-                      : "border-transparent bg-surface-sunken text-fg-muted",
+                      ? "border-paper-line-strong bg-paper-alt text-paper-ink"
+                      : "border-transparent bg-paper text-paper-muted",
                   )}
                   title="Cap Y-axis near 1.25× EOL so extreme baseline spikes do not flatten the true trajectory"
                 >
@@ -938,55 +921,52 @@ export function ModelExplorer() {
               ))}
             </div>
           </div>
-        </Panel>
+        </ChartCard>
 
         {/* Right Column: Per-Cell Scorecard */}
-        <Panel
-          title={`Per-Cell Scorecard · ${cellMeta?.cellId ?? "—"}`}
-          icon={Gauge}
-          menu={false}
-          className="lg:col-span-4"
-        >
+        <ChartCard title={`Scorecard: ${cellMeta?.cellId ?? "—"}`} className="xl:col-span-4">
           {cellMeta && scorecard ? (
             <div className="flex h-full flex-col gap-4">
               <dl className="grid grid-cols-2 gap-2.5">
-                <div className="rounded-inner bg-lime p-3 text-on-lime">
-                  <dt className="text-[11px] font-semibold text-on-lime/75">True EOL</dt>
+                <div className="rounded-inner border border-olive/30 bg-olive-soft p-3 text-paper-ink">
+                  <dt className="text-[11px] font-semibold text-olive">True EOL</dt>
                   <dd className="num mt-1 text-lg font-bold">
                     {cellMeta.eolEfc !== null ? `${cellMeta.eolEfc.toFixed(1)} EFC` : "Censored"}
                   </dd>
-                  <dd className="num text-[10px] text-on-lime/75">{cellMeta.group}</dd>
+                  <dd className="num text-[10px] text-paper-muted">{cellMeta.group}</dd>
                 </div>
-                <div className="rounded-inner bg-surface-muted p-3">
-                  <dt className="text-[11px] font-semibold text-fg-muted">Best Model MAE</dt>
-                  <dd className="num mt-1 text-lg font-bold text-fg">
+                <div className="rounded-inner border border-paper-line bg-paper p-3">
+                  <dt className="text-[11px] font-semibold text-paper-muted">Best Model MAE</dt>
+                  <dd className="num mt-1 text-lg font-bold text-paper-ink">
                     {scorecard.best?.mae !== null && scorecard.best?.mae !== undefined
                       ? `${scorecard.best.mae.toFixed(2)}`
                       : "—"}
                   </dd>
-                  <dd className="num text-[10px] font-semibold text-indigo">
+                  <dd className="num text-[10px] font-semibold text-olive">
                     {scorecard.best ? `${scorecard.best.model} (EFC)` : "No EOL reached"}
                   </dd>
                 </div>
-                <div className="rounded-inner bg-surface-muted p-3">
-                  <dt className="text-[11px] font-semibold text-fg-muted">BASE MAE &amp; Drop</dt>
-                  <dd className="num mt-1 text-base font-bold text-fg">
+                <div className="rounded-inner border border-paper-line bg-paper p-3">
+                  <dt className="text-[11px] font-semibold text-paper-muted">
+                    BASE MAE &amp; Drop
+                  </dt>
+                  <dd className="num mt-1 text-base font-bold text-paper-ink">
                     {scorecard.baseMae !== null ? `${scorecard.baseMae.toFixed(1)} EFC` : "—"}
                   </dd>
-                  <dd className="num text-[10px] font-semibold text-ok-text">
+                  <dd className="num text-[10px] font-semibold text-olive">
                     {scorecard.reductionPct !== null
                       ? `−${scorecard.reductionPct.toFixed(1)}% vs. BASE`
                       : "Trajectory only"}
                   </dd>
                 </div>
-                <div className="rounded-inner bg-surface-muted p-3">
-                  <dt className="text-[11px] font-semibold text-fg-muted">Best Mean Bias</dt>
-                  <dd className="num mt-1 text-base font-bold text-fg">
+                <div className="rounded-inner border border-paper-line bg-paper p-3">
+                  <dt className="text-[11px] font-semibold text-paper-muted">Best Mean Bias</dt>
+                  <dd className="num mt-1 text-base font-bold text-paper-ink">
                     {scorecard.best?.bias !== null && scorecard.best?.bias !== undefined
                       ? `${fmtSigned(scorecard.best.bias, 1)} EFC`
                       : "—"}
                   </dd>
-                  <dd className="text-[10px] text-fg-muted">
+                  <dd className="text-[10px] text-paper-muted">
                     {scorecard.best?.bias !== null &&
                     scorecard.best?.bias !== undefined &&
                     scorecard.best.bias <= 0
@@ -1006,7 +986,7 @@ export function ModelExplorer() {
                           key={h}
                           scope="col"
                           className={cn(
-                            "bg-surface-sunken px-2 py-2 font-semibold text-fg-muted",
+                            "bg-paper-alt px-2 py-2 font-semibold text-paper-muted",
                             i === 0 ? "rounded-l-control text-left" : "text-right",
                             i === arr.length - 1 && "rounded-r-control",
                           )}
@@ -1020,7 +1000,10 @@ export function ModelExplorer() {
                     {scorecard.entries.map((row) => {
                       const isBest = scorecard.best?.model === row.model;
                       return (
-                        <tr key={row.model} className={cn(isBest && "bg-lime/25 font-semibold")}>
+                        <tr
+                          key={row.model}
+                          className={cn(isBest && "bg-olive-soft/75 font-semibold")}
+                        >
                           <th
                             scope="row"
                             className="num border-b border-line px-2 py-2 text-left font-semibold"
@@ -1056,46 +1039,41 @@ export function ModelExplorer() {
           ) : (
             <Skeleton className="h-[320px] w-full rounded-inner bg-surface-muted" />
           )}
-        </Panel>
+        </ChartCard>
       </div>
 
       {/* Live Browser-Side TREND-W (735 B) Playground */}
       <section
         aria-labelledby="trend-w-playground-title"
-        className="rounded-shell bg-ink-card p-6 text-on-ink shadow-2 sm:p-8"
+        className="rounded-shell border border-white/10 bg-charcoal p-6 text-on-charcoal shadow-editorial sm:p-8"
       >
         <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-pill bg-lime px-3 py-1 text-xs font-bold text-on-lime">
+              <span className="inline-flex items-center gap-1.5 rounded-pill bg-olive px-3 py-1 text-xs font-semibold text-white">
                 <Cpu aria-hidden className="size-3.5" />
-                Live Browser-Side TREND-W (735 B) Sandbox
+                TREND-W, running in your browser
               </span>
               {liveTrendW && (
-                <span className="num rounded-pill bg-ink-muted px-3 py-1 text-xs font-semibold text-lime">
-                  Browser runtime: {liveTrendW.runtimeMs.toFixed(2)} ms · Exact MATLAB/RPi5 Port
+                <span className="num rounded-pill bg-charcoal-card px-3 py-1 text-xs font-semibold text-olive-mid">
+                  {liveTrendW.runtimeMs.toFixed(2)} ms · same code as the Pi
                 </span>
               )}
             </div>
             <h3
               id="trend-w-playground-title"
-              className="mt-3 text-xl font-bold tracking-tight sm:text-2xl"
+              className="mt-3 font-serif text-2xl font-normal tracking-tight text-on-charcoal sm:text-3xl"
             >
-              Scrub {cellMeta?.cellId ?? "Cell"} Discharges &amp; Test All 4 Refusal Guards Live
+              Try TREND-W on {cellMeta?.cellId ?? "this cell"}
             </h3>
-            <p className="mt-1 text-xs leading-relaxed text-on-ink-muted sm:text-sm">
-              Executes the exact frozen <span className="num text-on-ink">trend-w-model.json</span>{" "}
-              (<MathFormula tex="W = 10\,\text{EFC}" /> local OLS tangent{" "}
-              <MathFormula tex="\hat{\beta}_k" /> + Student-
-              <MathFormula tex="t" /> 90% slope test) in your browser. Push{" "}
-              <MathFormula tex="T_{\text{start}}" /> or <MathFormula tex="\text{rel}_t" /> outside
-              validated bounds to trigger <span className="num text-lime">TEMP</span> or{" "}
-              <span className="num text-lime">RANGE</span> refusals.
+            <p className="mt-2 max-w-2xl text-base leading-relaxed text-on-charcoal-muted">
+              Move through this cell&apos;s discharges. Then push the temperature or the voltage
+              timing outside the safe range and watch TREND-W refuse to answer.
             </p>
             <MathFormula
               tex="\widehat{\text{RUL}}_k = \max\!\left(0,\; \frac{h_{\text{EOL}} - h_k}{\hat{\beta}_k}\right), \qquad h_k = \frac{Q_k}{Q_{\text{ref}}}"
               display
-              className="mt-2.5 inline-block max-w-full rounded-inner bg-ink/80 px-4 py-2 text-xs text-lime"
+              className="mt-2.5 inline-block max-w-full rounded-inner bg-charcoal-card px-4 py-2 text-xs text-olive-mid"
             />
           </div>
 
@@ -1105,22 +1083,22 @@ export function ModelExplorer() {
               setTStartC(25.0);
               setRelT(0.88);
             }}
-            className="inline-flex h-9 shrink-0 items-center gap-1.5 self-start rounded-pill bg-ink-muted px-4 text-xs font-semibold text-on-ink transition-colors hover:bg-on-ink/15 lg:self-auto"
+            className="inline-flex h-9 shrink-0 items-center gap-1.5 self-start rounded-pill bg-charcoal-card px-4 text-xs font-semibold text-on-charcoal transition-colors hover:bg-white/15 lg:self-auto"
           >
-            <SlidersHorizontal aria-hidden className="size-3.5 text-lime" />
-            Reset Guards to Nominal
+            <SlidersHorizontal aria-hidden className="size-3.5 text-olive-mid" />
+            Reset
           </button>
         </div>
 
         <div className="mt-6 grid grid-cols-1 gap-5 lg:grid-cols-12">
           {/* Interactive Sliders */}
-          <div className="flex flex-col gap-4 rounded-card bg-ink-muted/75 p-5 lg:col-span-5">
+          <div className="flex flex-col gap-4 rounded-card border border-white/10 bg-charcoal-card p-5 lg:col-span-5">
             <div>
               <div className="flex items-center justify-between text-xs">
-                <label htmlFor="tw-cycle-slider" className="font-semibold text-on-ink">
+                <label htmlFor="tw-cycle-slider" className="font-semibold text-on-charcoal">
                   Discharge Index (Scrub Cell History)
                 </label>
-                <span className="num font-bold text-lime">
+                <span className="num font-bold text-olive-mid">
                   #{sliderIdx + 1} / {rows.length} ({activeRow?.efc?.toFixed(1) ?? "0.0"} EFC)
                 </span>
               </div>
@@ -1131,9 +1109,9 @@ export function ModelExplorer() {
                 max={Math.max(rows.length - 1, 0)}
                 value={sliderIdx}
                 onChange={(e) => setSliderIdx(Number(e.target.value))}
-                className="mt-2 w-full accent-lime"
+                className="mt-2 w-full accent-olive-mid"
               />
-              <div className="num mt-1 flex justify-between text-[10px] text-on-ink-muted">
+              <div className="num mt-1 flex justify-between text-[10px] text-on-charcoal-muted">
                 <span>Discharge #1 (HISTORY)</span>
                 <span>Mid-life</span>
                 <span>Discharge #{rows.length}</span>
@@ -1142,15 +1120,15 @@ export function ModelExplorer() {
 
             <div>
               <div className="flex items-center justify-between text-xs">
-                <label htmlFor="tw-temp-slider" className="font-semibold text-on-ink">
+                <label htmlFor="tw-temp-slider" className="font-semibold text-on-charcoal">
                   Start Temperature <MathFormula tex="T_{\text{start}}" /> (°C)
                 </label>
                 <span
                   className={cn(
                     "num font-bold",
                     twModel && (tStartC < twModel.tmin || tStartC > twModel.tmax)
-                      ? "text-warn"
-                      : "text-lime",
+                      ? "text-amber-muted"
+                      : "text-olive-mid",
                   )}
                 >
                   {tStartC.toFixed(1)} °C
@@ -1164,9 +1142,9 @@ export function ModelExplorer() {
                 step={0.5}
                 value={tStartC}
                 onChange={(e) => setTStartC(Number(e.target.value))}
-                className="mt-2 w-full accent-lime"
+                className="mt-2 w-full accent-olive-mid"
               />
-              <div className="num mt-1 flex justify-between text-[10px] text-on-ink-muted">
+              <div className="num mt-1 flex justify-between text-[10px] text-on-charcoal-muted">
                 <span>10 °C</span>
                 <span>
                   Valid: {twModel?.tmin.toFixed(1) ?? "17.1"}–{twModel?.tmax.toFixed(1) ?? "39.9"}{" "}
@@ -1178,15 +1156,15 @@ export function ModelExplorer() {
 
             <div>
               <div className="flex items-center justify-between text-xs">
-                <label htmlFor="tw-relt-slider" className="font-semibold text-on-ink">
+                <label htmlFor="tw-relt-slider" className="font-semibold text-on-charcoal">
                   Relative Voltage-Timing rel_t (3.8→3.4 V)
                 </label>
                 <span
                   className={cn(
                     "num font-bold",
                     twModel && (relT < twModel.p1min || relT > twModel.p1max)
-                      ? "text-fault"
-                      : "text-lime",
+                      ? "text-brick"
+                      : "text-olive-mid",
                   )}
                 >
                   {relT.toFixed(3)}
@@ -1200,9 +1178,9 @@ export function ModelExplorer() {
                 step={0.01}
                 value={relT}
                 onChange={(e) => setRelT(Number(e.target.value))}
-                className="mt-2 w-full accent-lime"
+                className="mt-2 w-full accent-olive-mid"
               />
-              <div className="num mt-1 flex justify-between text-[10px] text-on-ink-muted">
+              <div className="num mt-1 flex justify-between text-[10px] text-on-charcoal-muted">
                 <span>0.350</span>
                 <span>
                   Valid: {twModel?.p1min.toFixed(3) ?? "0.456"}–
@@ -1214,7 +1192,7 @@ export function ModelExplorer() {
           </div>
 
           {/* Live Inference Output Readout */}
-          <div className="flex flex-col justify-between gap-4 rounded-card bg-ink p-5 lg:col-span-7">
+          <div className="flex flex-col justify-between gap-4 rounded-card border border-white/10 bg-charcoal-card p-5 lg:col-span-7">
             {liveTrendW ? (
               <>
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1226,35 +1204,35 @@ export function ModelExplorer() {
                       <span className="num">RISK: {liveTrendW.risk}</span>
                     </StatusPill>
                   </div>
-                  <span className="num text-xs text-on-ink-muted">
+                  <span className="num text-xs text-on-charcoal-muted">
                     Window: m = {liveTrendW.windowPoints} pts · span ={" "}
                     {liveTrendW.windowSpanEfc.toFixed(2)} EFC
                   </span>
                 </div>
 
                 <dl className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-                  <div className="rounded-inner bg-ink-muted p-3">
-                    <dt className="text-[11px] text-on-ink-muted">TREND-W RUL</dt>
-                    <dd className="num mt-1 text-xl font-bold text-lime">
+                  <div className="rounded-inner bg-charcoal p-3">
+                    <dt className="text-[11px] text-on-charcoal-muted">TREND-W RUL</dt>
+                    <dd className="num mt-1 text-xl font-bold text-olive-mid">
                       {liveTrendW.rulEfc !== null
                         ? `${liveTrendW.rulIsLowerLimit ? "≥" : ""}${liveTrendW.rulEfc.toFixed(1)}`
                         : "REFUSED"}
                     </dd>
-                    <dd className="num text-[10px] text-on-ink-muted">
+                    <dd className="num text-[10px] text-on-charcoal-muted">
                       {liveTrendW.rulLoEfc !== null && liveTrendW.rulHiEfc !== null
                         ? `5–95%: ${liveTrendW.rulLoEfc.toFixed(1)}–${liveTrendW.rulHiEfc.toFixed(1)}`
                         : liveTrendW.status}
                     </dd>
                   </div>
 
-                  <div className="rounded-inner bg-ink-muted p-3">
-                    <dt className="text-[11px] text-on-ink-muted">True RUL (Held-Out)</dt>
-                    <dd className="num mt-1 text-xl font-bold text-on-ink">
+                  <div className="rounded-inner bg-charcoal p-3">
+                    <dt className="text-[11px] text-on-charcoal-muted">True RUL (Held-Out)</dt>
+                    <dd className="num mt-1 text-xl font-bold text-on-charcoal">
                       {activeRow?.rulTrue !== null && activeRow?.rulTrue !== undefined
                         ? `${activeRow.rulTrue.toFixed(1)}`
                         : "—"}
                     </dd>
-                    <dd className="num text-[10px] text-on-ink-muted">
+                    <dd className="num text-[10px] text-on-charcoal-muted">
                       {liveTrendW.rulEfc !== null &&
                       activeRow?.rulTrue !== null &&
                       activeRow?.rulTrue !== undefined
@@ -1263,45 +1241,45 @@ export function ModelExplorer() {
                     </dd>
                   </div>
 
-                  <div className="rounded-inner bg-ink-muted p-3">
-                    <dt className="text-[11px] text-on-ink-muted">
+                  <div className="rounded-inner bg-charcoal p-3">
+                    <dt className="text-[11px] text-on-charcoal-muted">
                       OLS Slope <MathFormula tex="\hat{\beta}" /> (Δh/EFC)
                     </dt>
-                    <dd className="num mt-1 text-base font-bold text-on-ink">
+                    <dd className="num mt-1 text-base font-bold text-on-charcoal">
                       {liveTrendW.slope !== null ? liveTrendW.slope.toExponential(2) : "—"}
                     </dd>
-                    <dd className="num text-[10px] text-on-ink-muted">
+                    <dd className="num text-[10px] text-on-charcoal-muted">
                       {liveTrendW.slopeSe !== null
                         ? `SE ${liveTrendW.slopeSe.toExponential(1)}`
                         : "Needs window"}
                     </dd>
                   </div>
 
-                  <div className="rounded-inner bg-ink-muted p-3">
-                    <dt className="text-[11px] text-on-ink-muted">SOH (Meas / Volt)</dt>
-                    <dd className="num mt-1 text-base font-bold text-on-ink">
+                  <div className="rounded-inner bg-charcoal p-3">
+                    <dt className="text-[11px] text-on-charcoal-muted">SOH (Meas / Volt)</dt>
+                    <dd className="num mt-1 text-base font-bold text-on-charcoal">
                       {(liveTrendW.sohMeasured * 100).toFixed(1)}%
                     </dd>
-                    <dd className="num text-[10px] text-on-ink-muted">
+                    <dd className="num text-[10px] text-on-charcoal-muted">
                       soh_v {(liveTrendW.sohVoltage * 100).toFixed(1)}%
                     </dd>
                   </div>
                 </dl>
 
-                <div className="flex items-start gap-2.5 rounded-inner bg-ink-muted/65 p-3.5 text-xs">
+                <div className="flex items-start gap-2.5 rounded-inner bg-charcoal p-3.5 text-xs">
                   {liveTrendW.status === "OK" ? (
-                    <FlaskConical aria-hidden className="mt-0.5 size-4 shrink-0 text-lime" />
+                    <FlaskConical aria-hidden className="mt-0.5 size-4 shrink-0 text-olive-mid" />
                   ) : (
-                    <ShieldAlert aria-hidden className="mt-0.5 size-4 shrink-0 text-warn" />
+                    <ShieldAlert aria-hidden className="mt-0.5 size-4 shrink-0 text-amber-muted" />
                   )}
-                  <p className="leading-relaxed text-on-ink/90">
-                    <strong className="num font-bold text-lime">{liveTrendW.status}:</strong>{" "}
+                  <p className="leading-relaxed text-on-charcoal/90">
+                    <strong className="num font-bold text-olive-mid">{liveTrendW.status}:</strong>{" "}
                     {liveTrendW.reason}
                   </p>
                 </div>
               </>
             ) : (
-              <Skeleton className="h-[200px] w-full rounded-inner bg-ink-muted" />
+              <Skeleton className="h-[200px] w-full rounded-inner bg-charcoal" />
             )}
           </div>
         </div>

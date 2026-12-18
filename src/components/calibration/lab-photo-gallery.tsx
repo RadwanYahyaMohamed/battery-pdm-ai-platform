@@ -3,10 +3,9 @@
 import { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion } from "motion/react";
-import { Camera, ChevronLeft, ChevronRight, Expand, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Expand, X } from "lucide-react";
 import type { CalibrationPhoto } from "@/data/calibrationData";
 import { cn } from "@/lib/utils";
-import { EvidenceBadge } from "@/components/dashboard/evidence-badge";
 
 export function LabPhotoGallery({
   photos,
@@ -43,26 +42,14 @@ export function LabPhotoGallery({
   const activePhoto = activeIndex !== null ? photos[activeIndex] : null;
 
   return (
-    <section
-      aria-labelledby="lab-photo-gallery"
-      className="rounded-card bg-surface p-card shadow-1"
-    >
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div className="flex items-start gap-3">
-          <span className="grid size-10 shrink-0 place-items-center rounded-full bg-surface-muted">
-            <Camera aria-hidden className="size-5" strokeWidth={1.6} />
-          </span>
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <h3 id="lab-photo-gallery" className="text-lg font-bold tracking-tight">
-                {title}
-              </h3>
-              <EvidenceBadge kind="completed" label={`${photos.length} Real Lab Photos`} />
-            </div>
-            <p className="mt-1 text-xs text-fg-muted">{subtitle}</p>
-          </div>
-        </div>
-      </div>
+    <section aria-labelledby="lab-photo-gallery">
+      <h3
+        id="lab-photo-gallery"
+        className="font-serif text-xl font-normal tracking-tight text-paper-ink sm:text-2xl"
+      >
+        {title}
+      </h3>
+      <p className="mt-1.5 text-sm text-paper-muted">{subtitle}</p>
 
       {/* Responsive 3-column bento gallery */}
       <ul className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-12">
@@ -79,11 +66,11 @@ export function LabPhotoGallery({
                 type="button"
                 onClick={() => setActiveIndex(idx)}
                 aria-label={`Inspect ${photo.title} in full resolution`}
-                className="group flex h-full w-full flex-col overflow-hidden rounded-2xl border border-line bg-surface-muted/40 text-left transition-all duration-300 hover:-translate-y-0.5 hover:border-line-strong hover:shadow-2 focus-visible:ring-2 focus-visible:ring-focus"
+                className="group flex h-full w-full flex-col overflow-hidden rounded-2xl border border-paper-line bg-paper text-left transition-all duration-300 hover:-translate-y-0.5 hover:border-paper-line-strong hover:shadow-editorial focus-visible:ring-2 focus-visible:ring-focus"
               >
                 <div
                   className={cn(
-                    "relative w-full overflow-hidden bg-ink",
+                    "relative w-full overflow-hidden bg-charcoal",
                     isFeatured
                       ? "aspect-[16/10] lg:aspect-[16/11]"
                       : "aspect-[4/3] lg:aspect-[4/5]",
@@ -102,22 +89,21 @@ export function LabPhotoGallery({
                   />
                   <div
                     aria-hidden
-                    className="absolute inset-0 bg-gradient-to-t from-ink/75 via-transparent to-transparent"
+                    className="absolute inset-0 bg-gradient-to-t from-charcoal/75 via-transparent to-transparent"
                   />
-                  <span className="absolute top-3 left-3 rounded-pill bg-lime px-2.5 py-1 text-[11px] font-bold text-on-lime shadow-1">
+                  <span className="absolute top-3 left-3 rounded-pill bg-paper-card/95 px-2.5 py-1 text-[11px] font-semibold text-paper-ink shadow-1 backdrop-blur-sm">
                     {photo.tag}
                   </span>
-                  <span className="absolute right-3 bottom-3 inline-flex items-center gap-1 rounded-pill border border-white/15 bg-ink/75 px-2.5 py-1 text-[11px] font-semibold text-on-ink backdrop-blur-md transition-colors group-hover:bg-lime group-hover:text-on-lime">
+                  <span className="absolute right-3 bottom-3 inline-flex items-center gap-1 rounded-pill border border-white/15 bg-charcoal/80 px-2.5 py-1 text-[11px] font-semibold text-on-charcoal backdrop-blur-md transition-colors group-hover:bg-paper-card group-hover:text-paper-ink">
                     <Expand aria-hidden className="size-3" />
                     Inspect
                   </span>
                 </div>
 
                 <div className="flex flex-1 flex-col p-4">
-                  <p className="text-sm leading-snug font-bold tracking-tight text-fg">
+                  <p className="text-sm leading-snug font-semibold tracking-tight text-paper-ink">
                     {photo.title}
                   </p>
-                  <p className="mt-1.5 text-xs leading-relaxed text-fg-muted">{photo.caption}</p>
                 </div>
               </button>
             </li>

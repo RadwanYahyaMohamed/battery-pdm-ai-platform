@@ -41,7 +41,9 @@ export function Panel({
     <Comp
       className={cn(
         "flex min-w-0 flex-col rounded-card p-card",
-        dark ? "bg-ink-card text-on-ink shadow-2" : "bg-surface text-fg shadow-1",
+        dark
+          ? "border border-white/10 bg-charcoal text-on-charcoal shadow-editorial"
+          : "border border-paper-line bg-paper-card text-paper-ink shadow-editorial",
         className,
       )}
     >
@@ -86,7 +88,7 @@ export function IconCircle({
       aria-hidden
       className={cn(
         "grid size-10 shrink-0 place-items-center rounded-full",
-        tone === "dark" ? "bg-ink-muted text-on-ink" : "bg-surface-muted text-fg",
+        tone === "dark" ? "bg-charcoal-card text-on-charcoal" : "bg-paper-alt text-paper-ink",
         className,
       )}
     >
