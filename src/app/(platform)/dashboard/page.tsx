@@ -13,8 +13,9 @@ export default function DashboardPage() {
   return (
     <>
       <PageHeader
-        title="Telemetry & Prognostics Dashboard"
-        subtitle="Inspect verified offline benchmark replays (NASA B0005 & Samsung INR18650-25R) or check live Raspberry Pi 5 Appwrite ingestion readiness."
+        eyebrow="Dashboard"
+        title="The Battery Monitor"
+        subtitle="What the maintenance team sees: is the battery healthy, how much life is left, and is anything wrong."
       />
       <LiveDashboard />
     </>
