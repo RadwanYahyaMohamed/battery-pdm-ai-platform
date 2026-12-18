@@ -28,7 +28,7 @@ import { IMAGES } from "@/lib/images";
 import { getEdgeRulRecords, pingAppwrite, type HealthResult } from "@/lib/services";
 import { useLiveReadings } from "@/hooks/use-live-readings";
 import { useService } from "@/hooks/use-service";
-import { fmt, fmtTime, PLACEHOLDER } from "@/lib/format";
+import { fmt, fmtDateTime, fmtTime, PLACEHOLDER } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { EdgeRulRecord } from "@/types";
 import { SplineChart, paddedDomain, type SplineSeries } from "@/components/charts/spline-chart";
@@ -84,6 +84,23 @@ const REFUSAL_PLAIN: Record<string, string> = {
 
 const fetchEdgeRecords = () => getEdgeRulRecords(10);
 
+/** How recent the newest reading must be to call the station live. */
+const LIVE_WINDOW_MS = 2 * 60 * 1000;
+
+/** Current time, refreshed every `every` ms (0 on the server, so nothing looks live before hydration). */
+function useNow(every: number) {
+  const [now, setNow] = useState(0);
+  useEffect(() => {
+    const first = setTimeout(() => setNow(Date.now()), 0);
+    const t = setInterval(() => setNow(Date.now()), every);
+    return () => {
+      clearTimeout(first);
+      clearInterval(t);
+    };
+  }, [every]);
+  return now;
+}
+
 export function LiveDashboard() {
   const [sourceOverride, setSourceOverride] = useState<Source | null>(null);
 
@@ -94,7 +111,13 @@ export function LiveDashboard() {
   const hasRigRecord = edgeList.some((r) => r.sourceLabel === "RIG");
   const latestEdge = edgeList.find((r) => r.sourceLabel === "RIG") ?? edgeList[0] ?? null;
   const source: Source = sourceOverride ?? (hasRigRecord ? "live" : "nasa-b0005");
-  const hasLiveTelemetry = readings.length > 0 && latest !== undefined;
+  // A reading only counts as "live" if it is fresh. Old rows stay in the
+  // database after the Pi is switched off, so the newest row alone is not enough.
+  const now = useNow(15_000);
+  const hasLiveTelemetry =
+    readings.length > 0 &&
+    latest !== undefined &&
+    now - new Date(latest.timestamp).getTime() < LIVE_WINDOW_MS;
 
   const profile =
     source === "live" ? null : (REPLAY_PROFILES.find((p) => p.id === source) ?? REPLAY_PROFILES[0]);
@@ -120,7 +143,9 @@ export function LiveDashboard() {
           {source === "live"
             ? hasLiveTelemetry
               ? `Live from the Pi · ${fmtTime(latest.timestamp)}`
-              : "Our station · waiting for live data"
+              : latest
+                ? `Our station · offline, last reading ${fmtDateTime(latest.timestamp)}`
+                : "Our station · offline"
             : "Replay of real lab data, not our station"}
         </p>
       </div>
@@ -687,12 +712,14 @@ function LiveView({
               live ? "text-olive" : "text-paper-ink",
             )}
           >
-            {live ? "Live" : "Ready, waiting"}
+            {live ? "Live" : "Offline"}
           </p>
           <p className="mt-4 max-w-lg text-lg leading-relaxed text-paper-ink">
             {live
               ? "Readings are coming in from our station right now."
-              : "The station is calibrated and connected. Numbers appear here only when real cycling starts, never made up."}
+              : latest
+                ? `The Pi is switched off. Its last reading arrived ${fmtDateTime(latest.timestamp)}. Numbers appear here again as soon as it sends new ones.`
+                : "The Pi is switched off. Numbers appear here as soon as it sends readings, never made up."}
           </p>
           <div className="mt-6 flex flex-wrap items-center gap-3">
             <span className="inline-flex items-center gap-2 text-sm text-paper-muted">
