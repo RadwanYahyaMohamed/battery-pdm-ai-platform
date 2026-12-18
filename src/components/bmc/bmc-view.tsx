@@ -1,79 +1,36 @@
 "use client";
 
-import { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
 import { ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { ScrollReveal } from "@/components/landing/scroll-motion";
-import { Chapter } from "@/components/shared/chapter";
+import { ImageReveal, ScrollReveal } from "@/components/landing/scroll-motion";
 import { PageScrollProgress } from "@/components/shared/page-motion";
 
-type BlockId =
-  | "partners"
-  | "activities"
-  | "resources"
-  | "value"
-  | "relationships"
-  | "channels"
-  | "segments"
-  | "costs"
-  | "revenue";
+const EASE = [0.22, 1, 0.36, 1] as const;
 
 interface Block {
-  id: BlockId;
+  id: string;
   title: string;
   question: string;
+  stat: string;
+  statLabel: string;
   items: string[];
-  /** Grid placement on wide screens (10 columns, 3 rows). */
-  area: string;
+  image: { src: string; alt: string; contain?: boolean };
 }
 
-/** Slide 66 of the v4 deck, block for block. */
+/**
+ * The nine blocks of the business model canvas (deck v4, slide 66),
+ * in the order a canvas is usually told: customers first, money last.
+ */
 const BLOCKS: Block[] = [
   {
-    id: "partners",
-    title: "Key partners",
-    question: "Who helps us?",
-    items: [
-      "Universities (calibration labs)",
-      "UPS and battery suppliers",
-      "Telecom operators",
-      "Solar + storage developers",
-      "Cloud provider (Appwrite)",
-    ],
-    area: "xl:col-span-2 xl:row-span-2",
-  },
-  {
-    id: "activities",
-    title: "Key activities",
-    question: "What do we do?",
-    items: ["Build and calibrate nodes", "Update models", "Run field pilots"],
-    area: "xl:col-span-2",
-  },
-  {
-    id: "value",
-    title: "Value proposition",
-    question: "Why do customers pay?",
-    items: [
-      "Know remaining life before failure",
-      "Know exactly which part failed",
-      "$94 per node, works offline",
-      "Honest, verified accuracy",
-    ],
-    area: "xl:col-span-2 xl:row-span-2",
-  },
-  {
-    id: "relationships",
-    title: "Relationships",
-    question: "How do we keep them?",
-    items: ["Pilot programs", "Dashboard alerts", "Technical support"],
-    area: "xl:col-span-2",
-  },
-  {
-    id: "segments",
+    id: "customers",
     title: "Customer segments",
     question: "Who pays?",
+    stat: "$100,000+",
+    statLabel: "what one data-center outage can cost",
     items: [
       "Data centers & hospitals",
       "Telecom towers",
@@ -81,197 +38,326 @@ const BLOCKS: Block[] = [
       "Factories with AGVs",
       "E-mobility fleets",
     ],
-    area: "xl:col-span-2 xl:row-span-2",
+    image: {
+      src: "/images/curated/datacenter-white-aisle.webp",
+      alt: "A bright data-center aisle lined with server and backup power cabinets",
+    },
   },
   {
-    id: "resources",
-    title: "Key resources",
-    question: "What do we own?",
-    items: ["Calibrated node design", "TREND-W + Fault-ID software", "11-dataset validation"],
-    area: "xl:col-span-2",
+    id: "value",
+    title: "Value proposition",
+    question: "Why do they pay?",
+    stat: "$94",
+    statLabel: "per node, and it works offline",
+    items: [
+      "Know remaining life before failure",
+      "Know exactly which part failed",
+      "$94 per node, works offline",
+      "Honest, verified accuracy",
+    ],
+    image: {
+      src: "/images/v4/station-angle.webp",
+      alt: "Our test station with the Raspberry Pi 5 and the 18650 cell holder",
+    },
   },
   {
     id: "channels",
     title: "Channels",
     question: "How do we reach them?",
+    stat: "Live demo",
+    statLabel: "the station itself is the sales pitch",
     items: ["Direct B2B sales", "UPS / storage integrators", "Exhibitions and live demo"],
-    area: "xl:col-span-2",
+    image: {
+      src: "/images/v4/bench-station-color.webp",
+      alt: "Our bench station set up for a demonstration",
+    },
   },
   {
-    id: "costs",
-    title: "Cost structure",
-    question: "What do we spend on?",
-    items: ["Sensors, Pi → custom PCB", "Cloud hosting", "R&D, calibration, certification"],
-    area: "xl:col-span-5",
+    id: "relationships",
+    title: "Customer relationships",
+    question: "How do we keep them?",
+    stat: "3 months",
+    statLabel: "free dashboard in every pilot",
+    items: ["Pilot programs", "Dashboard alerts", "Technical support"],
+    image: {
+      src: "/images/v4/telecom-tower.webp",
+      alt: "A telecom tower with its battery backup cabinet",
+    },
   },
   {
     id: "revenue",
     title: "Revenue streams",
     question: "How do we earn?",
+    stat: "$2",
+    statLabel: "per cell per month for the dashboard (≈ 100 EGP)",
     items: [
       "Node and pack sales",
       "Monthly dashboard subscription",
       "Installation and calibration service",
     ],
-    area: "xl:col-span-5",
+    image: {
+      src: "/images/v4/raspberry-pi-5-render.webp",
+      alt: "Raspberry Pi 5 board",
+      contain: true,
+    },
+  },
+  {
+    id: "resources",
+    title: "Key resources",
+    question: "What do we own?",
+    stat: "11",
+    statLabel: "public datasets behind every model",
+    items: ["Calibrated node design", "TREND-W + Fault-ID software", "11-dataset validation"],
+    image: {
+      src: "/images/v4/station-cad-3d.webp",
+      alt: "3D design of our monitoring station",
+      contain: true,
+    },
+  },
+  {
+    id: "activities",
+    title: "Key activities",
+    question: "What do we do every day?",
+    stat: "−89.3%",
+    statLabel: "voltage error after our calibration",
+    items: ["Build and calibrate nodes", "Update models", "Run field pilots"],
+    image: {
+      src: "/images/lab/ds18b20-1.webp",
+      alt: "Calibrating the DS18B20 temperature sensor in the lab",
+    },
+  },
+  {
+    id: "partners",
+    title: "Key partners",
+    question: "Who helps us?",
+    stat: "5",
+    statLabel: "kinds of partners, from labs to the cloud",
+    items: [
+      "Universities (calibration labs)",
+      "UPS and battery suppliers",
+      "Telecom operators",
+      "Solar + storage developers",
+      "Cloud provider (Appwrite)",
+    ],
+    image: {
+      src: "/images/curated/ups-pdu-rack.webp",
+      alt: "UPS and power distribution racks in a server room",
+    },
+  },
+  {
+    id: "costs",
+    title: "Cost structure",
+    question: "What do we spend on?",
+    stat: "$94 → < $30",
+    statLabel: "per node once we move to our own board",
+    items: ["Sensors, Pi → custom PCB", "Cloud hosting", "R&D, calibration, certification"],
+    image: {
+      src: "/images/v4/station-top.webp",
+      alt: "Our station from above: power supply, breadboard, sensors, Pi and cell holder",
+    },
   },
 ];
 
-/** Blocks that belong together, so hovering one shows its side of the canvas. */
-const SIDE: Record<BlockId, "build" | "value" | "market" | "money"> = {
-  partners: "build",
-  activities: "build",
-  resources: "build",
-  value: "value",
-  relationships: "market",
-  channels: "market",
-  segments: "market",
-  costs: "money",
-  revenue: "money",
-};
-
-const SIDES = [
-  { id: "build", label: "How we build it", blocks: "Partners, activities, resources" },
-  { id: "value", label: "What we promise", blocks: "Value proposition" },
-  { id: "market", label: "Who we sell to", blocks: "Customers, channels, relationships" },
-  { id: "money", label: "How the money works", blocks: "Costs and revenue" },
-] as const;
-
 export function BmcView() {
-  const reduce = useReducedMotion();
-  const [side, setSide] = useState<(typeof SIDES)[number]["id"] | null>(null);
-
   return (
     <div className="flex flex-col">
       <PageScrollProgress />
+      <CanvasIndex />
+      {BLOCKS.map((b, i) => (
+        <BlockSection key={b.id} block={b} index={i} />
+      ))}
+      <Closing />
+    </div>
+  );
+}
 
-      <Chapter
-        kicker="Business model canvas"
-        title="How the business works, on one page."
-        lead="Nine questions every business has to answer. The left side is how we build it, the right side is who pays, and the middle is why."
-        className="border-t-0 pt-10 lg:pt-14"
-      >
-        <div
-          role="group"
-          aria-label="Highlight one side of the canvas"
-          className="mb-8 flex flex-wrap gap-2"
-        >
-          {SIDES.map((s) => {
-            const active = side === s.id;
-            return (
-              <button
-                key={s.id}
-                type="button"
-                aria-pressed={active}
-                onClick={() => setSide(active ? null : s.id)}
+/** The whole canvas as nine small tiles; each one jumps to its full-screen section. */
+function CanvasIndex() {
+  return (
+    <section className="flex min-h-[70vh] items-center py-20 lg:py-28">
+      <div className="w-full">
+        <ScrollReveal>
+          <p className="text-xs font-medium tracking-widest text-terracotta uppercase">
+            Business model canvas
+          </p>
+          <h2 className="mt-5 max-w-3xl font-serif text-[clamp(2.5rem,1.5rem+3.5vw,4.75rem)] leading-[1.05] font-normal text-balance text-paper-ink">
+            Nine questions. One business.
+          </h2>
+          <p className="mt-6 max-w-xl text-lg leading-relaxed text-paper-muted">
+            Scroll through each block, or jump straight to one. A proposed model: no customers or
+            revenue yet.
+          </p>
+        </ScrollReveal>
+        <ol className="mt-14 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-9">
+          {BLOCKS.map((b, i) => (
+            <ScrollReveal key={b.id} as="li" delay={0.04 * i}>
+              <a
+                href={`#${b.id}`}
                 className={cn(
-                  "rounded-pill px-4 py-2 text-sm font-medium transition-colors",
-                  active
-                    ? "bg-charcoal text-on-charcoal"
-                    : "text-paper-ink ring-1 ring-paper-line-strong hover:bg-paper-alt",
+                  "flex h-full flex-col justify-between gap-6 rounded-xl p-4 transition-colors",
+                  b.id === "value"
+                    ? "bg-charcoal text-on-charcoal hover:bg-charcoal/90"
+                    : "bg-paper-card text-paper-ink ring-1 ring-paper-line hover:bg-paper-alt",
                 )}
               >
-                {s.label}
-              </button>
-            );
-          })}
-        </div>
-
-        <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-10 xl:grid-rows-[auto_auto_auto]">
-          {BLOCKS.map((b, idx) => {
-            const isValue = b.id === "value";
-            const dimmed = side !== null && SIDE[b.id] !== side;
-            return (
-              <motion.li
-                key={b.id}
-                className={cn(
-                  b.area,
-                  isValue && "sm:col-span-2 xl:col-span-2",
-                  (b.id === "costs" || b.id === "revenue") && "sm:col-span-1",
-                )}
-                initial={reduce ? false : { opacity: 0, y: 14 }}
-                whileInView={{ opacity: dimmed ? 0.35 : 1, y: 0 }}
-                animate={{ opacity: dimmed ? 0.35 : 1 }}
-                viewport={{ once: true, amount: 0.2 }}
-                transition={{ duration: 0.45, delay: reduce ? 0 : 0.05 * idx }}
-              >
-                <article
+                <span
                   className={cn(
-                    "flex h-full flex-col rounded-2xl p-6",
-                    isValue
-                      ? "bg-charcoal text-on-charcoal"
-                      : "bg-paper-card text-paper-ink ring-1 ring-paper-line",
+                    "num text-sm",
+                    b.id === "value" ? "text-olive-mid" : "text-paper-subtle",
                   )}
                 >
-                  <p className={cn("text-sm", isValue ? "text-olive-mid" : "text-paper-muted")}>
-                    {b.question}
-                  </p>
-                  <h2
-                    className={cn("mt-1 font-serif font-normal", isValue ? "text-3xl" : "text-2xl")}
-                  >
-                    {b.title}
-                  </h2>
-                  <ul
-                    className={cn(
-                      "mt-5 flex flex-col gap-3 border-t pt-5",
-                      isValue ? "border-white/10" : "border-paper-line",
-                    )}
-                  >
-                    {b.items.map((it) => (
-                      <li
-                        key={it}
-                        className={cn(
-                          "flex gap-3 text-base leading-snug",
-                          isValue ? "text-on-charcoal" : "text-paper-ink",
-                        )}
-                      >
-                        <span
-                          aria-hidden
-                          className={cn(
-                            "mt-2 size-1.5 shrink-0 rounded-full",
-                            isValue ? "bg-olive-mid" : "bg-olive",
-                          )}
-                        />
-                        {it}
-                      </li>
-                    ))}
-                  </ul>
-                </article>
-              </motion.li>
-            );
-          })}
-        </ul>
-        <p className="mt-8 text-sm text-paper-subtle">
-          From our ISEF presentation (v4), slide 66. Proposed model: no customers or revenue yet.
-        </p>
-      </Chapter>
-
-      <Chapter
-        tone="alt"
-        kicker="In one line"
-        title="Hardware gets them in. The subscription keeps them."
-      >
-        <div className="grid grid-cols-1 gap-10 md:grid-cols-3">
-          {[
-            { v: "$94", l: "per node today, under $30 on our own board" },
-            { v: "$2", l: "per cell per month for the dashboard (≈ 100 EGP)" },
-            { v: "1,000+", l: "nodes paid for by one avoided data-center outage" },
-          ].map((s, i) => (
-            <ScrollReveal key={s.v} delay={0.08 * i}>
-              <div className="border-t border-paper-line-strong pt-5">
-                <p className="stat-display text-6xl leading-none font-bold text-olive">{s.v}</p>
-                <p className="mt-3 text-base text-paper-muted">{s.l}</p>
-              </div>
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <span className="text-base leading-snug font-medium">{b.title}</span>
+              </a>
             </ScrollReveal>
           ))}
+        </ol>
+      </div>
+    </section>
+  );
+}
+
+function BlockSection({ block, index }: { block: Block; index: number }) {
+  const reduce = useReducedMotion();
+  const imageFirst = index % 2 === 1;
+  const isValue = block.id === "value";
+  return (
+    <section
+      id={block.id}
+      aria-labelledby={`${block.id}-title`}
+      className={cn(
+        "relative -mx-gutter flex min-h-[90vh] scroll-mt-6 items-center px-gutter py-24 lg:py-32",
+        isValue
+          ? "bg-charcoal text-on-charcoal"
+          : cn("border-t border-paper-line", index % 2 === 0 ? "bg-paper-alt" : "bg-paper"),
+      )}
+    >
+      <div className="mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-16">
+        <div className={cn("min-w-0 lg:col-span-6", imageFirst && "lg:order-2")}>
+          <ScrollReveal>
+            <p
+              className={cn(
+                "text-xs font-medium tracking-widest uppercase",
+                isValue ? "text-olive-mid" : "text-terracotta",
+              )}
+            >
+              {String(index + 1).padStart(2, "0")} · {block.title}
+            </p>
+            <h2
+              id={`${block.id}-title`}
+              className="mt-5 font-serif text-[clamp(2.75rem,1.75rem+4vw,5.5rem)] leading-[1.02] font-normal text-balance"
+            >
+              {block.question}
+            </h2>
+            <p
+              className={cn(
+                "stat-display mt-8 text-5xl leading-none font-bold sm:text-6xl",
+                isValue ? "text-olive-mid" : "text-olive",
+              )}
+            >
+              {block.stat}
+            </p>
+            <p
+              className={cn(
+                "mt-3 text-base sm:text-lg",
+                isValue ? "text-on-charcoal-muted" : "text-paper-muted",
+              )}
+            >
+              {block.statLabel}
+            </p>
+          </ScrollReveal>
+          <ul
+            className={cn(
+              "mt-10 border-t",
+              isValue ? "border-white/15" : "border-paper-line-strong",
+            )}
+          >
+            {block.items.map((it, j) => (
+              <motion.li
+                key={it}
+                initial={reduce ? false : { opacity: 0, x: -14 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true, amount: 0.8 }}
+                transition={{ duration: 0.5, delay: 0.08 * j, ease: EASE }}
+                className={cn(
+                  "flex items-baseline gap-4 border-b py-4 font-serif text-2xl leading-snug sm:text-[1.75rem]",
+                  isValue ? "border-white/10" : "border-paper-line",
+                )}
+              >
+                <span
+                  className={cn(
+                    "num shrink-0 font-sans text-sm",
+                    isValue ? "text-on-charcoal-muted" : "text-paper-subtle",
+                  )}
+                >
+                  {j + 1}
+                </span>
+                {it}
+              </motion.li>
+            ))}
+          </ul>
         </div>
-        <Link
-          href="/business-model"
-          className="mt-12 inline-flex items-center gap-2 rounded-pill bg-charcoal px-5 py-3 text-sm font-semibold text-on-charcoal transition-transform hover:scale-[1.02]"
-        >
-          See the market, prices and roadmap <ArrowRight aria-hidden className="size-4" />
-        </Link>
-      </Chapter>
-    </div>
+
+        <div className={cn("min-w-0 lg:col-span-6", imageFirst && "lg:order-1")}>
+          <ImageReveal>
+            <div
+              className={cn(
+                "group rounded-2xl p-2.5 shadow-editorial ring-1",
+                isValue ? "bg-white/5 ring-white/10" : "bg-paper-card ring-paper-line",
+              )}
+            >
+              <div
+                className={cn(
+                  "relative aspect-[4/5] w-full overflow-hidden rounded-2xl sm:aspect-[4/3] lg:aspect-[4/5]",
+                  block.image.contain ? "bg-white" : "bg-paper-alt",
+                )}
+              >
+                <Image
+                  src={block.image.src}
+                  alt={block.image.alt}
+                  fill
+                  sizes="(min-width: 1024px) 45vw, 100vw"
+                  className={cn(
+                    "rounded-2xl transition-transform duration-700 ease-out-soft group-hover:scale-[1.03] motion-reduce:transform-none",
+                    block.image.contain ? "object-contain p-8" : "object-cover",
+                  )}
+                />
+              </div>
+            </div>
+          </ImageReveal>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Closing() {
+  return (
+    <section className="flex min-h-[60vh] items-center border-t border-paper-line py-24">
+      <ScrollReveal className="w-full">
+        <p className="text-xs font-medium tracking-widest text-terracotta uppercase">In one line</p>
+        <h2 className="mt-5 max-w-4xl font-serif text-[clamp(2.5rem,1.5rem+3.5vw,4.75rem)] leading-[1.05] font-normal text-balance text-paper-ink">
+          Hardware gets them in. The subscription keeps them.
+        </h2>
+        <div className="mt-12 flex flex-wrap gap-3">
+          <Link
+            href="/business-model"
+            className="inline-flex items-center gap-2 rounded-pill bg-charcoal px-5 py-3 text-sm font-semibold text-on-charcoal transition-transform hover:scale-[1.02]"
+          >
+            See the market, prices and roadmap <ArrowRight aria-hidden className="size-4" />
+          </Link>
+          <a
+            href="#customers"
+            className="inline-flex items-center gap-2 rounded-pill px-5 py-3 text-sm font-semibold text-paper-ink ring-1 ring-paper-line-strong transition-colors hover:bg-paper-alt"
+          >
+            Back to the first block
+          </a>
+        </div>
+        <p className="mt-10 text-sm text-paper-subtle">
+          From our ISEF presentation (v4), slide 66.
+        </p>
+      </ScrollReveal>
+    </section>
   );
 }
