@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
 import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Reveal } from "./reveal";
+import { ScrollReveal } from "./scroll-motion";
 
 interface FaqItem {
   id: string;
@@ -110,11 +111,15 @@ export function BeforeYouAsk() {
   const [openId, setOpenId] = useState<string>("q1");
 
   return (
-    <section id="faq" aria-labelledby="faq-title" className="bg-bg py-20 lg:py-28">
-      <div className="mx-auto w-full max-w-[1280px] px-gutter">
-        <Reveal>
+    <section
+      id="faq"
+      aria-labelledby="faq-title"
+      className="scroll-mt-20 border-t border-line bg-surface py-24 lg:py-32"
+    >
+      <div className="mx-auto w-full max-w-7xl px-gutter">
+        <ScrollReveal>
           <div className="max-w-3xl">
-            <p className="inline-flex rounded-pill bg-surface px-3.5 py-1 text-xs font-semibold tracking-wide text-fg uppercase shadow-1">
+            <p className="inline-flex rounded-pill bg-bg px-3.5 py-1 text-xs font-semibold tracking-wide text-fg uppercase ring-1 ring-line">
               05 · Before You Ask
             </p>
             <h2
@@ -127,7 +132,7 @@ export function BeforeYouAsk() {
               Every engineering boundary, negative control, and safety limit stated plainly.
             </p>
           </div>
-        </Reveal>
+        </ScrollReveal>
 
         <div className="mt-12 space-y-4">
           {FAQ_ITEMS.map((item) => {
@@ -138,7 +143,7 @@ export function BeforeYouAsk() {
             return (
               <div
                 key={item.id}
-                className="overflow-hidden rounded-card bg-surface shadow-1 ring-1 ring-line"
+                className="overflow-hidden rounded-card bg-bg shadow-1 ring-1 ring-line"
               >
                 <button
                   id={buttonId}
@@ -165,53 +170,63 @@ export function BeforeYouAsk() {
                   />
                 </button>
 
-                {isOpen && (
-                  <div
-                    id={panelId}
-                    role="region"
-                    aria-labelledby={buttonId}
-                    className="border-t border-line px-6 pt-5 pb-6 sm:px-8 sm:pb-8"
-                  >
-                    <p className="max-w-3xl text-sm leading-relaxed text-fg-muted sm:text-base">
-                      {item.answer}
-                    </p>
-                    <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
-                      {item.stats.map((stat) => (
-                        <div
-                          key={stat.label}
-                          className="min-w-0 rounded-inner bg-bg p-4 ring-1 ring-line"
-                        >
-                          <p className="num text-2xl font-bold tracking-tight text-fg">
-                            {stat.value}
-                          </p>
-                          <p className="mt-1 text-xs leading-snug text-fg-muted">{stat.label}</p>
+                <AnimatePresence initial={false}>
+                  {isOpen && (
+                    <motion.div
+                      id={panelId}
+                      role="region"
+                      aria-labelledby={buttonId}
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: "auto" }}
+                      exit={{ opacity: 0, height: 0 }}
+                      transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                      className="overflow-hidden border-t border-line"
+                    >
+                      <div className="px-6 pt-5 pb-6 sm:px-8 sm:pb-8">
+                        <p className="max-w-3xl text-sm leading-relaxed text-fg-muted sm:text-base">
+                          {item.answer}
+                        </p>
+                        <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
+                          {item.stats.map((stat) => (
+                            <div
+                              key={stat.label}
+                              className="min-w-0 rounded-inner bg-surface p-5 ring-1 ring-line"
+                            >
+                              <p className="stat-display text-3xl font-extrabold text-fg">
+                                {stat.value}
+                              </p>
+                              <p className="mt-1.5 text-xs leading-snug text-fg-muted">
+                                {stat.label}
+                              </p>
+                            </div>
+                          ))}
                         </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </div>
             );
           })}
         </div>
 
         {/* In 30 Seconds — Executive Recap */}
-        <Reveal delay={0.08}>
+        <ScrollReveal delay={0.08}>
           <div className="mt-16 rounded-shell bg-ink p-8 text-on-ink shadow-2 sm:p-12">
             <p className="text-xs font-semibold tracking-wide text-lime uppercase">In 30 Seconds</p>
             <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
               {RECAP_POINTS.map((point) => (
                 <div key={point.num} className="min-w-0 border-t border-on-ink/15 pt-4">
-                  <p className="num text-sm font-bold text-lime">{point.num}</p>
+                  <p className="stat-display text-sm font-bold text-lime">{point.num}</p>
                   <p className="mt-2 text-sm leading-relaxed text-on-ink">{point.text}</p>
                 </div>
               ))}
             </div>
           </div>
-        </Reveal>
+        </ScrollReveal>
 
         {/* Compact Collapsible Sources */}
-        <details className="mt-8 rounded-card bg-surface px-6 py-4 shadow-1 ring-1 ring-line">
+        <details className="mt-8 rounded-card bg-bg px-6 py-4 ring-1 ring-line">
           <summary className="cursor-pointer list-none text-xs font-semibold tracking-wide text-fg-muted uppercase select-none hover:text-fg">
             Sources &amp; Citations (click to expand)
           </summary>

@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, WifiOff } from "lucide-react";
 import { MathFormula } from "@/components/shared/math-formula";
-import { Reveal } from "./reveal";
+import { AnimatedCounter, ImageReveal, ScrollReveal } from "./scroll-motion";
 
 const PILLARS = [
   {
@@ -29,17 +29,17 @@ const PILLARS = [
 
 const HEADLINE_PROOFS = [
   {
-    value: "−89.3%",
+    metric: <AnimatedCounter to={89.3} decimals={1} prefix="−" suffix="%" />,
     title: "Voltage error drop",
     detail: "266.6 → 28.6 mV after OLS calibration (n = 929 steady readings).",
   },
   {
-    value: "−65.9%",
+    metric: <AnimatedCounter to={65.9} decimals={1} prefix="−" suffix="%" />,
     title: "NASA RUL error drop",
     detail: "15.76 EFC error vs. baseline, with zero target-cell training.",
   },
   {
-    value: "21.91 EFC",
+    metric: <AnimatedCounter to={21.91} decimals={2} suffix=" EFC" />,
     title: "Unseen Samsung 25R MAE",
     detail: (
       <>
@@ -52,12 +52,20 @@ const HEADLINE_PROOFS = [
     ),
   },
   {
-    value: "93–98%",
+    metric: (
+      <>
+        <AnimatedCounter to={93} />–<AnimatedCounter to={98} suffix="%" />
+      </>
+    ),
     title: "Soft-short balanced accuracy",
     detail: "Emulated 10–100 Ω internal soft shorts isolated in real time.",
   },
   {
-    value: "1,387 / 1,387",
+    metric: (
+      <>
+        <AnimatedCounter to={1387} /> / 1,387
+      </>
+    ),
     title: "Exact Raspberry Pi 5 parity",
     detail: (
       <>
@@ -70,7 +78,7 @@ const HEADLINE_PROOFS = [
     ),
   },
   {
-    value: "< 1 ms",
+    metric: "< 1 ms",
     title: "Per-reading fault check",
     detail: "0.30–0.91 ms · 29.6 → 38.9 °C CPU · 1.1% of 1 core for 12 cells.",
   },
@@ -114,33 +122,33 @@ export function SolutionProofsSection() {
     <section
       id="solution"
       aria-labelledby="solution-title"
-      className="border-y border-line bg-surface py-20 lg:py-28"
+      className="scroll-mt-20 bg-bg py-24 lg:py-32"
     >
-      <div className="mx-auto w-full max-w-[1280px] px-gutter">
-        <Reveal>
+      <div className="mx-auto w-full max-w-7xl px-gutter">
+        <ScrollReveal>
           <div className="max-w-3xl">
-            <p className="inline-flex rounded-pill bg-surface-muted px-3.5 py-1 text-xs font-semibold tracking-wide text-fg uppercase">
+            <p className="inline-flex rounded-pill bg-surface px-3.5 py-1 text-xs font-semibold tracking-wide text-fg uppercase shadow-1">
               04 · Our Solution
             </p>
             <h2
               id="solution-title"
-              className="mt-4 font-serif text-[clamp(2.1rem,1.4rem+2.5vw,3.4rem)] leading-[1.04] font-medium tracking-[-0.02em] text-balance text-fg"
+              className="mt-4 font-serif text-[clamp(2.2rem,1.4rem+2.6vw,3.6rem)] leading-[1.04] font-medium tracking-[-0.02em] text-balance text-fg"
             >
               One Node. Two Branches.
             </h2>
             <p className="mt-4 max-w-2xl text-base text-pretty text-fg-muted sm:text-lg">
               Audited low-cost sensing feeds two strictly isolated Edge AI tracks on a single{" "}
-              <span className="num font-semibold text-fg">$94</span> Raspberry Pi 5 station.
+              <span className="stat-display font-bold text-fg">$94</span> Raspberry Pi 5 station.
             </p>
           </div>
-        </Reveal>
+        </ScrollReveal>
 
-        {/* Part A: 4 Pillars + Real Station Photos */}
-        <div className="mt-12 grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
-          <div className="min-w-0 space-y-4 lg:col-span-6">
+        {/* Part A: 4 Pillars + Multi-Angle Hardware Showcase */}
+        <div className="mt-14 grid grid-cols-1 items-start gap-10 lg:grid-cols-12">
+          <div className="min-w-0 space-y-4 lg:col-span-5">
             {PILLARS.map((pillar, idx) => (
-              <Reveal key={pillar.step} delay={idx * 0.04}>
-                <div className="flex items-start gap-4 rounded-card bg-bg p-5 shadow-1 sm:p-6">
+              <ScrollReveal key={pillar.step} delay={idx * 0.05}>
+                <div className="flex items-start gap-4 rounded-card bg-surface p-6 shadow-1">
                   <span className="num inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-ink text-sm font-bold text-lime">
                     {pillar.step}
                   </span>
@@ -151,11 +159,11 @@ export function SolutionProofsSection() {
                     </p>
                   </div>
                 </div>
-              </Reveal>
+              </ScrollReveal>
             ))}
 
-            <Reveal delay={0.18}>
-              <div className="flex items-start gap-4 rounded-card bg-ink p-5 text-on-ink shadow-1 sm:p-6">
+            <ScrollReveal delay={0.2}>
+              <div className="flex items-start gap-4 rounded-card bg-ink p-6 text-on-ink shadow-1">
                 <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-lime text-on-lime">
                   <WifiOff aria-hidden className="size-5" />
                 </span>
@@ -164,63 +172,134 @@ export function SolutionProofsSection() {
                     Live Exhibition Proof
                   </p>
                   <p className="mt-1 text-sm leading-relaxed text-on-ink">
-                    10-minute Wi-Fi outage → <span className="num font-bold">128</span> queued
-                    readings synced automatically with <span className="num font-bold">0</span>{" "}
+                    10-minute Wi-Fi outage →{" "}
+                    <span className="stat-display font-extrabold">128</span> queued readings synced
+                    automatically with <span className="stat-display font-extrabold">0</span>{" "}
                     duplicates.
                   </p>
                 </div>
               </div>
-            </Reveal>
+            </ScrollReveal>
           </div>
 
-          <div className="min-w-0 space-y-4 lg:col-span-6">
-            <Reveal delay={0.08}>
-              <div className="overflow-hidden rounded-card bg-bg p-3 shadow-1">
-                <div className="relative aspect-[4/3] w-full overflow-hidden rounded-inner bg-surface-sunken">
-                  <Image
-                    src="/images/v4/bench-station-color.webp"
-                    alt="Color view of the Raspberry Pi 5 battery monitoring prototype with sensors and cooling fan"
-                    fill
-                    quality={85}
-                    sizes="(max-width: 1024px) 100vw, 600px"
-                    className="object-cover"
-                  />
+          <div className="min-w-0 space-y-4 lg:col-span-7">
+            <ImageReveal delay={0.08}>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div className="overflow-hidden rounded-card bg-surface p-2.5 shadow-1">
+                  <div className="relative aspect-[4/3] w-full overflow-hidden rounded-inner bg-surface-sunken">
+                    <Image
+                      src="/images/v4/bench-top-view.webp"
+                      alt="Top-down view of the Raspberry Pi 5 prototype showing 18650 cell, DS18B20 probe, fuse, and kill switch"
+                      fill
+                      quality={85}
+                      sizes="(max-width: 640px) 100vw, 340px"
+                      className="object-cover"
+                    />
+                  </div>
+                  <p className="mt-2 px-1 text-xs font-medium text-fg-muted">
+                    Top-down: 18650 holder, 4 A fuse &amp; kill switch
+                  </p>
                 </div>
-                <div className="mt-3 grid grid-cols-1 items-center gap-3 sm:grid-cols-12">
-                  <div className="relative aspect-[4/3] overflow-hidden rounded-inner bg-surface-sunken sm:col-span-4">
+
+                <div className="overflow-hidden rounded-card bg-surface p-2.5 shadow-1">
+                  <div className="relative aspect-[4/3] w-full overflow-hidden rounded-inner bg-surface-sunken">
+                    <Image
+                      src="/images/v4/station-cad-3d.webp"
+                      alt="3D CAD layout separating power load bank from battery cell and Raspberry Pi 5"
+                      fill
+                      quality={85}
+                      sizes="(max-width: 640px) 100vw, 340px"
+                      className="object-cover"
+                    />
+                  </div>
+                  <p className="mt-2 px-1 text-xs font-medium text-fg-muted">
+                    3-zone thermal isolation CAD layout
+                  </p>
+                </div>
+
+                <div className="overflow-hidden rounded-card bg-surface p-2.5 shadow-1">
+                  <div className="relative aspect-[4/3] w-full overflow-hidden rounded-inner bg-surface-sunken">
+                    <Image
+                      src="/images/v4/raspberry-pi-5-render.webp"
+                      alt="Raspberry Pi 5 ARM64 board executing pure Python + NumPy edge inference"
+                      fill
+                      quality={85}
+                      sizes="(max-width: 640px) 100vw, 340px"
+                      className="object-cover"
+                    />
+                  </div>
+                  <p className="mt-2 px-1 text-xs font-medium text-fg-muted">
+                    Pure Python + NumPy on RPi 5 (no GPU)
+                  </p>
+                </div>
+
+                <div className="overflow-hidden rounded-card bg-surface p-2.5 shadow-1">
+                  <div className="relative aspect-[4/3] w-full overflow-hidden rounded-inner bg-surface-sunken">
                     <Image
                       src="/images/v4/prototype-bench-bw.webp"
                       alt="Bench calibration wiring connected to GW Instek GPD-3303D reference power supply"
                       fill
                       quality={80}
-                      sizes="(max-width: 640px) 100vw, 200px"
+                      sizes="(max-width: 640px) 100vw, 340px"
                       className="object-cover"
                     />
                   </div>
-                  <div className="px-2 pb-1 sm:col-span-8">
-                    <p className="text-sm font-semibold text-fg">
-                      Raspberry Pi 5 · INA219 · DS18B20 · DHT11
-                    </p>
-                    <p className="mt-1 text-xs leading-relaxed text-fg-muted">
-                      Active BOM: <span className="num font-semibold text-fg">$94 (4,678 EGP)</span>
-                      , benchmarked against GW Instek GPD-3303D.
-                    </p>
+                  <p className="mt-2 px-1 text-xs font-medium text-fg-muted">
+                    Benchmarked vs. GW Instek GPD-3303D
+                  </p>
+                </div>
+              </div>
+            </ImageReveal>
+
+            {/* Target Industrial Context Strip */}
+            <ScrollReveal delay={0.14}>
+              <div className="grid grid-cols-1 gap-4 rounded-card bg-surface p-4 shadow-1 sm:grid-cols-2">
+                <div className="flex items-center gap-3">
+                  <div className="relative size-16 shrink-0 overflow-hidden rounded-inner bg-surface-sunken">
+                    <Image
+                      src="/images/v4/datacenter-ups-cabinets.webp"
+                      alt="Data center UPS battery cabinets"
+                      fill
+                      quality={75}
+                      sizes="64px"
+                      className="object-cover"
+                    />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-fg">Data Centers &amp; Hospitals</p>
+                    <p className="text-xs text-fg-muted">Per-cell UPS string telemetry</p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-3">
+                  <div className="relative size-16 shrink-0 overflow-hidden rounded-inner bg-surface-sunken">
+                    <Image
+                      src="/images/v4/utility-solar-bess-aerial.webp"
+                      alt="Utility solar and battery energy storage plant"
+                      fill
+                      quality={75}
+                      sizes="64px"
+                      className="object-cover"
+                    />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-fg">Solar + BESS Plants</p>
+                    <p className="text-xs text-fg-muted">Offline-resilient rack monitoring</p>
                   </div>
                 </div>
               </div>
-            </Reveal>
+            </ScrollReveal>
           </div>
         </div>
 
-        {/* Part B: What We Proved (6 Spacious KPI Tiles) */}
+        {/* Part B: What We Proved (6 Spacious High-Contrast KPI Tiles) */}
         <div className="mt-20 border-t border-line pt-16">
-          <Reveal>
+          <ScrollReveal>
             <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
               <div>
                 <p className="text-xs font-semibold tracking-wide text-fg-muted uppercase">
                   Headline Empirical Results
                 </p>
-                <h3 className="mt-1 font-serif text-2xl font-medium tracking-tight text-fg sm:text-3xl">
+                <h3 className="mt-1 font-serif text-3xl font-medium tracking-tight text-fg sm:text-4xl">
                   What We Proved.
                 </h3>
               </div>
@@ -228,21 +307,21 @@ export function SolutionProofsSection() {
                 Paper Sections IV, VI &amp; VII · Tables III, V &amp; VI
               </p>
             </div>
-          </Reveal>
+          </ScrollReveal>
 
-          <ul className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {HEADLINE_PROOFS.map((proof, idx) => (
-              <Reveal key={proof.title} as="li" delay={idx * 0.04} className="min-w-0">
-                <div className="flex h-full min-w-0 flex-col justify-between rounded-card bg-bg p-6 shadow-1 sm:p-7">
+              <ScrollReveal key={proof.title} as="li" delay={idx * 0.05} className="min-w-0">
+                <div className="flex h-full min-w-0 flex-col justify-between rounded-card bg-surface p-7 shadow-1">
                   <div>
-                    <p className="num text-3xl font-bold tracking-tight text-fg sm:text-[2.15rem]">
-                      {proof.value}
+                    <p className="stat-display text-4xl leading-none font-extrabold text-fg lg:text-5xl">
+                      {proof.metric}
                     </p>
-                    <p className="mt-3 text-base font-semibold text-fg">{proof.title}</p>
+                    <p className="mt-4 text-base font-semibold text-fg">{proof.title}</p>
                     <p className="mt-1.5 text-sm leading-relaxed text-fg-muted">{proof.detail}</p>
                   </div>
                 </div>
-              </Reveal>
+              </ScrollReveal>
             ))}
           </ul>
         </div>
@@ -257,7 +336,7 @@ export function SolutionProofsSection() {
               <Link
                 key={portal.href}
                 href={portal.href}
-                className="group flex min-w-0 items-start justify-between gap-3 rounded-inner bg-bg p-5 ring-1 ring-line transition-all hover:-translate-y-0.5 hover:ring-line-strong"
+                className="group flex min-w-0 items-start justify-between gap-3 rounded-inner bg-surface p-5 shadow-1 ring-1 ring-line transition-all hover:-translate-y-0.5 hover:ring-line-strong"
               >
                 <div className="min-w-0">
                   <p className="text-sm font-semibold text-fg group-hover:underline">

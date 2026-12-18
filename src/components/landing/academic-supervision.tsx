@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import { Award, Maximize2, ShieldCheck, X } from "lucide-react";
-import { Reveal } from "./reveal";
+import { ImageReveal, ScrollReveal } from "./scroll-motion";
 
 const CREDENTIALS = [
   "B.Sc. (Honors) 2012 & M.Sc. 2017, Assiut University",
@@ -27,12 +27,12 @@ export function AcademicSupervision() {
     <section
       id="supervision"
       aria-labelledby="supervision-title"
-      className="border-y border-line bg-surface py-20 lg:py-28"
+      className="scroll-mt-20 border-t border-line bg-bg py-24 lg:py-32"
     >
-      <div className="mx-auto w-full max-w-[1280px] px-gutter">
-        <Reveal>
+      <div className="mx-auto w-full max-w-7xl px-gutter">
+        <ScrollReveal>
           <div className="max-w-3xl">
-            <p className="inline-flex rounded-pill bg-surface-muted px-3.5 py-1 text-xs font-semibold tracking-wide text-fg uppercase">
+            <p className="inline-flex rounded-pill bg-surface px-3.5 py-1 text-xs font-semibold tracking-wide text-fg uppercase shadow-1">
               Academic Supervision
             </p>
             <h2
@@ -42,14 +42,14 @@ export function AcademicSupervision() {
               Guided by Reliability Engineering Research.
             </h2>
           </div>
-        </Reveal>
+        </ScrollReveal>
 
         <div className="mt-12 grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
           {/* Supervisor Profile */}
-          <Reveal className="lg:col-span-7">
-            <div className="rounded-card bg-bg p-6 shadow-1 sm:p-8">
+          <ScrollReveal className="lg:col-span-7">
+            <div className="rounded-card bg-surface p-7 shadow-1 sm:p-9">
               <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
-                <div className="relative aspect-[9/10] w-40 shrink-0 overflow-hidden rounded-inner bg-surface-sunken sm:w-44">
+                <ImageReveal className="relative aspect-[9/10] w-40 shrink-0 overflow-hidden rounded-inner bg-surface-sunken sm:w-44">
                   <Image
                     src="/images/v4/supervisor-okilly.webp"
                     alt="Portrait of Dr. Ahmed H. Okilly, Assistant Professor of Electrical Engineering at Assiut University"
@@ -58,9 +58,9 @@ export function AcademicSupervision() {
                     sizes="180px"
                     className="object-cover object-top"
                   />
-                </div>
+                </ImageReveal>
                 <div className="min-w-0">
-                  <span className="inline-flex items-center gap-1.5 rounded-pill bg-surface px-3 py-1 text-xs font-semibold text-fg shadow-1">
+                  <span className="inline-flex items-center gap-1.5 rounded-pill bg-bg px-3 py-1 text-xs font-semibold text-fg">
                     <Award aria-hidden className="size-3.5 text-ok-text" />
                     Faculty Advisor
                   </span>
@@ -78,7 +78,7 @@ export function AcademicSupervision() {
                 </div>
               </div>
 
-              <div className="mt-6 rounded-inner bg-ink p-6 text-on-ink">
+              <div className="mt-7 rounded-inner bg-ink p-6 text-on-ink">
                 <p className="text-xs font-semibold tracking-wide text-lime uppercase">
                   Published IEEE Paper · IEEE JESTPE, Dec 2026
                 </p>
@@ -87,17 +87,17 @@ export function AcademicSupervision() {
                 </p>
                 <p className="mt-2 text-sm leading-relaxed text-on-ink-muted">
                   Random Forest RUL with{" "}
-                  <span className="num font-semibold text-on-ink">&lt; 4%</span> lifetime error from
-                  only <span className="num">20–60%</span> of life data — the same
-                  predictive-maintenance paradigm applied to power electronics.
+                  <span className="stat-display font-bold text-on-ink">&lt; 4%</span> lifetime error
+                  from only <span className="stat-display font-semibold">20–60%</span> of life data
+                  — the same predictive-maintenance paradigm applied to power electronics.
                 </p>
               </div>
             </div>
-          </Reveal>
+          </ScrollReveal>
 
           {/* Signed & Stamped Approval Form */}
-          <Reveal delay={0.08} className="lg:col-span-5">
-            <div className="rounded-card bg-bg p-5 shadow-1 sm:p-6">
+          <ScrollReveal delay={0.08} className="lg:col-span-5">
+            <div className="rounded-card bg-surface p-6 shadow-1">
               <div className="flex items-center justify-between gap-2">
                 <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-ok-text">
                   <ShieldCheck aria-hidden className="size-4" />
@@ -106,7 +106,7 @@ export function AcademicSupervision() {
                 <button
                   type="button"
                   onClick={() => setZoomOpen(true)}
-                  className="inline-flex min-h-10 items-center gap-1.5 rounded-pill bg-surface px-3.5 py-1.5 text-xs font-semibold text-fg shadow-1 transition-colors hover:bg-surface-muted"
+                  className="inline-flex min-h-10 items-center gap-1.5 rounded-pill bg-bg px-3.5 py-1.5 text-xs font-semibold text-fg ring-1 ring-line transition-colors hover:bg-surface-muted"
                 >
                   <Maximize2 aria-hidden className="size-3.5" />
                   Inspect Signed Form
@@ -130,11 +130,11 @@ export function AcademicSupervision() {
               </button>
 
               <p className="mt-3 text-xs leading-relaxed text-fg-muted">
-                Signed &amp; stamped <span className="num">16 Nov 2026</span> (Assiut STEM School
-                &amp; Assiut University). Personal telephone number redacted for privacy.
+                Signed &amp; stamped 16 Nov 2026 (Assiut STEM School &amp; Assiut University).
+                Personal telephone number redacted for privacy.
               </p>
             </div>
-          </Reveal>
+          </ScrollReveal>
         </div>
       </div>
 

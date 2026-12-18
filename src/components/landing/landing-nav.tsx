@@ -5,10 +5,10 @@ import { ThemeToggle } from "@/components/layout/theme-toggle";
 
 const LINKS = [
   { href: "#incidents", label: "Incidents" },
+  { href: "#scale", label: "Scale" },
   { href: "#why-pdm", label: "Why PdM" },
   { href: "#solution", label: "Solution" },
   { href: "#paper", label: "Paper" },
-  { href: "#supervision", label: "Supervision" },
   { href: "#faq", label: "Q&A" },
 ];
 

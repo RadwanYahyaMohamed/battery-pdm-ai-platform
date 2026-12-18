@@ -6,6 +6,7 @@ import { Hero } from "@/components/landing/hero";
 import { IncidentsSection } from "@/components/landing/incidents-section";
 import { LandingNav } from "@/components/landing/landing-nav";
 import { PaperShowcase } from "@/components/landing/paper-showcase";
+import { ScaleEconomicsSection } from "@/components/landing/scale-economics-section";
 import { SolutionProofsSection } from "@/components/landing/solution-proofs-section";
 import { WhyPdmSection } from "@/components/landing/why-pdm-section";
 
@@ -28,9 +29,10 @@ export default function Home() {
       <main id="main">
         <Hero />
         <IncidentsSection />
+        <ScaleEconomicsSection />
         <WhyPdmSection />
         <SolutionProofsSection />
-        <div className="bg-bg py-20 lg:py-28">
+        <div className="border-t border-line bg-surface py-24 lg:py-32">
           <PaperShowcase />
         </div>
         <AcademicSupervision />
