@@ -13,8 +13,9 @@ export default function CalibrationPage() {
   return (
     <>
       <PageHeader
+        eyebrow="Hardware & calibration"
         title="Sensor Calibration Lab"
-        subtitle="Complete 3 / 3 verified laboratory calibration (1,022 logged readings across INA219, DS18B20, and DHT11) with interactive regression curves, error comparisons, authentic bench photography, and full 6-page PDF reports."
+        subtitle="Our test station, how we corrected its three cheap sensors, and the signed school-lab proof."
       />
       <CalibrationView />
     </>

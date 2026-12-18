@@ -13,8 +13,9 @@ export default function RulPage() {
   return (
     <>
       <PageHeader
-        title="SOH & RUL Prognostics (Track 2)"
-        subtitle="Relative voltage-timing SOH estimation, deployed TREND-W (W = 10 EFC) own-trend forecasting with refusal codes, and matched 28-cell Samsung INR18650-25R LOCO proof. Strictly isolated from Track 1."
+        eyebrow="Life prediction"
+        title="How Much Life Is Left?"
+        subtitle="How we measure a battery's health, predict its remaining life, and know when not to guess."
       />
       <RulView />
     </>

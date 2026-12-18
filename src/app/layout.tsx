@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { DM_Sans, JetBrains_Mono, Newsreader } from "next/font/google";
+import { DM_Sans, JetBrains_Mono, Newsreader, Plus_Jakarta_Sans } from "next/font/google";
 import "katex/dist/katex.min.css";
 import { AppProviders } from "@/components/providers/app-providers";
 import {
@@ -37,6 +37,13 @@ const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
   variable: "--font-jetbrains-mono",
   weight: ["400", "500", "600"],
+  display: "swap",
+});
+
+const plusJakartaSans = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  variable: "--font-display",
+  weight: ["600", "700", "800"],
   display: "swap",
 });
 
@@ -103,7 +110,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html
       lang="en"
-      className={`${dmSans.variable} ${newsreader.variable} ${jetbrainsMono.variable}`}
+      className={`${dmSans.variable} ${newsreader.variable} ${jetbrainsMono.variable} ${plusJakartaSans.variable}`}
       suppressHydrationWarning
     >
       <body className={`${dmSans.className} min-h-dvh font-sans antialiased`}>

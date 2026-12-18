@@ -13,8 +13,9 @@ export default function FaultDiagnosisPage() {
   return (
     <>
       <PageHeader
-        title="Fault Diagnosis (Track 1)"
-        subtitle="Pre-registered v1 → v4 physics-informed residual & CUSUM progression across 24,988 held-out twins (Samsung 25R, NCR18650B, Samsung 30Q). Kept strictly separate from RUL prognostics."
+        eyebrow="Fault diagnosis"
+        title="What Is Wrong, Right Now?"
+        subtitle="How the Pi spots a lying sensor or a hidden short every second, and how it keeps the cell safe."
       />
       <FaultView />
     </>

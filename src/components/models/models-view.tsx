@@ -1,27 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { motion, useInView, useReducedMotion } from "motion/react";
+import { ArrowRight, Check } from "lucide-react";
 import {
-  Activity,
-  AlertTriangle,
-  ArrowRight,
-  BarChart3,
-  Cpu,
-  HeartPulse,
-  Layers,
-  Lightbulb,
-  ShieldAlert,
-  Sigma,
-  Timer,
-} from "lucide-react";
-import {
-  CROSS_LAB_FINDINGS,
   EDGE_BENCHMARKS,
   HEALTH_TRANSFER,
-  OFFLINE_25R_LABEL,
-  OFFLINE_NASA_LABEL,
   RUL_DIRECT_NASA,
   RUL_NASA_EOL16,
   SAMSUNG_25R_META,
@@ -29,29 +15,75 @@ import {
   type DirectRow,
   type Samsung25rRow,
 } from "@/data/rul-results";
-import { ECUI_CASE_STUDY, FAULT_EVALUATION, FAULT_PROGRESSION } from "@/data/fault-plan";
-import { RESPONSE_TIME_TARGET_S } from "@/lib/config";
+import { FAULT_PROGRESSION } from "@/data/fault-plan";
 import { fmtSigned } from "@/lib/format";
 import { IMAGES } from "@/lib/images";
 import { cn } from "@/lib/utils";
-import { Panel } from "@/components/dashboard/panel";
 import { DataTable, type Column } from "@/components/dashboard/data-table";
-import { EvidenceBadge } from "@/components/dashboard/evidence-badge";
 import { PairedBarChart } from "@/components/charts/paired-bar-chart";
+import { AnimatedCounter, ImageReveal, ScrollReveal } from "@/components/landing/scroll-motion";
+import { BigStat, Chapter, Disclosure } from "@/components/shared/chapter";
+import { PageScrollProgress } from "@/components/shared/page-motion";
 import { DivergingBars } from "./diverging-bars";
 import { ModelExplorer } from "./model-explorer";
 
-type ModelsTab =
-  "all" | "explorer" | "samsung-25r" | "nasa-transfer" | "fault-bench" | "edge-bench";
+const EASE = [0.22, 1, 0.36, 1] as const;
 
-const MODEL_TABS: { id: ModelsTab; label: string; icon: typeof Sigma }[] = [
-  { id: "all", label: "All Benchmarks", icon: Layers },
-  { id: "explorer", label: "Interactive Explorer", icon: Activity },
-  { id: "samsung-25r", label: "Samsung 25R (RUL)", icon: Sigma },
-  { id: "nasa-transfer", label: "NASA SOH & LODO", icon: HeartPulse },
-  { id: "fault-bench", label: "Fault v1 → v4", icon: ShieldAlert },
-  { id: "edge-bench", label: "Edge Parity & Pi 5", icon: Cpu },
-];
+const FIVE_GATES = [
+  "Lowest error on cells it never saw",
+  "Safe bias: warns early, not late",
+  "Beats the baseline on every cell",
+  "Survives the shuffle test",
+  "Runs in milliseconds on the Pi",
+] as const;
+
+const WINNERS = [
+  {
+    name: "ANN",
+    job: "Life prediction when we know the battery type",
+    value: "21.91",
+    detail: "EFC error, best on 28 / 28 cells",
+  },
+  {
+    name: "TREND-W",
+    job: "Life prediction for a battery we know nothing about",
+    value: "−65.9%",
+    detail: "error on NASA, zero training",
+  },
+  {
+    name: "Random Forest",
+    job: "Naming the fault (beat SVM, ANN and rule lookup)",
+    value: "18 / 19",
+    detail: "test folds where it was chosen",
+  },
+] as const;
+
+/** Plain names for the six systems scored on the 28 Samsung cells. */
+const SYSTEM_LABELS: Record<string, string> = {
+  "ANN (MLP · 5-Seed / Single)": "ANN",
+  "Ensemble (RF+SVR+ANN)": "Ensemble",
+  "Random Forest (RF)": "Random Forest",
+  "SVR (RBF)": "SVR",
+  "Linear Baseline (BASE)": "Capacity-trend baseline",
+  "TREND-W (W = 10 EFC)": "TREND-W",
+};
+
+const PI_STATS = [
+  { value: "1.17 ms", label: "Life update per discharge", tone: "olive" as const },
+  { value: "0.30–0.91 ms", label: "Fault check per reading", tone: "ink" as const },
+  {
+    value: "30.9 ms",
+    label: "Worst case: alarm + naming the fault, 65× under budget",
+    tone: "ink" as const,
+  },
+  {
+    value: "29.6 → 38.9 °C",
+    label: "Pi CPU temperature under the full test load",
+    tone: "ink" as const,
+  },
+  { value: "1.1%", label: "Of one CPU core to watch 12 cells", tone: "olive" as const },
+  { value: "1,387 / 1,387", label: "Same decisions as the workstation", tone: "ink" as const },
+] as const;
 
 const samsungColumns: Column<Samsung25rRow>[] = [
   {
@@ -82,13 +114,13 @@ const samsungColumns: Column<Samsung25rRow>[] = [
     key: "size",
     header: "Size",
     align: "right",
-    cell: (r) => <span className="num text-fg-muted">{r.modelSize}</span>,
+    cell: (r) => <span className="num text-paper-muted">{r.modelSize}</span>,
   },
   {
     key: "latency",
     header: "Desktop Latency",
     align: "right",
-    cell: (r) => <span className="num text-fg-muted">{r.desktopLatencyMs}</span>,
+    cell: (r) => <span className="num text-paper-muted">{r.desktopLatencyMs}</span>,
   },
 ];
 
@@ -132,140 +164,171 @@ const nasaColumns: Column<DirectRow>[] = [
 ];
 
 export function ModelsView() {
-  const [activeTab, setActiveTab] = useState<ModelsTab>("all");
   const nasaDirectRows = [...RUL_DIRECT_NASA.rows, RUL_DIRECT_NASA.mean];
-  const show = (tab: Exclude<ModelsTab, "all">) => activeTab === "all" || activeTab === tab;
 
   return (
-    <div className="flex flex-col gap-8">
-      {/* Sticky Segmented Section Filter Bar */}
-      <div className="sticky top-2 z-20 rounded-card border border-line-strong bg-surface/95 p-2 shadow-2 backdrop-blur-md">
-        <div
-          role="tablist"
-          aria-label="Filter benchmark sections"
-          className="flex scrollbar-none flex-nowrap gap-1.5 overflow-x-auto sm:flex-wrap"
-        >
-          {MODEL_TABS.map((t) => {
-            const Icon = t.icon;
-            const active = activeTab === t.id;
-            return (
-              <button
-                key={t.id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => setActiveTab(t.id)}
+    <div className="flex flex-col">
+      <PageScrollProgress />
+
+      {/* 1 · Explorer */}
+      <Chapter
+        id="explorer"
+        kicker="Try it yourself"
+        title="Pick a cell the model never saw."
+        lead="Replay any of the 28 Samsung cells, or move the sliders in the TREND-W playground."
+        className="border-t-0 pt-10 lg:pt-14"
+      >
+        <ModelExplorer />
+      </Chapter>
+
+      {/* 2 · How we picked the winners (slide 49) */}
+      <Chapter
+        tone="alt"
+        kicker="Model selection"
+        title="How we picked the winners."
+        lead="A model had to pass all five:"
+      >
+        <ul className="flex flex-wrap gap-3">
+          {FIVE_GATES.map((gate, idx) => (
+            <ScrollReveal key={gate} as="li" delay={0.06 * idx}>
+              <span className="inline-flex items-center gap-2.5 rounded-pill bg-paper-card px-5 py-3 text-base text-paper-ink ring-1 ring-paper-line">
+                <Check aria-hidden className="size-4 text-olive" strokeWidth={2.5} />
+                {gate}
+              </span>
+            </ScrollReveal>
+          ))}
+        </ul>
+        <ul className="mt-14 grid grid-cols-1 gap-6 md:grid-cols-3">
+          {WINNERS.map((w, idx) => (
+            <ScrollReveal key={w.name} as="li" delay={0.1 * idx} className="h-full">
+              <article
                 className={cn(
-                  "inline-flex flex-1 items-center justify-center gap-2 rounded-pill px-3.5 py-2 text-xs font-semibold whitespace-nowrap transition-colors sm:flex-initial sm:text-sm",
-                  active
-                    ? "bg-ink text-on-ink shadow-1"
-                    : "bg-surface-muted/70 text-fg-muted hover:bg-surface-muted hover:text-fg",
+                  "flex h-full flex-col rounded-2xl p-6 sm:p-8",
+                  idx === 0
+                    ? "bg-charcoal text-on-charcoal"
+                    : "bg-paper-card text-paper-ink ring-1 ring-paper-line",
                 )}
               >
-                <Icon aria-hidden className={cn("size-4 shrink-0", active && "text-lime")} />
-                {t.label}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Interactive Model Explorer & Live TREND-W Sandbox */}
-      {show("explorer") && (
-        <section aria-labelledby="interactive-explorer" className="flex flex-col gap-5">
-          <TrackHeading
-            id="interactive-explorer"
-            kicker="Interactive Replay & Sandbox"
-            title="Held-Out Cell Explorer & Live TREND-W (735 B) Playground"
-          />
-          <ModelExplorer />
-        </section>
-      )}
-
-      {/* Section A: Matched 28-Cell Samsung INR18650-25R Proof */}
-      {show("samsung-25r") && (
-        <section aria-labelledby="samsung-25r" className="flex flex-col gap-5">
-          <TrackHeading
-            id="samsung-25r"
-            kicker="Track 2 · Matched Cohort"
-            title="Samsung INR18650-25R (28-Cell LOCO Proof)"
-          />
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-            <div className="flex min-w-0 flex-col justify-between overflow-hidden rounded-card bg-lime p-card text-on-lime shadow-1 lg:col-span-4">
-              <div className="flex items-center gap-2">
-                <Sigma aria-hidden className="size-5 shrink-0" strokeWidth={1.6} />
-                <p className="font-semibold">Best Matched-Cohort Model (ANN)</p>
-              </div>
-              <p className="mt-5 flex flex-wrap items-baseline gap-x-2 gap-y-1">
-                <span className="num text-4xl leading-none font-bold tracking-tight xl:text-5xl">
-                  21.91
-                </span>
-                <span className="num text-sm font-semibold whitespace-nowrap text-on-lime/80 sm:text-base">
-                  ± 0.83 EFC
-                </span>
-              </p>
-              <p className="mt-4 text-sm text-on-lime/85">
-                5-seed ANN MAE across <strong>1,849 rows</strong> (single-run{" "}
-                <strong className="num">23.08 EFC</strong>, 28 held-out Samsung 25R cells, 4 kB
-                footprint, 0.016 ms on RPi 5) versus <strong className="num">90.31 EFC</strong>{" "}
-                BASE, winning <strong>28/28 cells</strong> (exact Wilcoxon{" "}
-                <strong className="num">p = 7.45×10⁻⁹</strong>) and cutting median EOL error{" "}
-                <strong className="num">8.16% → 3.68%</strong>.
-              </p>
-              <p className="mt-5">
-                <span className="inline-flex rounded-pill bg-ink px-3.5 py-2 text-xs font-semibold text-on-ink">
-                  {OFFLINE_25R_LABEL}
-                </span>
-              </p>
-            </div>
-
-            <Panel
-              title="All 6 Evaluated Systems (Same-Lab LOCO)"
-              icon={BarChart3}
-              badge={<EvidenceBadge kind="offline" label="Jeong 2025 · Dataset 3" />}
-              menu={false}
-              className="lg:col-span-8"
-            >
-              <DataTable
-                columns={samsungColumns}
-                rows={SAMSUNG_25R_RESULTS}
-                rowKey={(r) => r.model}
-                cardTitle={(r) => <span className="font-semibold">{r.model}</span>}
-                caption="Samsung INR18650-25R leave-one-cell-out RUL errors in EFC across 1,849 rows"
-              />
-              <div className="mt-4 rounded-inner bg-warn-soft p-4">
-                <p className="flex items-center gap-2 text-xs font-bold text-warn-text uppercase">
-                  <AlertTriangle aria-hidden className="size-4 shrink-0" />
-                  Documented Scientific Limits
+                <h3 className="font-serif text-3xl font-normal">{w.name}</h3>
+                <p
+                  className={cn(
+                    "mt-2 text-base",
+                    idx === 0 ? "text-on-charcoal-muted" : "text-paper-muted",
+                  )}
+                >
+                  {w.job}
                 </p>
-                <ul className="mt-2 flex flex-col gap-1 text-xs leading-relaxed text-fg-muted">
-                  {SAMSUNG_25R_META.limits.map((lim) => (
-                    <li key={lim}>• {lim}</li>
-                  ))}
-                </ul>
-              </div>
-            </Panel>
-          </div>
-        </section>
-      )}
+                <p
+                  className={cn(
+                    "stat-display mt-auto pt-8 text-5xl leading-none font-bold",
+                    idx === 0 ? "text-olive-mid" : "text-olive",
+                  )}
+                >
+                  {w.value}
+                </p>
+                <p
+                  className={cn(
+                    "mt-2 text-sm",
+                    idx === 0 ? "text-on-charcoal-muted" : "text-paper-muted",
+                  )}
+                >
+                  {w.detail}
+                </p>
+              </article>
+            </ScrollReveal>
+          ))}
+        </ul>
+        <p className="mt-8 text-sm text-paper-subtle">
+          Our paper, Sections V-B, V-C and VI. Open-loop battery model chosen over EKF: the EKF hid
+          sensor bias.
+        </p>
+      </Chapter>
 
-      {/* Section B: Cross-Lab Transfer & NASA PCoE Findings */}
-      {show("nasa-transfer") && (
-        <section aria-labelledby="nasa-transfer" className="flex flex-col gap-5">
-          <TrackHeading
-            id="nasa-transfer"
-            kicker="Track 2 · SOH & Transfer"
-            title="Health Transfers Across Labs; Ageing Pace Does Not"
+      {/* 3 · Six systems on the same 28 cells */}
+      <Chapter
+        kicker="Samsung 25R · 28 cells"
+        title="Six systems. One fair test."
+        lead="Every system was scored on the same 1,849 rows, always on a cell it never trained on."
+      >
+        <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
+          <div className="lg:col-span-7">
+            <SystemBars rows={SAMSUNG_25R_RESULTS} />
+            <p className="mt-6 text-sm text-paper-muted">
+              Average error in EFC, lower is better. TREND-W is the best method across labs, but the
+              worst inside this one: its settings were frozen on other labs.
+            </p>
+          </div>
+          <dl className="flex flex-col gap-8 lg:col-span-5">
+            <BigStat
+              value={<AnimatedCounter to={21.91} decimals={2} />}
+              label="EFC error: ANN (± 0.83 over 5 seeds)"
+              tone="olive"
+            />
+            <BigStat
+              value={<AnimatedCounter to={90.31} decimals={2} />}
+              label="EFC error: old capacity-trend baseline"
+              tone="terracotta"
+            />
+            <BigStat
+              value="3.68%"
+              size="md"
+              label="Median end-of-life error with the ANN (baseline: 8.16%)"
+            />
+          </dl>
+        </div>
+        <div className="mt-12">
+          <Disclosure title="Full results table and known limits" hint={SAMSUNG_25R_META.dataset}>
+            <DataTable
+              columns={samsungColumns}
+              rows={SAMSUNG_25R_RESULTS}
+              rowKey={(r) => r.model}
+              cardTitle={(r) => <span className="font-semibold">{r.model}</span>}
+              caption="Samsung 25R leave-one-cell-out life error in EFC across 1,849 rows"
+            />
+            <ul className="flex flex-col gap-2 text-sm leading-relaxed text-paper-muted">
+              {SAMSUNG_25R_META.limits.map((lim) => (
+                <li key={lim} className="flex gap-2">
+                  <span aria-hidden className="mt-2 size-1.5 shrink-0 rounded-full bg-terracotta" />
+                  {lim}
+                </li>
+              ))}
+            </ul>
+          </Disclosure>
+        </div>
+      </Chapter>
+
+      {/* 4 · Health transfers, ageing pace does not */}
+      <Chapter
+        tone="alt"
+        kicker="What we learned from NASA"
+        title="Health transfers. Ageing pace does not."
+        lead="Our voltage signal reads a new cell's health well. But two cells at the same health can have very different lives left."
+      >
+        <dl className="grid grid-cols-1 gap-10 sm:grid-cols-3">
+          <BigStat
+            value={<AnimatedCounter to={0.5} decimals={2} suffix=" pp" />}
+            label="Health error on unseen NASA cells (Random Forest)"
+            tone="olive"
           />
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-            <Panel
-              tone="dark"
-              title="NASA EOL 1.6 Ah · Cross-Campaign RUL Breakdown"
-              icon={BarChart3}
-              badge={<EvidenceBadge kind="offline" label={OFFLINE_NASA_LABEL} tone="dark" />}
-              menu={false}
-              className="lg:col-span-7"
-            >
+          <BigStat
+            value="20 → 92"
+            label="Cycles left, for cells at the same ~93% health"
+            tone="terracotta"
+          />
+          <BigStat value="6×" label="Spread in how fast those cells faded" />
+        </dl>
+        <p className="mt-12 max-w-3xl font-serif text-[clamp(1.5rem,1.2rem+1.1vw,2.25rem)] leading-snug text-paper-ink">
+          That is why the Pi predicts life from each battery&apos;s own trend, not from other labs.
+        </p>
+        <div className="mt-12">
+          <Disclosure
+            title="NASA details"
+            hint="Per-cell errors, health error and the 1.4 Ah subset"
+          >
+            <div className="rounded-2xl bg-charcoal p-5 text-on-charcoal sm:p-6">
+              <p className="mb-4 text-base font-medium">
+                Random Forest life error per NASA cell (cycles, EOL 1.6 Ah)
+              </p>
               <DivergingBars
                 rows={RUL_NASA_EOL16.map((r) => ({
                   key: r.cell,
@@ -275,303 +338,191 @@ export function ModelsView() {
                 }))}
                 limit={100}
               />
-              <p className="mt-4 text-xs text-on-ink-muted">
-                MAE and bias (pred − true) in cycles across 5 LOBO folds. *B0036 comes from a
-                separate test campaign (−77.6 cycle bias), proving direct RUL does not transfer
-                across campaigns. Deployed TREND-W (735 B, 1.17 ms) cuts NASA LOBO MAE from 46.27 →
-                15.76 EFC (−65.9%).
+              <p className="mt-4 text-sm text-on-charcoal-muted">
+                *B0036 comes from a different NASA test campaign: −77.6 cycles bias.
               </p>
-            </Panel>
-
-            <Panel
-              title="Unseen-Cell SOH Error (NASA LOBO)"
-              icon={HeartPulse}
-              badge={<EvidenceBadge kind="offline" label={OFFLINE_NASA_LABEL} />}
-              menu={false}
-              className="lg:col-span-5"
-            >
-              <p className="-mt-1 mb-4 text-sm text-fg-muted">
-                Mean absolute SOH error from relative voltage-timing features (
-                {HEALTH_TRANSFER.unit}
-                ).
-              </p>
-              <dl className="grid grid-cols-2 gap-2.5">
-                <HealthStat label="Random Forest" value={HEALTH_TRANSFER.similar.rf} highlight />
-                <HealthStat label="Linear model" value={HEALTH_TRANSFER.similar.linear} />
-              </dl>
-              <p className="mt-5 text-xs font-semibold text-fg-muted">
-                Unseen campaign cell ({HEALTH_TRANSFER.otherCampaign.cell})
-              </p>
-              <dl className="mt-2 grid grid-cols-2 gap-2.5">
-                <HealthStat label="Random Forest" value={HEALTH_TRANSFER.otherCampaign.rf} />
-                <HealthStat label="Linear model" value={HEALTH_TRANSFER.otherCampaign.linear} />
-              </dl>
-            </Panel>
-
-            <Panel
-              title="NASA EOL 1.4 Ah Subset (3 Cells · Early Benchmark)"
-              icon={Sigma}
-              badge={<EvidenceBadge kind="offline" label={OFFLINE_NASA_LABEL} />}
-              menu={false}
-              className="lg:col-span-7"
-            >
-              <DataTable
-                columns={nasaColumns}
-                rows={nasaDirectRows}
-                rowKey={(r) => r.cell}
-                cardTitle={(r) => <span className="num">{r.cell}</span>}
-                caption="NASA PCoE direct RUL estimation at EOL 1.4 Ah across 3 cells"
-              />
-            </Panel>
-
-            <Panel
-              tone="dark"
-              title="NASA Baseline vs. RF MAE (Cycles)"
-              icon={BarChart3}
-              badge={<EvidenceBadge kind="offline" label="3 Cells · EOL 1.4 Ah" tone="dark" />}
-              menu={false}
-              className="lg:col-span-5"
-            >
-              <PairedBarChart
-                ariaLabel="NASA PCoE mean absolute error in cycles: trend baseline versus Random Forest"
-                unit="cycles"
-                digits={1}
-                aLabel="Baseline MAE"
-                bLabel="RF MAE"
-                height={210}
-                bars={nasaDirectRows.map((r) => ({
-                  key: r.cell,
-                  label: r.cell,
-                  a: r.baselineMae,
-                  b: r.rfMae,
-                }))}
-              />
-            </Panel>
-
-            <Panel
-              title="Engineering Takeaways"
-              icon={Lightbulb}
-              menu={false}
-              className="lg:col-span-12"
-            >
-              <ul className="grid grid-cols-1 gap-3 md:grid-cols-3">
-                {CROSS_LAB_FINDINGS.map((e) => (
-                  <li key={e.title} className="rounded-inner bg-surface-muted p-4">
-                    <p className="num text-xs font-semibold text-indigo">{e.metric}</p>
-                    <p className="mt-1 font-semibold">{e.title}</p>
-                    <p className="mt-1.5 text-xs leading-relaxed text-fg-muted">{e.text}</p>
-                  </li>
-                ))}
-              </ul>
-            </Panel>
-          </div>
-        </section>
-      )}
-
-      {/* Section C: Track 1 Fault Diagnosis Progression (v1 -> v4) */}
-      {show("fault-bench") && (
-        <section aria-labelledby="fault-bench" className="flex flex-col gap-5">
-          <TrackHeading
-            id="fault-bench"
-            kicker="Track 1 · Fault Identification"
-            title="Physics-Residual & CUSUM Progression (v1 → v4)"
-          />
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-            <Panel
-              title="Four Pre-Registered Rounds (24,988 Held-Out Twins)"
-              icon={ShieldAlert}
-              badge={
-                <EvidenceBadge kind="in-progress" label="64.1% Det / 6.9% FA (Below Target)" />
-              }
-              menu={false}
-              className="lg:col-span-8"
-            >
-              <p className="-mt-1 mb-4 text-xs text-fg-muted">{FAULT_EVALUATION.cohorts}</p>
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                {FAULT_PROGRESSION.map((r) => (
-                  <div key={r.version} className="rounded-inner bg-surface-muted p-4">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="num rounded-pill bg-ink px-2.5 py-0.5 text-xs font-bold text-lime">
-                        {r.version}
-                      </span>
-                      <EvidenceBadge kind={r.status} />
-                    </div>
-                    <p className="mt-2 text-sm font-semibold">{r.title}</p>
-                    <p className="num mt-0.5 text-xs font-semibold text-indigo">
-                      {r.headlineMetric}
-                    </p>
-                    <p className="mt-1.5 text-xs leading-relaxed text-fg-muted">{r.outcome}</p>
-                  </div>
-                ))}
-              </div>
-              <Link
-                href="/fault-diagnosis"
-                className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold"
-              >
-                Inspect Stage-0 rules &amp; Fault pipeline{" "}
-                <ArrowRight aria-hidden className="size-4" />
-              </Link>
-            </Panel>
-
-            <div className="flex flex-col gap-4 lg:col-span-4">
-              <div className="overflow-hidden rounded-card bg-ink-card text-on-ink shadow-2">
-                <div className="relative aspect-[16/8] w-full overflow-hidden bg-ink">
-                  <Image
-                    src={IMAGES.bms.src}
-                    alt={IMAGES.bms.alt}
-                    fill
-                    sizes="(min-width: 1024px) 30vw, 100vw"
-                    className="object-cover"
-                  />
-                  <div
-                    aria-hidden
-                    className="absolute inset-0 bg-gradient-to-t from-ink-card via-ink/35 to-transparent"
-                  />
-                  <span className="absolute bottom-3 left-4 rounded-pill bg-lime px-3 py-1 text-[11px] font-bold text-on-lime">
-                    Offline Emulated Short Study
-                  </span>
-                </div>
-                <div className="p-card">
-                  <p className="text-lg font-bold">{ECUI_CASE_STUDY.code} · Cui et al.</p>
-                  <p className="num mt-2 text-2xl font-bold text-lime">92.9–98.0% BA</p>
-                  <p className="mt-1 text-xs text-on-ink-muted">
-                    10–100 Ω emulated soft shorts across 70 NCM cells (credible &lt; 200 Ω).
-                  </p>
-                  <p className="mt-3 rounded-inner bg-ink-muted p-3 text-xs leading-relaxed text-on-ink/85">
-                    {ECUI_CASE_STUDY.caveat}
-                  </p>
-                </div>
-              </div>
             </div>
-          </div>
-        </section>
-      )}
+            <dl className="grid grid-cols-2 gap-6 sm:grid-cols-4">
+              <BigStat
+                value={`${HEALTH_TRANSFER.similar.rf.toFixed(2)} pp`}
+                size="md"
+                label="Health error, RF"
+              />
+              <BigStat
+                value={`${HEALTH_TRANSFER.similar.linear.toFixed(2)} pp`}
+                size="md"
+                label="Health error, linear"
+              />
+              <BigStat
+                value={`${HEALTH_TRANSFER.otherCampaign.rf.toFixed(2)} pp`}
+                size="md"
+                label="B0036, RF"
+              />
+              <BigStat
+                value={`${HEALTH_TRANSFER.otherCampaign.linear.toFixed(2)} pp`}
+                size="md"
+                label="B0036, linear"
+              />
+            </dl>
+            <DataTable
+              columns={nasaColumns}
+              rows={nasaDirectRows}
+              rowKey={(r) => r.cell}
+              cardTitle={(r) => <span className="num">{r.cell}</span>}
+              caption="NASA direct life estimation at EOL 1.4 Ah across 3 cells"
+            />
+            <PairedBarChart
+              ariaLabel="NASA mean absolute error in cycles: trend baseline versus Random Forest"
+              unit="cycles"
+              digits={1}
+              aLabel="Baseline MAE"
+              bLabel="RF MAE"
+              height={210}
+              bars={nasaDirectRows.map((r) => ({
+                key: r.cell,
+                label: r.cell,
+                a: r.baselineMae,
+                b: r.rfMae,
+              }))}
+            />
+          </Disclosure>
+        </div>
+      </Chapter>
 
-      {/* Section D: Numerical Parity & Pending Pi 5 Edge Benchmarks */}
-      {show("edge-bench") && (
-        <section aria-labelledby="edge-bench" className="flex flex-col gap-5">
-          <TrackHeading
-            id="edge-bench"
-            kicker="Edge Runtime"
-            title="MATLAB-to-NumPy Parity & Raspberry Pi 5 Profiling"
-          />
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-            <Panel
-              title="Edge Verification Matrix"
-              icon={Cpu}
-              menu={false}
-              className="lg:col-span-8"
-            >
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[460px] border-separate border-spacing-0 text-sm">
-                  <thead>
-                    <tr>
-                      {["Metric", "Track 2 (SOH / RUL)", "Track 1 (Faults)"].map((h, i, a) => (
-                        <th
-                          key={h}
-                          scope="col"
-                          className={cn(
-                            "bg-surface-sunken px-4 py-3 text-left text-xs font-medium text-fg-muted",
-                            i === 0 && "rounded-l-control",
-                            i === a.length - 1 && "rounded-r-control",
-                          )}
-                        >
-                          {h}
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {EDGE_BENCHMARKS.map((e) => (
-                      <tr key={e.metric}>
-                        <th
-                          scope="row"
-                          className="border-b border-line px-4 py-3 text-left font-medium"
-                        >
-                          {e.metric}
-                        </th>
-                        <td className="num border-b border-line px-4 py-3 text-xs">{e.rul}</td>
-                        <td className="num border-b border-line px-4 py-3 text-xs">{e.fault}</td>
-                      </tr>
+      {/* 5 · Fault rounds */}
+      <Chapter
+        kicker="Fault diagnosis"
+        title="Four rounds, each one written down first."
+        lead="Every round was planned before we saw the results. When one failed, we said so and built the next."
+      >
+        <ol className="grid grid-cols-1 gap-x-8 gap-y-10 sm:grid-cols-2 xl:grid-cols-4">
+          {FAULT_PROGRESSION.map((r, idx) => (
+            <ScrollReveal key={r.version} as="li" delay={0.08 * idx}>
+              <div className="border-t-2 border-paper-line-strong pt-5">
+                <span className="stat-display text-3xl font-bold text-olive">{r.version}</span>
+                <h3 className="mt-3 text-lg font-medium text-paper-ink">{r.title}</h3>
+                <p className="mt-2 text-sm text-paper-muted">{r.headlineMetric}</p>
+              </div>
+            </ScrollReveal>
+          ))}
+        </ol>
+        <Link
+          href="/fault-diagnosis"
+          className="mt-12 inline-flex h-12 items-center gap-2 rounded-pill bg-charcoal px-6 text-base font-semibold text-on-charcoal transition-transform hover:scale-[1.02]"
+        >
+          See how faults are caught
+          <ArrowRight aria-hidden className="size-4" />
+        </Link>
+      </Chapter>
+
+      {/* 6 · Fast enough for a $94 computer (slide 57) */}
+      <Chapter
+        id="edge"
+        tone="alt"
+        kicker="On the Raspberry Pi 5"
+        title="Fast enough for a $94 computer."
+      >
+        <div className="grid grid-cols-1 items-center gap-12 xl:grid-cols-12">
+          <ImageReveal className="max-w-md xl:col-span-4 xl:max-w-none">
+            <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-white ring-1 ring-paper-line">
+              <Image
+                src={IMAGES.curatedRpi5.src}
+                alt={IMAGES.curatedRpi5.alt}
+                fill
+                sizes="(min-width: 1024px) 36vw, 100vw"
+                className="object-contain p-6"
+              />
+            </div>
+          </ImageReveal>
+          <dl className="grid grid-cols-1 gap-x-8 gap-y-8 sm:grid-cols-2 xl:col-span-8">
+            {PI_STATS.map((s) => (
+              <BigStat key={s.label} value={s.value} size="md" label={s.label} tone={s.tone} />
+            ))}
+          </dl>
+        </div>
+        <p className="mt-8 text-sm text-paper-subtle">
+          Our paper, Section VII-B, Table VI and Fig. 12 (Raspberry Pi 5, pure NumPy).
+        </p>
+        <div className="mt-10">
+          <Disclosure title="Pi vs. workstation check" hint="Every number we compared">
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[460px] border-separate border-spacing-0 text-sm">
+                <thead>
+                  <tr>
+                    {["Metric", "Life prediction", "Fault diagnosis"].map((h) => (
+                      <th
+                        key={h}
+                        scope="col"
+                        className="border-b border-paper-line-strong px-4 py-3 text-left text-sm font-medium text-paper-muted"
+                      >
+                        {h}
+                      </th>
                     ))}
-                  </tbody>
-                </table>
-              </div>
-            </Panel>
-
-            <div className="relative flex min-w-0 flex-col justify-between gap-5 overflow-hidden rounded-card bg-lime p-card text-on-lime shadow-1 lg:col-span-4">
-              <div className="relative flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <Timer aria-hidden className="size-5 shrink-0" strokeWidth={1.6} />
-                  <p className="font-semibold">Measured Pi 5 ARM64 Runtime</p>
-                </div>
-                <div className="relative size-11 shrink-0 overflow-hidden rounded-full border-2 border-ink/20 bg-white">
-                  <Image
-                    src={IMAGES.curatedRpi5.src}
-                    alt={IMAGES.curatedRpi5.alt}
-                    fill
-                    sizes="44px"
-                    className="object-cover"
-                  />
-                </div>
-              </div>
-              <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-                <span className="num text-4xl leading-none font-bold tracking-tight xl:text-5xl">
-                  1.17
-                </span>
-                <span className="num text-base font-semibold text-on-lime/80 sm:text-lg">
-                  ms / discharge
-                </span>
-              </p>
-              <p className="text-sm text-on-lime/80">
-                Measured directly on Raspberry Pi 5 (4 GB, ARM64): <strong>TREND-W</strong> (735 B)
-                at <strong className="num">1.17 ms/discharge</strong> with{" "}
-                <strong className="num">1,387/1,387</strong> exact parity (
-                <span className="num">1.14×10⁻¹² EFC</span>), and <strong>Fault-ID v4</strong> at{" "}
-                <strong className="num">0.302–0.913 ms/reading</strong> (
-                <span className="num">≤ 1.42 MB</span> heap, <span className="num">30.9 ms</span>{" "}
-                worst-case alarm+RF) — orders of magnitude below the ≤ {RESPONSE_TIME_TARGET_S} s
-                target.
-              </p>
+                  </tr>
+                </thead>
+                <tbody>
+                  {EDGE_BENCHMARKS.map((e) => (
+                    <tr key={e.metric}>
+                      <th
+                        scope="row"
+                        className="border-b border-paper-line px-4 py-3 text-left font-medium text-paper-ink"
+                      >
+                        {e.metric}
+                      </th>
+                      <td className="num border-b border-paper-line px-4 py-3 text-paper-ink">
+                        {e.rul}
+                      </td>
+                      <td className="num border-b border-paper-line px-4 py-3 text-paper-ink">
+                        {e.fault}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
-          </div>
-        </section>
-      )}
+          </Disclosure>
+        </div>
+      </Chapter>
     </div>
   );
 }
 
-function TrackHeading({ id, kicker, title }: { id: string; kicker: string; title: string }) {
+/** Horizontal bars: average life error of each system, drawn in when scrolled into view. */
+function SystemBars({ rows }: { rows: readonly Samsung25rRow[] }) {
+  const reduce = useReducedMotion();
+  const ref = useRef<HTMLUListElement>(null);
+  const inView = useInView(ref, { once: true, amount: 0.3 });
+  const sorted = [...rows].sort((a, b) => a.maeEfc - b.maeEfc);
+  const max = Math.max(...sorted.map((r) => r.maeEfc));
   return (
-    <div className="flex flex-wrap items-baseline gap-3">
-      <span className="rounded-pill bg-fg px-3 py-1 text-xs font-semibold text-surface">
-        {kicker}
-      </span>
-      <h2 id={id} className="text-2xl font-bold tracking-tight sm:text-3xl">
-        {title}
-      </h2>
-    </div>
-  );
-}
-
-function HealthStat({
-  label,
-  value,
-  highlight,
-}: {
-  label: string;
-  value: number;
-  highlight?: boolean;
-}) {
-  return (
-    <div
-      className={cn("rounded-inner p-4", highlight ? "bg-lime text-on-lime" : "bg-surface-muted")}
+    <ul
+      ref={ref}
+      className="flex flex-col gap-5"
+      aria-label="Average life error per system, in EFC"
     >
-      <dt className={cn("text-xs", highlight ? "text-on-lime/75" : "text-fg-muted")}>{label}</dt>
-      <dd className="mt-1">
-        <span className="num text-metric leading-none font-light">{value.toFixed(2)}</span>{" "}
-        <span className="text-xs">pp</span>
-      </dd>
-    </div>
+      {sorted.map((r, idx) => {
+        const learned = r.kind === "Learned";
+        return (
+          <li
+            key={r.model}
+            className="grid grid-cols-[minmax(0,9rem)_1fr] items-center gap-4 sm:grid-cols-[12rem_1fr]"
+          >
+            <span className="text-base text-paper-ink">{SYSTEM_LABELS[r.model] ?? r.model}</span>
+            <div className="flex items-center gap-3">
+              <motion.span
+                className={cn("block h-7 rounded-r-md", learned ? "bg-olive" : "bg-terracotta/70")}
+                style={{ width: `${(r.maeEfc / max) * 78}%`, transformOrigin: "left" }}
+                initial={reduce ? false : { scaleX: 0 }}
+                animate={inView || reduce ? { scaleX: 1 } : { scaleX: 0 }}
+                transition={{ duration: 0.8, delay: 0.08 * idx, ease: EASE }}
+              />
+              <span className="num shrink-0 text-base font-semibold text-paper-ink">
+                {r.maeEfc.toFixed(1)}
+              </span>
+            </div>
+          </li>
+        );
+      })}
+    </ul>
   );
 }

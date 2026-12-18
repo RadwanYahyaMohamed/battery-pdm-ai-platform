@@ -13,8 +13,9 @@ export default function BusinessModelPage() {
   return (
     <>
       <PageHeader
-        title="Industrial Commercialization & Roadmap"
-        subtitle="Proposed deployment path turning the Raspberry Pi 5 edge battery monitoring architecture into an industrial condition-based maintenance service (Stage S1 → S2 → S3)."
+        eyebrow="From project to product"
+        title="Why This Is a Business"
+        subtitle="Who would pay for it, what we sell, and how it grows from one cell on our bench to whole plants."
       />
       <BusinessModelView />
     </>

@@ -23,15 +23,15 @@ import {
   type ConfusionCohortKey,
 } from "@/data/fault-charts";
 import { cn } from "@/lib/utils";
-import { Panel } from "@/components/dashboard/panel";
+import { ChartCard } from "@/components/shared/chapter";
 import { EvidenceBadge } from "@/components/dashboard/evidence-badge";
 
 /* ── 1. Stage-0 Amendment A1 Impact Chart ────────────────────── */
 
 export function Stage0AmendmentChart({ className }: { className?: string }) {
   return (
-    <Panel
-      title="Stage-0 Amendment A1 Clean-Run False-Alarm Reduction"
+    <ChartCard
+      title="Stage-0 false alarms on healthy runs, before and after the fix"
       icon={BarChart3}
       menu={false}
       badge={<EvidenceBadge kind="completed" label="v3 Pre-Fix → v4 Amend. A1" />}
@@ -148,7 +148,7 @@ export function Stage0AmendmentChart({ className }: { className?: string }) {
           ))}
         </dl>
       </div>
-    </Panel>
+    </ChartCard>
   );
 }
 
@@ -166,8 +166,8 @@ export function ConfusionMatrixExplorer({ className }: { className?: string }) {
   const data = CONFUSION_MATRICES[cohort];
 
   return (
-    <Panel
-      title="Interactive Fault-Isolation Confusion Matrices"
+    <ChartCard
+      title="True fault vs. what the model called it"
       icon={Grid3X3}
       menu={false}
       badge={<EvidenceBadge kind="offline" label={data.baSummary} />}
@@ -175,7 +175,7 @@ export function ConfusionMatrixExplorer({ className }: { className?: string }) {
         <div
           role="tablist"
           aria-label="Select confusion matrix cohort"
-          className="flex max-w-full flex-wrap rounded-2xl bg-surface-muted p-1 sm:inline-flex sm:rounded-pill"
+          className="flex max-w-full flex-wrap rounded-2xl border border-paper-line bg-paper-alt p-1 sm:inline-flex sm:rounded-pill"
         >
           {(["sam25r", "arts30q"] as const).map((k) => {
             const active = cohort === k;
@@ -191,7 +191,9 @@ export function ConfusionMatrixExplorer({ className }: { className?: string }) {
                 }}
                 className={cn(
                   "min-h-10 rounded-pill px-3.5 py-2 text-xs font-semibold transition-colors sm:min-h-8 sm:px-3 sm:py-1",
-                  active ? "bg-ink text-lime shadow-1" : "text-fg-muted hover:text-fg",
+                  active
+                    ? "bg-charcoal text-on-charcoal shadow-1"
+                    : "text-paper-muted hover:text-paper-ink",
                 )}
               >
                 {CONFUSION_MATRICES[k].shortLabel}
@@ -216,14 +218,14 @@ export function ConfusionMatrixExplorer({ className }: { className?: string }) {
         <table className="w-full min-w-[340px] border-separate border-spacing-1.5 text-center">
           <thead>
             <tr>
-              <th className="w-24 rounded-control bg-surface-sunken px-2.5 py-2 text-left text-[11px] font-semibold text-fg-muted">
+              <th className="w-24 rounded-control bg-paper-alt px-2.5 py-2 text-left text-[11px] font-semibold text-paper-muted">
                 True \ Pred
               </th>
               {data.cols.map((col) => (
                 <th
                   key={col}
                   scope="col"
-                  className="num rounded-control bg-surface-sunken px-3 py-2 text-xs font-bold text-fg"
+                  className="num rounded-control bg-paper-alt px-3 py-2 text-xs font-bold text-paper-ink"
                 >
                   {col}
                 </th>
@@ -235,7 +237,7 @@ export function ConfusionMatrixExplorer({ className }: { className?: string }) {
               <tr key={row.label}>
                 <th
                   scope="row"
-                  className="rounded-control bg-surface-muted px-2.5 py-3 text-left text-xs font-bold text-fg"
+                  className="rounded-control bg-paper px-2.5 py-3 text-left text-xs font-bold text-paper-ink"
                 >
                   <span className="num">{row.label}</span>
                   <span className="num block text-[10px] font-normal text-fg-muted">
@@ -263,9 +265,14 @@ export function ConfusionMatrixExplorer({ className }: { className?: string }) {
                       onMouseLeave={() => setHovered(null)}
                       style={
                         isDiag
-                          ? { backgroundColor: `rgb(59 59 212 / ${Math.max(0.2, alpha)})` }
+                          ? {
+                              backgroundColor: `color-mix(in srgb, var(--olive) ${Math.round(Math.max(0.2, alpha) * 100)}%, transparent)`,
+                            }
                           : isCouplingHighlight
-                            ? { backgroundColor: "rgb(242 96 12 / 0.22)" }
+                            ? {
+                                backgroundColor:
+                                  "color-mix(in srgb, var(--terracotta) 22%, transparent)",
+                              }
                             : { backgroundColor: `rgb(20 20 20 / ${Math.min(0.14, alpha * 0.5)})` }
                       }
                       className={cn(
@@ -306,7 +313,7 @@ export function ConfusionMatrixExplorer({ className }: { className?: string }) {
       )}
 
       <p className="mt-3 text-xs leading-relaxed text-fg-muted">{data.explanation}</p>
-    </Panel>
+    </ChartCard>
   );
 }
 
@@ -320,9 +327,9 @@ const ECUI_SERIES: {
   color: string;
   dash?: string;
 }[] = [
-  { key: "rf", label: "RF (Deployed)", color: "#2563eb" },
-  { key: "ann", label: "ANN", color: "#22a45d" },
-  { key: "svm", label: "SVM", color: "#9333ea", dash: "5 4" },
+  { key: "rf", label: "RF (Deployed)", color: "var(--olive)" },
+  { key: "ann", label: "ANN", color: "var(--paper-ink)" },
+  { key: "svm", label: "SVM", color: "var(--terracotta)", dash: "5 4" },
 ];
 
 export function EcuiCredibilityChart({ className }: { className?: string }) {
@@ -341,8 +348,8 @@ export function EcuiCredibilityChart({ className }: { className?: string }) {
   }
 
   return (
-    <Panel
-      title="E-CUI Emulated Soft-Short Credibility Sweep (10–1,000 Ω)"
+    <ChartCard
+      title="Soft-short accuracy, from 10 to 1,000 Ω"
       icon={TrendingUp}
       menu={false}
       badge={<EvidenceBadge kind="offline" label="70 NCM Cells · Cui et al. (2023)" />}
@@ -391,11 +398,11 @@ export function EcuiCredibilityChart({ className }: { className?: string }) {
         <ResponsiveContainer width="100%" height={300}>
           <LineChart data={ECUI_SWEEP} margin={{ top: 14, right: 20, bottom: 26, left: 8 }}>
             <CartesianGrid stroke="var(--chart-grid)" strokeDasharray="3 3" />
-            <ReferenceArea x1={10} x2={200} fill="#22a45d" fillOpacity={0.1} />
-            <ReferenceArea x1={400} x2={1000} fill="#f2600c" fillOpacity={0.11} />
+            <ReferenceArea x1={10} x2={200} fill="var(--olive)" fillOpacity={0.08} />
+            <ReferenceArea x1={400} x2={1000} fill="var(--terracotta)" fillOpacity={0.1} />
             <ReferenceLine
               x={200}
-              stroke="#167a43"
+              stroke="var(--olive)"
               strokeDasharray="5 4"
               strokeWidth={1.5}
               label={{
@@ -408,7 +415,7 @@ export function EcuiCredibilityChart({ className }: { className?: string }) {
             />
             <ReferenceLine
               x={400}
-              stroke="#b23f05"
+              stroke="var(--terracotta)"
               strokeDasharray="3 3"
               strokeWidth={1.5}
               label={{
@@ -508,6 +515,6 @@ export function EcuiCredibilityChart({ className }: { className?: string }) {
         <span className="num font-semibold text-warn-text">≥ 400 Ω</span> is a post-hoc audited
         wrong-sign Coulombic-efficiency artifact, never claimed as a physical soft-short detector.
       </p>
-    </Panel>
+    </ChartCard>
   );
 }

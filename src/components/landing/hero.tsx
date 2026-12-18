@@ -1,247 +1,191 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, Cpu, Ruler, ShieldCheck, Thermometer, Zap } from "lucide-react";
-import { IMAGES } from "@/lib/images";
-import { HERO_KPIS } from "@/data/project";
-import { cn } from "@/lib/utils";
-import { Reveal } from "./reveal";
+import { Activity, ArrowRight, Cpu, Gauge } from "lucide-react";
+import { ImageReveal, ScrollReveal } from "./scroll-motion";
+
+const CORE_QUESTIONS = [
+  {
+    question: "How much life is left?",
+    answer: "Remaining Useful Life (RUL)",
+    href: "/rul",
+    icon: Gauge,
+  },
+  {
+    question: "Is something wrong right now?",
+    answer: "1 Hz Fault Detection",
+    href: "/fault-diagnosis",
+    icon: Activity,
+  },
+  {
+    question: "What exactly failed?",
+    answer: "Sensor vs. Cell vs. Soft Short",
+    href: "/models",
+    icon: Cpu,
+  },
+] as const;
+
+const STUDIO_GALLERY = [
+  {
+    src: "/images/v4/station-cad-3d.webp",
+    alt: "Isometric 3D CAD assembly of the Raspberry Pi 5 battery monitoring station",
+    label: "3D CAD Assembly",
+    colClass: "lg:col-span-3",
+    sizes: "(max-width: 1024px) 50vw, 280px",
+    imgClass: "rounded-2xl object-cover transition-transform duration-500 group-hover:scale-[1.02]",
+  },
+  {
+    src: "/images/curated/samsung-inr18650-25r.webp",
+    alt: "Two green Samsung SDI INR18650-25R cylindrical lithium-ion cells",
+    label: "Samsung 25R",
+    colClass: "lg:col-span-2",
+    sizes: "(max-width: 1024px) 50vw, 200px",
+    imgClass:
+      "rounded-2xl object-contain p-2 transition-transform duration-500 group-hover:scale-[1.03]",
+  },
+  {
+    src: "/images/curated/raspberry-pi-5-board.webp",
+    alt: "Top-down full-color Raspberry Pi 5 ARM64 single-board edge compute node",
+    label: "RPi 5 ARM64",
+    colClass: "col-span-2 lg:col-span-2",
+    sizes: "(max-width: 1024px) 100vw, 200px",
+    imgClass:
+      "rounded-2xl object-contain p-2 transition-transform duration-500 group-hover:scale-[1.03]",
+  },
+] as const;
 
 export function Hero() {
   return (
     <section
       aria-labelledby="hero-title"
-      className="relative mx-auto w-full max-w-[1440px] px-gutter pt-4"
+      className="mx-auto w-full max-w-7xl px-gutter pt-7 pb-16 lg:pt-10 lg:pb-24"
     >
-      <div className="relative overflow-hidden rounded-shell bg-ink text-on-ink shadow-2">
-        {/* Moody industrial background photo layer with dark gradient mask */}
-        <Image
-          src={IMAGES.bizHero.src}
-          alt=""
-          fill
-          priority
-          sizes="100vw"
-          className="object-cover opacity-20 mix-blend-luminosity"
-        />
-        <div
-          aria-hidden
-          className="absolute inset-0 bg-[linear-gradient(120deg,rgb(18_18_18/0.96)_15%,rgb(24_24_24/0.82)_60%,rgb(18_18_18/0.92)_100%)]"
-        />
-        <div
-          aria-hidden
-          className="absolute inset-0 bg-[radial-gradient(circle_at_84%_18%,rgb(184_176_245/0.24),transparent_44%),radial-gradient(circle_at_12%_92%,rgb(217_242_107/0.16),transparent_42%)]"
-        />
-        <div
-          aria-hidden
-          className="absolute inset-0 [background-image:radial-gradient(rgb(255_255_255/0.07)_1px,transparent_1px)] [mask-image:linear-gradient(to_bottom,black,transparent_88%)] [background-size:22px_22px]"
-        />
+      <div className="max-w-5xl">
+        <ScrollReveal>
+          <p className="inline-flex flex-wrap items-center gap-2 rounded-pill border border-paper-line bg-paper-alt px-3.5 py-1 text-xs font-medium tracking-wide text-paper-muted">
+            <span className="inline-block size-2 rounded-full bg-olive" aria-hidden />
+            ISEF 2027 · Assiut STEM School · Group 14335 · &ldquo;Batteries That Warn You
+            First&rdquo;
+          </p>
+        </ScrollReveal>
 
-        <div className="relative p-6 sm:p-10 lg:p-12">
-          <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-8">
-            <div className="lg:col-span-6">
-              <Reveal>
-                <span className="inline-flex items-center gap-2 rounded-pill border border-on-ink/10 bg-ink-muted/80 px-3.5 py-1.5 text-xs font-semibold text-on-ink backdrop-blur">
-                  <ShieldCheck aria-hidden className="size-3.5 text-lime" strokeWidth={1.75} />
-                  Industrial Battery Predictive Maintenance · Edge AI
-                </span>
-              </Reveal>
+        <ScrollReveal delay={0.05}>
+          <h1
+            id="hero-title"
+            className="mt-4 font-serif text-[clamp(1.95rem,3.1vw,3.15rem)] leading-[1.15] font-normal tracking-[-0.02em] text-balance text-paper-ink"
+          >
+            <span className="rounded-md bg-olive-soft/80 px-1.5 italic">Calibration-Audited</span>{" "}
+            Dual-Branch Edge Diagnostics for Lithium-Ion Battery Prognostics and Fault Isolation on{" "}
+            <span className="rounded-md bg-sand-soft px-1.5 italic">ARM64 Hardware</span>
+          </h1>
+        </ScrollReveal>
 
-              <Reveal delay={0.05}>
-                <h1
-                  id="hero-title"
-                  className="mt-5 text-[clamp(2.15rem,1.4rem+2.7vw,3.75rem)] leading-[1.06] font-medium text-balance"
-                >
-                  Calibrated edge diagnostics &amp; RUL prognostics for{" "}
-                  <span className="relative mx-[0.04em] inline-block italic">
-                    <span className="relative z-10 text-on-lime">industrial Li-ion</span>
-                    <span
-                      aria-hidden
-                      className="absolute inset-x-[-0.06em] inset-y-[0.08em] -z-0 -rotate-1 rounded-[0.22em] bg-lime"
-                    />
-                  </span>{" "}
-                  assets.
-                </h1>
-              </Reveal>
+        <ScrollReveal delay={0.1}>
+          <p className="mt-4 max-w-3xl text-base leading-relaxed text-pretty text-paper-muted sm:text-[1.0625rem]">
+            A <span className="stat-display font-semibold text-paper-ink">$94</span> (
+            <span className="stat-display font-semibold text-paper-ink">4,678 EGP</span>) Raspberry
+            Pi 5 edge node that predicts remaining battery life and isolates faults at{" "}
+            <span className="stat-display font-semibold text-paper-ink">1 Hz</span> — completely
+            offline.
+          </p>
+        </ScrollReveal>
 
-              <Reveal delay={0.1}>
-                <p className="mt-4 max-w-xl text-base leading-relaxed text-pretty text-on-ink-muted">
-                  Local Raspberry Pi 5 inference for UPS battery rooms, data centers, and autonomous
-                  AGV fleets—keeping calibrated sensing, fault isolation, and RUL forecasting
-                  strictly decoupled.
-                </p>
-              </Reveal>
-
-              <Reveal delay={0.14}>
-                <div className="mt-7 flex flex-wrap gap-3">
-                  <Link
-                    href="/dashboard"
-                    className="inline-flex h-12 items-center gap-2 rounded-pill bg-lime px-6 text-sm font-semibold text-on-lime transition-transform hover:scale-[1.02] active:scale-[0.98]"
-                  >
-                    Explore Dashboard
-                    <ArrowRight aria-hidden className="size-4" strokeWidth={2} />
-                  </Link>
-                  <Link
-                    href="/calibration"
-                    className="inline-flex h-12 items-center gap-2 rounded-pill border border-on-ink/15 bg-ink-muted/80 px-6 text-sm font-semibold text-on-ink backdrop-blur transition-colors hover:bg-on-ink/15"
-                  >
-                    <Ruler aria-hidden className="size-4 text-lime" strokeWidth={1.75} />
-                    View Calibration Lab
-                  </Link>
-                </div>
-              </Reveal>
-            </div>
-
-            {/* Moody high-contrast hardware composition with glassmorphism telemetry overlay */}
-            <Reveal delay={0.08} className="relative lg:col-span-6">
-              <div className="grid grid-cols-12 gap-3">
-                {/* Main focal visual: Samsung INR18650-25R cells + glassmorphism HUD */}
-                <div className="group relative col-span-12 aspect-[16/10] overflow-hidden rounded-card border border-on-ink/12 bg-white shadow-2 sm:col-span-8 sm:aspect-[4/3]">
-                  <Image
-                    src={IMAGES.curatedSamsung25r.src}
-                    alt={IMAGES.curatedSamsung25r.alt}
-                    fill
-                    priority
-                    sizes="(min-width: 1024px) 32vw, 100vw"
-                    className="object-cover transition-transform duration-700 ease-out-soft group-hover:scale-[1.03] motion-reduce:transform-none"
-                  />
-                  <div
-                    aria-hidden
-                    className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/15 to-transparent"
-                  />
-                  {/* Glassmorphism telemetry badge top-left */}
-                  <div className="absolute top-3 left-3 inline-flex items-center gap-2 rounded-pill border border-white/15 bg-ink/80 px-3 py-1.5 text-[11px] font-semibold text-on-ink backdrop-blur-md">
-                    <span className="size-2 rounded-full bg-lime" />
-                    Samsung INR18650-25R · 2.5 Ah
-                  </div>
-                  {/* Floating glassmorphism channel pills bottom */}
-                  <ul className="absolute inset-x-3 bottom-3 flex flex-wrap gap-1.5">
-                    {[
-                      { icon: Zap, label: "INA219 · 28.6 mV" },
-                      { icon: Thermometer, label: "DS18B20 · 0.175 °C" },
-                      { icon: Thermometer, label: "DHT11 · 0.177 °C" },
-                    ].map((c) => (
-                      <li
-                        key={c.label}
-                        className="inline-flex items-center gap-1.5 rounded-pill border border-white/15 bg-ink/75 px-2.5 py-1 text-[11px] font-semibold text-on-ink backdrop-blur-md"
-                      >
-                        <c.icon aria-hidden className="size-3 text-lime" strokeWidth={1.75} />
-                        {c.label}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                {/* Side stacked visuals: Raspberry Pi 5 + Real Calibrated Lab Bench */}
-                <div className="col-span-12 grid grid-cols-2 gap-3 sm:col-span-4 sm:grid-cols-1">
-                  <Link
-                    href="#architecture"
-                    className="group relative aspect-[4/3] overflow-hidden rounded-card border border-on-ink/12 bg-white shadow-2 sm:aspect-auto sm:h-full"
-                  >
-                    <Image
-                      src={IMAGES.curatedRpi5.src}
-                      alt={IMAGES.curatedRpi5.alt}
-                      fill
-                      sizes="(min-width: 1024px) 16vw, 50vw"
-                      className="object-cover transition-transform duration-700 ease-out-soft group-hover:scale-[1.04] motion-reduce:transform-none"
-                    />
-                    <div
-                      aria-hidden
-                      className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/10 to-transparent"
-                    />
-                    <span className="absolute right-2.5 bottom-2.5 left-2.5 inline-flex items-center gap-1.5 rounded-pill border border-white/15 bg-ink/75 px-2.5 py-1 text-[11px] font-semibold text-on-ink backdrop-blur-md">
-                      <Cpu aria-hidden className="size-3 shrink-0 text-lime" />
-                      <span className="truncate">Raspberry Pi 5</span>
-                    </span>
-                  </Link>
-
-                  <Link
-                    href="/calibration"
-                    className="group relative aspect-[4/3] overflow-hidden rounded-card border border-lime/30 bg-ink-card shadow-2 sm:aspect-auto sm:h-full"
-                  >
-                    <Image
-                      src={IMAGES.labDht11_2.src}
-                      alt={IMAGES.labDht11_2.alt}
-                      fill
-                      sizes="(min-width: 1024px) 16vw, 50vw"
-                      className="object-cover transition-transform duration-700 ease-out-soft group-hover:scale-[1.04] motion-reduce:transform-none"
-                    />
-                    <div
-                      aria-hidden
-                      className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/20 to-transparent"
-                    />
-                    <span className="absolute right-2.5 bottom-2.5 left-2.5 inline-flex items-center justify-between gap-1 rounded-pill bg-lime px-2.5 py-1 text-[11px] font-bold text-on-lime">
-                      <span className="truncate">Live Lab Photos</span>
-                      <ArrowUpRight aria-hidden className="size-3 shrink-0" />
-                    </span>
-                  </Link>
-                </div>
-              </div>
-            </Reveal>
+        <ScrollReveal delay={0.15}>
+          <div className="mt-6 flex flex-wrap items-center gap-3 sm:flex-nowrap">
+            <Link
+              href="/dashboard"
+              className="inline-flex h-11 shrink-0 items-center gap-2 rounded-pill bg-charcoal px-5 text-sm font-semibold whitespace-nowrap text-on-charcoal transition-transform hover:scale-[1.02] active:scale-[0.98] dark:bg-paper-ink dark:text-paper"
+            >
+              Explore Live Dashboard
+              <ArrowRight aria-hidden className="size-4" />
+            </Link>
+            <Link
+              href="/models"
+              className="inline-flex h-11 shrink-0 items-center rounded-pill border border-paper-line-strong bg-paper-card px-5 text-sm font-semibold whitespace-nowrap text-paper-ink transition-colors hover:bg-paper-alt"
+            >
+              28-Cell Model Explorer
+            </Link>
+            <Link
+              href="/calibration"
+              className="inline-flex h-11 shrink-0 items-center rounded-pill border border-paper-line-strong px-5 text-sm font-medium whitespace-nowrap text-paper-muted transition-colors hover:bg-paper-alt hover:text-paper-ink"
+            >
+              Calibration Lab
+            </Link>
           </div>
+        </ScrollReveal>
+      </div>
 
-          {/* Compact Verified KPI Strip (4 crisp cards, verified numbers only) */}
-          <Reveal delay={0.18}>
-            <div className="mt-8 border-t border-on-ink/10 pt-6">
-              <p className="mb-3 text-[11px] font-semibold tracking-wider text-on-ink-muted uppercase">
-                Verified Engineering Metrics · IEEE-Format Preprint (2026)
-              </p>
-              <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                {HERO_KPIS.map((kpi) => {
-                  const [primaryVal, ...restVal] = kpi.value.split(" ± ");
-                  const uncertaintySuffix = restVal.length > 0 ? `± ${restVal.join(" ± ")}` : null;
-                  return (
-                    <li key={kpi.label} className="min-w-0">
-                      <Link
-                        href={kpi.href}
-                        className={cn(
-                          "group flex h-full min-w-0 flex-col justify-between overflow-hidden rounded-inner p-4 transition-transform duration-200 hover:-translate-y-0.5",
-                          kpi.accent === "lime"
-                            ? "bg-lime text-on-lime"
-                            : "bg-ink-muted/85 text-on-ink backdrop-blur hover:bg-ink-muted",
-                        )}
-                      >
-                        <div className="flex items-start justify-between gap-2">
-                          <span className="flex min-w-0 flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
-                            <span className="num text-2xl leading-none font-bold tracking-tight xl:text-[1.65rem]">
-                              {primaryVal}
-                            </span>
-                            {uncertaintySuffix && (
-                              <span
-                                className={cn(
-                                  "num text-xs font-semibold whitespace-nowrap sm:text-sm",
-                                  kpi.accent === "lime" ? "text-on-lime/80" : "text-on-ink-muted",
-                                )}
-                              >
-                                {uncertaintySuffix}
-                              </span>
-                            )}
-                          </span>
-                          <ArrowUpRight
-                            aria-hidden
-                            className={cn(
-                              "size-4 shrink-0 opacity-60 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100",
-                              kpi.accent === "lime" ? "text-on-lime" : "text-lime",
-                            )}
-                          />
-                        </div>
-                        <div className="mt-3">
-                          <p className="text-sm leading-snug font-semibold">{kpi.label}</p>
-                          <p
-                            className={cn(
-                              "mt-0.5 text-xs",
-                              kpi.accent === "lime" ? "text-on-lime/75" : "text-on-ink-muted",
-                            )}
-                          >
-                            {kpi.sublabel}
-                          </p>
-                        </div>
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
+      {/* Harmonious 4-Photo Full-Color Hardware Gallery Strip */}
+      <div className="mt-9 grid grid-cols-2 items-end gap-4 lg:grid-cols-12">
+        <ImageReveal delay={0.08} className="col-span-2 lg:col-span-5">
+          <div className="group overflow-hidden rounded-2xl bg-paper-card p-2 shadow-editorial ring-1 ring-paper-line transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_20px_40px_-16px_rgb(20_20_18/0.18)] hover:ring-paper-line-strong dark:hover:shadow-[0_20px_40px_-16px_rgb(0_0_0/0.65)]">
+            <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl bg-paper-alt">
+              <Image
+                src="/images/v4/bench-station-color.webp"
+                alt="Full-color Raspberry Pi 5 battery predictive maintenance bench station with INA219, DS18B20, and DHT11 sensors"
+                fill
+                priority
+                quality={85}
+                sizes="(max-width: 1024px) 100vw, 520px"
+                className="rounded-2xl object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+              />
             </div>
-          </Reveal>
-        </div>
+            <p className="mt-2 px-1.5 text-xs font-medium text-paper-muted">
+              Benchtop Monitoring Station
+            </p>
+          </div>
+        </ImageReveal>
+
+        {STUDIO_GALLERY.map((item, idx) => (
+          <ImageReveal key={item.label} delay={0.13 + idx * 0.05} className={item.colClass}>
+            <div className="group overflow-hidden rounded-2xl bg-paper-card p-2 shadow-editorial ring-1 ring-paper-line transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_20px_40px_-16px_rgb(20_20_18/0.18)] hover:ring-paper-line-strong dark:hover:shadow-[0_20px_40px_-16px_rgb(0_0_0/0.65)]">
+              <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-white ring-1 ring-black/[0.04]">
+                <Image
+                  src={item.src}
+                  alt={item.alt}
+                  fill
+                  quality={85}
+                  sizes={item.sizes}
+                  className={item.imgClass}
+                />
+              </div>
+              <p className="mt-2 truncate px-1.5 text-xs font-medium text-paper-muted">
+                {item.label}
+              </p>
+            </div>
+          </ImageReveal>
+        ))}
+      </div>
+
+      {/* 3 Core Question Links */}
+      <div className="mt-10 border-t border-paper-line pt-8">
+        <ul className="grid grid-cols-1 gap-4 md:grid-cols-3">
+          {CORE_QUESTIONS.map((item, idx) => {
+            const Icon = item.icon;
+            return (
+              <ScrollReveal
+                key={item.question}
+                as="li"
+                delay={0.12 + idx * 0.05}
+                className="min-w-0"
+              >
+                <Link
+                  href={item.href}
+                  className="group flex h-full min-w-0 items-start gap-4 rounded-2xl bg-paper-card p-5 shadow-editorial ring-1 ring-paper-line transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_20px_40px_-16px_rgb(20_20_18/0.18)] hover:ring-paper-line-strong dark:hover:shadow-[0_20px_40px_-16px_rgb(0_0_0/0.65)]"
+                >
+                  <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-olive-soft text-olive transition-transform duration-300 group-hover:scale-105">
+                    <Icon aria-hidden className="size-5" strokeWidth={1.75} />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-xs font-medium text-paper-muted">{item.question}</p>
+                    <p className="mt-1 text-base leading-snug font-semibold text-paper-ink group-hover:text-olive">
+                      {item.answer}
+                    </p>
+                  </div>
+                </Link>
+              </ScrollReveal>
+            );
+          })}
+        </ul>
       </div>
     </section>
   );

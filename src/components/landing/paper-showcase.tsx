@@ -166,24 +166,24 @@ export function PaperShowcase() {
     <section
       id="paper"
       aria-labelledby="paper-showcase-title"
-      className="mx-auto w-full max-w-[1440px] scroll-mt-24 px-gutter"
+      className="mx-auto w-full max-w-7xl scroll-mt-16 px-gutter"
     >
       <Reveal>
-        <div className="relative overflow-hidden rounded-shell border border-line-strong bg-surface shadow-2">
+        <div className="relative overflow-hidden rounded-3xl border border-paper-line bg-paper-card shadow-editorial">
           <div className="grid grid-cols-1 lg:grid-cols-12">
             {/* Left Column: Publication Details, 4 Metric Pills & Actions */}
             <div className="flex flex-col justify-between p-6 sm:p-8 lg:col-span-7 lg:p-10">
               <div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center gap-2 rounded-pill bg-ink px-3.5 py-1.5 text-xs font-semibold text-on-ink">
-                    <Sparkles aria-hidden className="size-3.5 text-lime" strokeWidth={1.8} />
+                  <span className="inline-flex items-center gap-2 rounded-pill bg-charcoal px-3.5 py-1.5 text-xs font-semibold text-on-charcoal">
+                    <Sparkles aria-hidden className="size-3.5 text-olive-mid" strokeWidth={1.8} />
                     IEEE-Format Preprint · ResearchGate DOI
                   </span>
                   <a
                     href={PAPER_DOI_URL}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="num inline-flex items-center gap-1.5 rounded-pill border border-line-strong bg-surface-muted px-3 py-1 text-xs font-medium text-fg-muted transition-colors hover:border-fg/30 hover:text-fg"
+                    className="num inline-flex items-center gap-1.5 rounded-pill border border-paper-line bg-paper-alt px-3 py-1 text-xs font-medium text-paper-muted transition-colors hover:border-paper-line-strong hover:text-paper-ink"
                   >
                     DOI: {PAPER_DOI}
                     <ExternalLink aria-hidden className="size-3" />
@@ -192,13 +192,13 @@ export function PaperShowcase() {
 
                 <h2
                   id="paper-showcase-title"
-                  className="mt-5 text-2xl leading-[1.14] font-medium text-balance text-fg sm:text-3xl"
+                  className="mt-5 font-serif text-2xl leading-[1.18] font-normal text-balance text-paper-ink sm:text-3xl"
                 >
                   {PAPER_TITLE}
                 </h2>
 
-                <p className="mt-3 max-w-prose text-sm leading-relaxed text-fg-muted">
-                  <strong className="font-semibold text-fg">
+                <p className="mt-3 max-w-prose text-sm leading-relaxed text-paper-muted">
+                  <strong className="font-semibold text-paper-ink">
                     Amr Mousa Abdel-Haii, Radwan Yahia Mohamed, Abdalrhman Mohamed Adel
                   </strong>{" "}
                   — {TEAM_AFFILIATION}
@@ -212,13 +212,17 @@ export function PaperShowcase() {
                   {HIGHLIGHTS.map((item) => (
                     <li
                       key={item.label}
-                      className="flex flex-col justify-between rounded-inner border border-line bg-surface-muted/75 px-4 py-3"
+                      className="flex flex-col justify-between rounded-xl border border-paper-line bg-paper-alt/80 px-4 py-3"
                     >
-                      <span className="num text-sm font-bold tracking-tight text-fg sm:text-[0.95rem]">
+                      <span className="num text-sm font-bold tracking-tight text-paper-ink sm:text-[0.95rem]">
                         {item.value}
                       </span>
-                      <span className="mt-1 text-xs font-semibold text-fg-muted">{item.label}</span>
-                      <span className="num mt-0.5 text-[11px] text-fg-subtle">{item.detail}</span>
+                      <span className="mt-1 text-xs font-semibold text-paper-muted">
+                        {item.label}
+                      </span>
+                      <span className="num mt-0.5 text-[11px] text-paper-subtle">
+                        {item.detail}
+                      </span>
                     </li>
                   ))}
                 </ul>
@@ -231,9 +235,9 @@ export function PaperShowcase() {
                     href={PAPER_PDF_PATH}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex h-11 items-center gap-2 rounded-pill bg-ink px-5 text-sm font-semibold text-on-ink transition-transform hover:scale-[1.02] active:scale-[0.98]"
+                    className="inline-flex h-11 items-center gap-2 rounded-pill bg-charcoal px-5 text-sm font-semibold text-on-charcoal transition-transform hover:scale-[1.02] active:scale-[0.98] dark:bg-paper-ink dark:text-paper"
                   >
-                    <FileText aria-hidden className="size-4 text-lime" strokeWidth={1.8} />
+                    <FileText aria-hidden className="size-4 text-olive-mid" strokeWidth={1.8} />
                     Read Paper (PDF)
                   </a>
                   <a
@@ -241,7 +245,7 @@ export function PaperShowcase() {
                     download="calibration-audited-edge-battery-diagnostics.pdf"
                     aria-label="Download research paper PDF"
                     title="Download PDF (4.0 MB)"
-                    className="inline-flex size-11 items-center justify-center rounded-full border border-line-strong bg-surface-muted text-fg transition-colors hover:bg-lime hover:text-on-lime"
+                    className="inline-flex size-11 items-center justify-center rounded-full border border-paper-line-strong bg-paper-alt text-paper-ink transition-colors hover:bg-olive-soft hover:text-olive"
                   >
                     <Download aria-hidden className="size-4" strokeWidth={1.8} />
                   </a>
@@ -251,10 +255,14 @@ export function PaperShowcase() {
                   href={PAPER_DOI_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex h-11 items-center gap-2 rounded-pill border border-line-strong bg-surface px-5 text-sm font-semibold text-fg transition-colors hover:bg-surface-muted"
+                  className="inline-flex h-11 items-center gap-2 rounded-pill border border-paper-line-strong bg-paper-card px-5 text-sm font-semibold text-paper-ink transition-colors hover:bg-paper-alt"
                 >
                   View on ResearchGate (DOI)
-                  <ExternalLink aria-hidden className="size-4 text-fg-muted" strokeWidth={1.75} />
+                  <ExternalLink
+                    aria-hidden
+                    className="size-4 text-paper-muted"
+                    strokeWidth={1.75}
+                  />
                 </a>
 
                 <button
@@ -265,8 +273,8 @@ export function PaperShowcase() {
                   className={cn(
                     "inline-flex h-11 items-center gap-2 rounded-pill px-5 text-sm font-semibold transition-colors",
                     citeOpen
-                      ? "bg-lime text-on-lime"
-                      : "bg-surface-muted text-fg hover:bg-surface-sunken",
+                      ? "bg-olive-soft text-olive"
+                      : "bg-paper-alt text-paper-ink hover:bg-paper-line",
                   )}
                 >
                   <Quote aria-hidden className="size-4" strokeWidth={1.8} />
@@ -354,16 +362,16 @@ export function PaperShowcase() {
               aria-label="Interactive manuscript page flipper"
               tabIndex={0}
               onKeyDown={handleFlipperKeyDown}
-              className="flex flex-col justify-between gap-4 border-t border-line bg-surface-muted/75 p-5 focus-visible:outline-none sm:p-6 lg:col-span-5 lg:border-t-0 lg:border-l"
+              className="flex flex-col justify-between gap-4 border-t border-paper-line bg-paper-alt/70 p-5 focus-visible:outline-none sm:p-6 lg:col-span-5 lg:border-t-0 lg:border-l"
             >
               {/* Flipper Header */}
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-2 text-xs font-semibold tracking-wide text-fg uppercase">
-                  <BookOpen aria-hidden className="size-4 text-indigo" strokeWidth={1.8} />
+                <span className="inline-flex items-center gap-2 text-xs font-semibold tracking-wide text-paper-ink uppercase">
+                  <BookOpen aria-hidden className="size-4 text-olive" strokeWidth={1.8} />
                   Browse Manuscript
                 </span>
                 <div className="flex items-center gap-1.5">
-                  <span className="num rounded-pill bg-surface px-3 py-1 text-xs font-semibold text-fg shadow-1">
+                  <span className="num rounded-pill bg-paper-card px-3 py-1 text-xs font-semibold text-paper-ink ring-1 ring-paper-line">
                     Page {page} / {TOTAL_PAGES}
                   </span>
                   <button
@@ -371,7 +379,7 @@ export function PaperShowcase() {
                     onClick={() => setZoomOpen(true)}
                     aria-label="Expand manuscript page"
                     title="Expand / Zoom Page"
-                    className="inline-flex h-10 items-center gap-1 rounded-pill border border-line-strong bg-surface px-3 text-xs font-semibold text-fg transition-colors hover:bg-ink hover:text-on-ink sm:h-8 sm:px-2.5"
+                    className="inline-flex h-10 items-center gap-1 rounded-pill border border-paper-line-strong bg-paper-card px-3 text-xs font-semibold text-paper-ink transition-colors hover:bg-charcoal hover:text-on-charcoal sm:h-8 sm:px-2.5"
                   >
                     <Maximize2 aria-hidden className="size-3.5 sm:size-3" />
                     <span>Zoom</span>
@@ -391,7 +399,7 @@ export function PaperShowcase() {
                   onClick={prevPage}
                   disabled={page <= 1}
                   aria-label="Previous page"
-                  className="absolute -left-2 z-20 grid size-10 place-items-center rounded-full border border-line-strong bg-surface/95 text-fg shadow-1 backdrop-blur transition-all hover:scale-105 hover:bg-ink hover:text-lime disabled:pointer-events-none disabled:opacity-30 sm:-left-3"
+                  className="absolute -left-2 z-20 grid size-10 place-items-center rounded-full border border-paper-line-strong bg-paper-card/95 text-paper-ink shadow-editorial backdrop-blur transition-all hover:scale-105 hover:bg-charcoal hover:text-on-charcoal disabled:pointer-events-none disabled:opacity-30 sm:-left-3"
                 >
                   <ChevronLeft aria-hidden className="size-4" strokeWidth={2.2} />
                 </button>
@@ -401,7 +409,7 @@ export function PaperShowcase() {
                   type="button"
                   onClick={() => setZoomOpen(true)}
                   aria-label={`Zoom page ${page} of ${TOTAL_PAGES}`}
-                  className="group relative aspect-[860/1112] w-full overflow-hidden rounded-inner border border-line-strong bg-white shadow-[0_12px_32px_-12px_rgb(20_20_20/0.22),0_2px_6px_rgb(20_20_20/0.06)] transition-transform duration-200 hover:scale-[1.008]"
+                  className="group relative aspect-[860/1112] w-full overflow-hidden rounded-xl border border-paper-line bg-white shadow-editorial transition-transform duration-200 hover:scale-[1.008]"
                 >
                   <AnimatePresence mode="wait" initial={false}>
                     <motion.img
@@ -418,8 +426,8 @@ export function PaperShowcase() {
                       draggable={false}
                     />
                   </AnimatePresence>
-                  <span className="pointer-events-none absolute right-2.5 bottom-2.5 inline-flex items-center gap-1 rounded-pill bg-ink/80 px-2.5 py-1 text-[10px] font-semibold text-on-ink opacity-0 backdrop-blur transition-opacity group-hover:opacity-100">
-                    <Maximize2 aria-hidden className="size-3 text-lime" />
+                  <span className="pointer-events-none absolute right-2.5 bottom-2.5 inline-flex items-center gap-1 rounded-pill bg-charcoal/85 px-2.5 py-1 text-[10px] font-semibold text-on-charcoal opacity-0 backdrop-blur transition-opacity group-hover:opacity-100">
+                    <Maximize2 aria-hidden className="size-3 text-olive-mid" />
                     Click to zoom
                   </span>
                 </button>
@@ -430,7 +438,7 @@ export function PaperShowcase() {
                   onClick={nextPage}
                   disabled={page >= TOTAL_PAGES}
                   aria-label="Next page"
-                  className="absolute -right-2 z-20 grid size-10 place-items-center rounded-full border border-line-strong bg-surface/95 text-fg shadow-1 backdrop-blur transition-all hover:scale-105 hover:bg-ink hover:text-lime disabled:pointer-events-none disabled:opacity-30 sm:-right-3"
+                  className="absolute -right-2 z-20 grid size-10 place-items-center rounded-full border border-paper-line-strong bg-paper-card/95 text-paper-ink shadow-editorial backdrop-blur transition-all hover:scale-105 hover:bg-charcoal hover:text-on-charcoal disabled:pointer-events-none disabled:opacity-30 sm:-right-3"
                 >
                   <ChevronRight aria-hidden className="size-4" strokeWidth={2.2} />
                 </button>
@@ -439,13 +447,15 @@ export function PaperShowcase() {
               {/* Progress Bar + Quick-Jump Section Pills */}
               <div className="flex flex-col gap-3">
                 <div className="flex items-center gap-2.5">
-                  <div className="h-1.5 flex-1 overflow-hidden rounded-pill bg-surface-sunken">
+                  <div className="h-1.5 flex-1 overflow-hidden rounded-pill bg-paper-line">
                     <div
-                      className="h-full rounded-pill bg-ink transition-all duration-300 dark:bg-lime"
+                      className="h-full rounded-pill bg-olive transition-all duration-300"
                       style={{ width: `${progressPct}%` }}
                     />
                   </div>
-                  <span className="num text-[11px] font-medium text-fg-muted">← / → or swipe</span>
+                  <span className="num text-[11px] font-medium text-paper-muted">
+                    ← / → or swipe
+                  </span>
                 </div>
 
                 <div className="flex flex-wrap gap-1.5">
@@ -459,8 +469,8 @@ export function PaperShowcase() {
                         className={cn(
                           "num min-h-10 rounded-pill px-3 py-2 text-[11px] font-semibold transition-colors sm:min-h-8 sm:px-2.5 sm:py-1",
                           active
-                            ? "bg-ink text-lime shadow-1"
-                            : "border border-line bg-surface text-fg-muted hover:border-line-strong hover:text-fg",
+                            ? "bg-charcoal text-on-charcoal dark:bg-olive-soft dark:text-olive"
+                            : "border border-paper-line bg-paper-card text-paper-muted hover:border-paper-line-strong hover:text-paper-ink",
                         )}
                       >
                         {item.label}

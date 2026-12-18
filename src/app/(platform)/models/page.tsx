@@ -13,8 +13,9 @@ export default function ModelsPage() {
   return (
     <>
       <PageHeader
-        title="Model Evaluation & Benchmarks"
-        subtitle="Verified pre-registered benchmarks for Track 2 (Samsung 25R 28-cell LOCO, NASA LOBO SOH & cross-lab LODO), Track 1 (Fault v1 → v4 across 24,988 twins), MATLAB-to-NumPy parity, and pending Pi 5 runtime metrics."
+        eyebrow="Models and results"
+        title="Which Models Won, and Why"
+        subtitle="Try the models on cells they never saw, see how we chose them, and how fast they run on the Pi."
       />
       <ModelsView />
     </>

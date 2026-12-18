@@ -10,12 +10,14 @@ export function Topbar() {
     <div className="flex items-center gap-3">
       <Brand tone="light" className="md:hidden" />
       <div className="hidden min-w-0 items-center gap-3 md:flex">
-        <span className="grid size-11 shrink-0 place-items-center rounded-full bg-surface shadow-1">
+        <span className="grid size-11 shrink-0 place-items-center rounded-full border border-paper-line bg-paper-card text-paper-ink">
           <Cpu aria-hidden className="size-5" strokeWidth={1.5} />
         </span>
         <span className="flex min-w-0 flex-col leading-tight">
-          <span className="truncate text-sm font-semibold">Single-Cell 18650 Edge Station</span>
-          <span className="num truncate text-xs text-fg-muted">
+          <span className="truncate text-sm font-semibold text-paper-ink">
+            Single-Cell 18650 Edge Station
+          </span>
+          <span className="num truncate text-xs text-paper-muted">
             Raspberry Pi 5 · {DEFAULT_DEVICE_ID}
           </span>
         </span>
@@ -24,13 +26,12 @@ export function Topbar() {
       <div className="ml-auto flex items-center gap-2">
         <span
           className={cn(
-            "inline-flex h-11 items-center gap-2 rounded-pill px-4 text-sm font-medium shadow-1",
-            USE_MOCK_DATA ? "bg-indigo-soft text-fg" : "bg-surface text-fg",
+            "inline-flex h-11 items-center gap-2 rounded-pill border border-paper-line bg-paper-card px-4 text-sm font-medium text-paper-ink",
           )}
         >
           <span
             aria-hidden
-            className={cn("size-2 rounded-full", USE_MOCK_DATA ? "bg-indigo" : "bg-ok")}
+            className={cn("size-2 rounded-full", USE_MOCK_DATA ? "bg-amber-muted" : "bg-olive")}
           />
           <span className="hidden sm:inline">
             {USE_MOCK_DATA ? "Replay · Edge Rig Ready (3/3)" : "Live · Appwrite"}
