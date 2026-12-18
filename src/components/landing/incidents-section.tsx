@@ -157,40 +157,42 @@ export function IncidentsSection() {
             </ScrollReveal>
           </div>
 
-          <div className="min-w-0 space-y-5 lg:col-span-7">
-            <ImageReveal delay={0.06}>
-              <div className="group rounded-2xl bg-paper-card p-2.5 shadow-editorial ring-1 ring-paper-line">
-                <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl bg-paper-alt">
-                  <Image
-                    src="/images/v4/incident-moss-landing-1.webp"
-                    alt="Wide night shoreline view of orange flames and towering smoke plume from the January 2025 Moss Landing 300 MW battery fire"
-                    fill
-                    quality={85}
-                    sizes="(max-width: 1024px) 100vw, 720px"
-                    className="rounded-2xl object-cover transition-transform duration-500 group-hover:scale-[1.02]"
-                  />
+          <div className="min-w-0 lg:col-span-7">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <ImageReveal delay={0.06}>
+                <div className="group overflow-hidden rounded-2xl bg-paper-card p-2 shadow-editorial ring-1 ring-paper-line">
+                  <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-paper-alt">
+                    <Image
+                      src="/images/v4/incident-moss-landing-1.webp"
+                      alt="Wide night shoreline view of orange flames and towering smoke plume from the January 2025 Moss Landing 300 MW battery fire"
+                      fill
+                      quality={85}
+                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 360px"
+                      className="rounded-2xl object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+                    />
+                  </div>
                 </div>
-              </div>
-            </ImageReveal>
+              </ImageReveal>
 
-            <ImageReveal delay={0.16} className="sm:ml-10 lg:ml-14">
-              <div className="group rounded-2xl bg-paper-card p-2.5 shadow-editorial ring-1 ring-paper-line">
-                <div className="relative aspect-[16/9] w-full overflow-hidden rounded-2xl bg-paper-alt">
-                  <Image
-                    src="/images/v4/incident-moss-landing-2.webp"
-                    alt="Elevated night view of the burning Moss Landing grid battery storage plant beside twin power plant stacks"
-                    fill
-                    quality={85}
-                    sizes="(max-width: 1024px) 100vw, 640px"
-                    className="rounded-2xl object-cover transition-transform duration-500 group-hover:scale-[1.02]"
-                  />
+              <ImageReveal delay={0.12}>
+                <div className="group overflow-hidden rounded-2xl bg-paper-card p-2 shadow-editorial ring-1 ring-paper-line">
+                  <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-paper-alt">
+                    <Image
+                      src="/images/v4/incident-moss-landing-2.webp"
+                      alt="Elevated night view of the burning Moss Landing grid battery storage plant beside twin power plant stacks"
+                      fill
+                      quality={85}
+                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 360px"
+                      className="rounded-2xl object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+                    />
+                  </div>
                 </div>
-                <p className="mt-2 px-1.5 text-xs text-paper-subtle">
-                  Night shoreline &amp; elevated facility views of the January 2025 Vistra 300 MW
-                  battery storage fire.
-                </p>
-              </div>
-            </ImageReveal>
+              </ImageReveal>
+            </div>
+            <p className="mt-3 text-xs text-paper-subtle">
+              Night shoreline smoke plume and elevated facility view of the January 2025 Vistra 300
+              MW battery storage fire.
+            </p>
           </div>
         </div>
       </section>
