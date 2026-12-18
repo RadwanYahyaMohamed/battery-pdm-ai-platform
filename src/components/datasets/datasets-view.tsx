@@ -1,291 +1,353 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { ArrowUpRight, ClipboardList, Database } from "lucide-react";
-import { IMAGES, type SiteImage } from "@/lib/images";
-import { ACCURACY_REQUIREMENT, RESPONSE_TIME_TARGET_S } from "@/lib/config";
+import { motion, useInView, useReducedMotion } from "motion/react";
+import { ArrowUpRight } from "lucide-react";
+import { IMAGES } from "@/lib/images";
 import { REFERENCES } from "@/data/project";
-import { Panel } from "@/components/dashboard/panel";
-import { StatusPill, type PillTone } from "@/components/dashboard/status-pill";
-import { EvidenceBadge, type EvidenceKind } from "@/components/dashboard/evidence-badge";
+import { cn } from "@/lib/utils";
+import { AnimatedCounter, ImageReveal, ScrollReveal } from "@/components/landing/scroll-motion";
+import { BigStat, Chapter, Disclosure } from "@/components/shared/chapter";
+import { PageScrollProgress } from "@/components/shared/page-motion";
 import { ValidationRigor } from "@/components/shared/validation-rigor";
 
-interface DatasetInfo {
-  name: string;
-  track: "RUL" | "Fault" | "Calibration";
-  image: SiteImage;
-  source: { label: string; href?: string };
-  description: string;
-  variables: string[];
-  size: string;
-  use: string;
-  status: { kind: EvidenceKind; label: string };
-}
-
-const TRACK_TONE: Record<DatasetInfo["track"], PillTone> = {
-  RUL: "info",
-  Fault: "warn",
-  Calibration: "neutral",
-};
+const EASE = [0.22, 1, 0.36, 1] as const;
 
 const refUrl = (n: number) => REFERENCES.find((r) => r.n === n)?.url;
 
-const DATASETS: DatasetInfo[] = [
-  {
-    name: "Samsung INR18650-25R Dataset 3 (Jeong 2025)",
-    track: "RUL",
-    image: IMAGES.curatedSamsung25r,
-    source: { label: "Mendeley Data · DOI 10.17632/npjy7vdgky.1", href: refUrl(2) },
-    description:
-      "28 Samsung SDI INR18650-25R cells (2.5 Ah, 25 °C chamber, CC-CV mixed protocols, 1C discharge). Basis of our matched-cohort LOCO proof (1,849 rows) and Fault v1–v4 cohort.",
-    variables: ["28 cells", "1,849 LOCO rows", "Voltage / Current / Capacity", "EFC"],
-    size: "28 cells · CC BY 4.0",
-    use: "Matched-cohort RUL (5-seed ANN 21.91 ± 0.83 / 23.08 single-run vs. 90.31 BASE, 28/28, p = 7.45×10⁻⁹, EOL 8.16% → 3.68%)",
-    status: { kind: "offline", label: "Verified Offline · LOCO Passed" },
-  },
-  {
-    name: "NASA PCoE Li-ion Battery Aging Dataset",
-    track: "RUL",
-    image: IMAGES.curatedSolarBess,
-    source: { label: "NASA Prognostics Data Repository", href: refUrl(1) },
-    description:
-      "All 34 cells inspected; 5 cells at 24 °C / 2 A CC discharge (B0005, B0006, B0007, B0018, B0036) used to validate unseen-cell SOH transfer (0.50 pp RF) and TREND-W own-trend RUL.",
-    variables: ["B0005–B0018", "B0036", "TREND-W −65.9%", "1,387/1,387 parity"],
-    size: "5 of 34 cells used",
-    use: "SOH transfer proof, TREND-W validation (46.27 → 15.76 EFC, −65.9%), offline replay",
-    status: { kind: "offline", label: "Verified Offline · Replay Active" },
-  },
-  {
-    name: "Multi-Lab LODO Aging Pool (XJTU · Tongji/KIT · RWTH)",
-    track: "RUL",
-    image: IMAGES.curatedBatteryCabinets,
-    source: { label: "Zenodo / RWTH ISEA Public Repositories", href: refUrl(3) },
-    description:
-      "146 cross-lab 18650 cells pooled across XJTU (55 cells), Tongji/KIT, RWTH ISEA (48 cells), and NASA Randomized Usage to audit cross-lab transferability and Scenario A shuffle controls.",
-    variables: ["146 pool cells", "RF collapse 151.8 EFC", "Shuffle 0.844 < 1.10"],
-    size: "146 cells across 4 labs",
-    use: "Proved cross-lab ML RUL collapses (151.8 vs. 73.2 EFC), justifying deployed TREND-W",
-    status: { kind: "offline", label: "Verified Offline · LODO Audit" },
-  },
-  {
-    name: "Fault Diagnosis v1–v4 Cohorts & E-CUI Emulated Short",
-    track: "Fault",
-    image: IMAGES.curatedDatacenterHall,
-    source: { label: "SAM 25R · CAT NCR · ARTS 30Q + Cui et al. (2023)", href: refUrl(6) },
-    description:
-      "Held-out fault twins across SAM 25R (99.3% 2-class), ARTS 30Q (89.7% 3-class), and CAT NCR (85.1% 3-class), plus Cui et al. (70 NCM cells, 10–1000 Ω) soft-short study (92.9–98.0% at 10–100 Ω, credible < 200 Ω).",
-    variables: ["99.3% / 89.7% / 85.1%", "0.302–0.913 ms", "FA 6.9–27.8%", "E-CUI < 200 Ω"],
-    size: "40 cells + 70 E-CUI cells",
-    use: "Stage-0 A1 guards + 1-RC/thermal residuals + CUSUM + RF (≤ 1.42 MB heap on RPi 5)",
-    status: { kind: "partially-evidenced", label: "Pi 5 Profiled · CUSUM Tuning Next" },
-  },
-  {
-    name: "3-Sensor Physical Lab Calibration Suite (22–23 Nov 2026)",
-    track: "Calibration",
-    image: IMAGES.labDs18b20_1,
-    source: { label: "Raspberry Pi 5 (4,678 L.E. BOM) · INA219 + DS18B20 + DHT11" },
-    description:
-      "n = 929 steady readings (1,022 logged): INA219 V −89.3% (28.6 mV) / I −63.1% (1.42 mA), DS18B20 −71.1% (0.175 °C, τ = 38.5 s), DHT11 −79.6% (0.177 °C, 7 gated). GUM U95 = 0.21–0.26 V (TUR < 1), R_up ≈ 1.86 ± 0.36 Ω.",
-    variables: ["n = 929 steady", "63.1–89.3% drop", "U95 0.21–0.26 V", "R_up 1.86 Ω"],
-    size: "929 steady · 1,022 logged",
-    use: "Inline inverse OLS calibration on Raspberry Pi 5 prior to feature extraction",
-    status: { kind: "completed", label: "3 / 3 Sensors Calibrated" },
-  },
-  {
-    name: "Single-Cell 18650 Edge Station Logs (Samsung 25R)",
-    track: "RUL",
-    image: IMAGES.curatedRpi5,
-    source: { label: "Raspberry Pi 5 (4 GB, ARM64) · Appwrite sensor_readings" },
-    description:
-      "4,678 L.E. (≈ US$94) active station (4,898 L.E. w/ 2 spares) streaming calibrated 1 Hz/5 s telemetry into Appwrite Cloud. Next milestone: log ≥ 14 clean Samsung 25R endurance cycles for on-cell CUSUM tuning.",
-    variables: ["INA219 I²C 0x40", "DS18B20 GPIO4", "DHT11 GPIO22", "4 A fuse + interlock"],
-    size: "Live Streaming · Cycling next",
-    use: "Live SOH tracking, refusal-code verification & on-cell CUSUM calibration",
-    status: { kind: "in-progress", label: "Live Telemetry · Cycling Pending" },
-  },
-];
+/** The 11 public datasets from slide 44, with the number of cells each one has. */
+const DATASETS = [
+  { name: "NASA PCoE", cells: "5 cells", n: 5, use: "Life" },
+  { name: "NASA Random Walk", cells: "28 cells", n: 28, use: "Life" },
+  { name: "XJTU", cells: "55 cells", n: 55, use: "Life" },
+  { name: "Tongji / KIT", cells: "66–76 cells", n: 76, use: "Life" },
+  { name: "RWTH Aachen", cells: "48 cells", n: 48, use: "Life" },
+  { name: "Samsung 25R", cells: "28 cells", n: 28, use: "Life + faults" },
+  { name: "ARTS Samsung 30Q", cells: "6 cells", n: 6, use: "Faults" },
+  { name: "Catenaro NCR18650B", cells: "6 cells", n: 6, use: "Faults" },
+  { name: "Cui et al. NCM811", cells: "49 cells", n: 49, use: "Soft shorts" },
+  { name: "LG HG2 · PTB safety", cells: "replay + safety", n: 0, use: "Replay" },
+] as const;
 
-const PROTOCOL: {
-  criterion: string;
-  metric: string;
-  target: string;
-  track: "Fault" | "RUL" | "Both";
-}[] = [
+const HARD_RULES = [
   {
-    criterion: "Zero row-level leakage",
-    metric:
-      "Strict leave-one-cell-out (LOCO/LOBO) and leave-one-dataset-out (LODO) splits; test cells never enter training",
-    target: "Enforced",
-    track: "Both",
+    title: "Test cells are never seen in training",
+    line: "We hold out a whole battery (or a whole lab), never random rows of one battery.",
   },
   {
-    criterion: "Pre-registered baselines & controls",
-    metric:
-      "Every model benchmarked against linear BASE & TREND-W plus label-shuffle controls (74-cell run rejected at 0.844 < 1.10)",
-    target: "Enforced",
-    track: "RUL",
+    title: "Copies stay with their battery",
+    line: "All 24,988 fault versions of a cell stay in that cell's group.",
   },
   {
-    criterion: "RUL error & safety bias",
-    metric:
-      "MAE, R², bias, median EOL error (8.16% → 3.68%), exact Wilcoxon p = 7.45×10⁻⁹, and explicit refusal codes",
-    target: "21.91 ± 0.83 EFC",
-    track: "RUL",
+    title: "Settings learned on training data only",
+    line: "Scaling, thresholds and tuning never touch the test cell.",
   },
   {
-    criterion: "Forbidden-feature hygiene",
-    metric:
-      "Cycle index, elapsed EFC, raw capacity, absolute ambient T, impedance excluded; coulomb-counted h = Q/Q_ref permitted",
-    target: "Enforced",
-    track: "RUL",
+    title: "Tests designed to fail, written first",
+    line: "Shuffle the answers and test on a new lab. If the model still looks good, it is cheating.",
+  },
+] as const;
+
+const LIFE_METRICS = [
+  { name: "MAE", line: "Average size of the error, in cycles. Lower is better." },
+  { name: "RMSE", line: "Like MAE, but big misses count extra." },
+  {
+    name: "Bias",
+    line: "Positive = predicts too much life = late warning. The dangerous side.",
+  },
+  { name: "R²", line: "How much of the real pattern the model explains. 1.00 is perfect." },
+  { name: "p-value", line: "Chance that our win is just luck. Ours: 7.45 × 10⁻⁹." },
+  { name: "EOL error", line: "How far off the predicted end-of-life date is, in %." },
+] as const;
+
+const FAULT_METRICS = [
+  { name: "Detection", line: "Of all real faults, how many raised an alarm." },
+  { name: "False alarms", line: "Of all healthy runs, how many raised an alarm anyway." },
+  {
+    name: "Balanced accuracy",
+    line: "Average accuracy per fault type, so rare faults count as much as common ones.",
+  },
+  { name: "Macro-F1", line: "Balances missed faults and wrong names, per class." },
+  { name: "Confusion matrix", line: "A table of true fault vs. what the model called it." },
+  { name: "Latency", line: "Time to process one reading on the Pi." },
+] as const;
+
+const SOURCES = [
+  {
+    name: "Samsung INR18650-25R (Jeong 2025)",
+    line: "28 cells, same lab, same usage. Our main life-prediction test.",
+    image: IMAGES.curatedSamsung25r,
+    href: refUrl(2),
+    contain: true,
   },
   {
-    criterion: "Fault isolation & false-alarm ceiling",
-    metric:
-      "Stage-0 clean alarm rate, detection rate, isolation balanced accuracy (0.851–0.993), and ≤ 5% false-alarm ceiling",
-    target: `≥ ${ACCURACY_REQUIREMENT * 100}% / ≤ 5% FA`,
-    track: "Fault",
+    name: "NASA PCoE battery ageing",
+    line: "All 34 cells checked; 5 match our test conditions.",
+    image: { src: "/images/v4/nasa-ames-testbed.webp", alt: "NASA Ames battery test bed" },
+    href: refUrl(1),
+    contain: false,
   },
   {
-    criterion: "Cross-ISA MATLAB-to-ARM64 parity",
-    metric:
-      "Exact numerical verification across 1,387/1,387 records between MATLAB reference and Raspberry Pi 5 NumPy runtime",
-    target: "1.14×10⁻¹² EFC",
-    track: "Both",
+    name: "Cross-lab pool (XJTU, Tongji/KIT, RWTH, NASA RW)",
+    line: "146 cells from four labs, used to test whether learning transfers.",
+    image: IMAGES.curatedBatteryCabinets,
+    href: refUrl(3),
+    contain: false,
   },
   {
-    criterion: "On-device Raspberry Pi 5 latency & heap",
-    metric:
-      "TREND-W 1.17 ms/discharge (735 B); Fault-ID v4 0.302–0.913 ms/reading, ≤ 1.42 MB heap (30.9 ms worst-case alarm+RF)",
-    target: `Measured (≪ ${RESPONSE_TIME_TARGET_S} s)`,
-    track: "Both",
+    name: "Our own bench station",
+    line: "929 steady calibration readings from our three sensors, logged on the Pi.",
+    image: IMAGES.curatedRpi5,
+    href: undefined,
+    contain: true,
   },
-];
+] as const;
 
 export function DatasetsView() {
   return (
-    <div className="flex flex-col gap-10">
-      <section aria-labelledby="ds" className="flex flex-col gap-5">
-        <h2 id="ds" className="sr-only">
-          Datasets
-        </h2>
-        <ul className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
-          {DATASETS.map((d) => (
-            <li key={d.name}>
-              <article className="group flex h-full flex-col overflow-hidden rounded-card bg-surface shadow-1 transition-shadow duration-200 hover:shadow-2">
-                <div className="relative aspect-[16/10] overflow-hidden bg-surface-muted">
-                  <Image
-                    src={d.image.src}
-                    alt={d.image.alt}
-                    fill
-                    sizes="(min-width: 1280px) 33vw, (min-width: 768px) 50vw, 100vw"
-                    className="object-cover transition-transform duration-500 ease-out-soft group-hover:scale-[1.03] motion-reduce:transform-none"
-                  />
-                  <div className="absolute top-4 left-4 flex gap-2">
-                    <StatusPill tone={TRACK_TONE[d.track]} className="bg-surface text-fg shadow-1">
-                      {d.track} track
-                    </StatusPill>
-                  </div>
-                </div>
-                <div className="flex flex-1 flex-col gap-4 p-card">
-                  <div className="flex flex-col items-start gap-2">
-                    <EvidenceBadge kind={d.status.kind} label={d.status.label} />
-                    <h3 className="text-lg leading-snug font-semibold tracking-tight">{d.name}</h3>
-                  </div>
-                  <p className="text-sm text-fg-muted">{d.description}</p>
-                  <ul className="flex flex-wrap gap-1.5" aria-label="Variables">
-                    {d.variables.map((v) => (
-                      <li key={v} className="num rounded-pill bg-surface-muted px-2.5 py-1 text-xs">
-                        {v}
-                      </li>
-                    ))}
-                  </ul>
-                  <dl className="mt-auto grid gap-2 text-sm">
-                    <Row label="Scale" value={d.size} />
-                    <Row label="Role" value={d.use} />
-                    <Row
-                      label="Source"
-                      value={
-                        d.source.href ? (
-                          <a
-                            href={d.source.href}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="inline-flex items-center gap-1 font-medium underline decoration-line-strong underline-offset-4 hover:decoration-fg"
-                          >
-                            {d.source.label}
-                            <ArrowUpRight aria-hidden className="size-3.5 shrink-0" />
-                            <span className="sr-only">(opens in a new tab)</span>
-                          </a>
-                        ) : (
-                          d.source.label
-                        )
-                      }
-                    />
-                  </dl>
-                </div>
-              </article>
-            </li>
-          ))}
-        </ul>
-      </section>
+    <div className="flex flex-col">
+      <PageScrollProgress />
 
-      <section aria-labelledby="protocol" className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        <div className="flex flex-col justify-between gap-6 rounded-card bg-ink-card p-card text-on-ink shadow-2 lg:col-span-4">
-          <div>
-            <span className="grid size-10 place-items-center rounded-full bg-ink-muted">
-              <ClipboardList aria-hidden className="size-[18px]" strokeWidth={1.5} />
-            </span>
-            <h2 id="protocol" className="mt-5 text-3xl font-bold tracking-tight">
-              Validation Protocol &amp; Controls
-            </h2>
-            <p className="mt-3 text-sm text-on-ink-muted">
-              Track 1 (Fault Diagnosis) and Track 2 (SOH / RUL) maintain completely separate data
-              splits, labels, metrics, and pre-registered acceptance gates.
-            </p>
-          </div>
-          <div className="grid grid-cols-2 gap-2.5">
-            <div className="rounded-inner bg-lime p-4 text-on-lime">
-              <p className="text-xs font-semibold">Cross-ISA Parity</p>
-              <p className="num mt-1 text-lg font-bold">1,387/1,387</p>
-            </div>
-            <div className="rounded-inner bg-ink-muted p-4">
-              <p className="text-xs font-semibold text-on-ink-muted">Pi 5 TREND-W</p>
-              <p className="num mt-1 text-lg font-bold">1.17 ms</p>
-            </div>
-          </div>
+      {/* 1 · The data (slide 44) */}
+      <Chapter
+        kicker="The data"
+        title="11 public datasets, plus our own bench."
+        lead="Every model was tested on batteries it never saw, from labs all over the world."
+        className="border-t-0 pt-10 lg:pt-14"
+      >
+        <div className="grid grid-cols-1 gap-12 xl:grid-cols-12">
+          <DatasetBars className="xl:col-span-7" />
+          <dl className="flex flex-col gap-10 xl:col-span-5">
+            <BigStat
+              value={<AnimatedCounter to={146} />}
+              label="Cells in the cross-lab life pool"
+              tone="olive"
+            />
+            <BigStat
+              value={<AnimatedCounter to={24988} />}
+              label="Fault trajectories for fault diagnosis"
+            />
+            <BigStat value="+1" size="md" label="Our own calibrated bench station" />
+          </dl>
         </div>
-        <Panel title="Pre-Registered Rules" icon={Database} className="lg:col-span-8" menu={false}>
-          <ol className="flex flex-col divide-y divide-line">
-            {PROTOCOL.map((r, i) => (
-              <li key={r.criterion} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3.5">
-                <span className="num grid size-8 shrink-0 place-items-center rounded-full bg-surface-muted text-xs font-bold">
-                  {i + 1}
-                </span>
-                <div className="min-w-0 flex-1 basis-56">
-                  <p className="font-medium">{r.criterion}</p>
-                  <p className="text-sm text-fg-muted">{r.metric}</p>
+        <p className="mt-10 text-sm text-paper-subtle">
+          Our paper, Table IV. The Samsung 25R data set is on IEEE DataPort and Mendeley Data.
+        </p>
+      </Chapter>
+
+      {/* 2 · Four hard rules (slide 45) */}
+      <Chapter tone="alt" kicker="Fair testing" title="No peeking: four hard rules.">
+        <div className="grid grid-cols-1 gap-14 xl:grid-cols-12">
+          <ol className="grid grid-cols-1 gap-x-8 gap-y-10 sm:grid-cols-2 xl:col-span-7">
+            {HARD_RULES.map((r, idx) => (
+              <ScrollReveal key={r.title} as="li" delay={0.08 * idx}>
+                <div className="border-t border-paper-line-strong pt-5">
+                  <span className="num text-sm text-paper-subtle">0{idx + 1}</span>
+                  <h3 className="mt-2 font-serif text-2xl font-normal text-paper-ink">{r.title}</h3>
+                  <p className="mt-2 text-base leading-relaxed text-paper-muted">{r.line}</p>
                 </div>
-                <StatusPill
-                  tone={r.track === "Fault" ? "warn" : r.track === "RUL" ? "info" : "neutral"}
-                >
-                  {r.track}
-                </StatusPill>
-                <span className="num shrink-0 text-right text-xs font-semibold">{r.target}</span>
-              </li>
+              </ScrollReveal>
             ))}
           </ol>
-        </Panel>
-      </section>
+          <div className="xl:col-span-5">
+            <LeaveOneOut />
+          </div>
+        </div>
+        <p className="mt-10 text-sm text-paper-subtle">
+          Our paper, Section V-D. LOBO / LOCO / LODO = leave one battery / cell / dataset out.
+        </p>
+      </Chapter>
 
-      <ValidationRigor contained={false} />
+      {/* 3 · Metrics (slides 46–47) */}
+      <Chapter
+        kicker="How we scored"
+        title="What each number means."
+        lead="An UNKNOWN answer from the fault model is always counted as an error."
+      >
+        <div className="grid grid-cols-1 gap-14 lg:grid-cols-2">
+          <MetricList title="Life prediction" items={LIFE_METRICS} />
+          <MetricList title="Fault diagnosis" items={FAULT_METRICS} />
+        </div>
+        <p className="mt-10 text-sm text-paper-subtle">
+          Our paper, Eqs. (12) and (13). p-value: exact two-sided Wilcoxon signed-rank test across
+          28 paired cells.
+        </p>
+      </Chapter>
+
+      {/* 4 · Where the data comes from */}
+      <Chapter tone="alt" kicker="Sources" title="Where the data comes from.">
+        <ul className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-4">
+          {SOURCES.map((s, idx) => (
+            <ScrollReveal key={s.name} as="li" delay={0.08 * idx}>
+              <figure>
+                <ImageReveal>
+                  <div
+                    className={cn(
+                      "relative aspect-[4/3] overflow-hidden rounded-2xl",
+                      s.contain ? "bg-white ring-1 ring-paper-line" : "",
+                    )}
+                  >
+                    <Image
+                      src={s.image.src}
+                      alt={s.image.alt}
+                      fill
+                      sizes="(min-width: 1280px) 22vw, (min-width: 640px) 45vw, 100vw"
+                      className={cn(
+                        "transition-transform duration-700 ease-out-soft hover:scale-[1.03] motion-reduce:transform-none",
+                        s.contain ? "object-contain p-6" : "object-cover",
+                      )}
+                    />
+                  </div>
+                </ImageReveal>
+                <figcaption className="mt-4">
+                  <p className="font-serif text-xl text-paper-ink">{s.name}</p>
+                  <p className="mt-1.5 text-base leading-relaxed text-paper-muted">{s.line}</p>
+                  {s.href && (
+                    <a
+                      href={s.href}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="mt-2 inline-flex items-center gap-1 text-sm font-medium text-olive underline-offset-4 hover:underline"
+                    >
+                      Open the source
+                      <ArrowUpRight aria-hidden className="size-3.5" />
+                      <span className="sr-only">(opens in a new tab)</span>
+                    </a>
+                  )}
+                </figcaption>
+              </figure>
+            </ScrollReveal>
+          ))}
+        </ul>
+        <div className="mt-12">
+          <Disclosure title="Full validation checklist" hint="Every rule the models had to pass">
+            <ValidationRigor contained={false} />
+          </Disclosure>
+        </div>
+      </Chapter>
     </div>
   );
 }
 
-function Row({ label, value }: { label: string; value: React.ReactNode }) {
+/** One bar per dataset, sized by its number of cells. */
+function DatasetBars({ className }: { className?: string }) {
+  const reduce = useReducedMotion();
+  const ref = useRef<HTMLUListElement>(null);
+  const inView = useInView(ref, { once: true, amount: 0.3 });
+  const max = Math.max(...DATASETS.map((d) => d.n));
   return (
-    <div className="grid grid-cols-[4rem_1fr] gap-2">
-      <dt className="text-fg-muted">{label}</dt>
-      <dd className="min-w-0 break-words">{value}</dd>
+    <ul
+      ref={ref}
+      className={cn("flex flex-col gap-3.5", className)}
+      aria-label="Public datasets and their cells"
+    >
+      {DATASETS.map((d, idx) => (
+        <li
+          key={d.name}
+          className="grid grid-cols-[minmax(0,10rem)_1fr] items-center gap-4 sm:grid-cols-[13rem_1fr]"
+        >
+          <span className="text-base text-paper-ink">{d.name}</span>
+          <div className="flex items-center gap-3">
+            {d.n > 0 && (
+              <motion.span
+                className={cn(
+                  "block h-5 rounded-r-md",
+                  d.use === "Life"
+                    ? "bg-olive"
+                    : d.use === "Replay"
+                      ? "bg-paper-subtle"
+                      : "bg-terracotta/70",
+                )}
+                style={{ width: `${(d.n / max) * 62}%`, transformOrigin: "left" }}
+                initial={reduce ? false : { scaleX: 0 }}
+                animate={inView || reduce ? { scaleX: 1 } : { scaleX: 0 }}
+                transition={{ duration: 0.7, delay: 0.05 * idx, ease: EASE }}
+              />
+            )}
+            <span className="shrink-0 text-sm text-paper-muted">{d.cells}</span>
+          </div>
+        </li>
+      ))}
+      <li className="mt-3 flex flex-wrap gap-5 text-sm text-paper-muted">
+        <span className="inline-flex items-center gap-2">
+          <span aria-hidden className="size-3 rounded-sm bg-olive" />
+          Life prediction
+        </span>
+        <span className="inline-flex items-center gap-2">
+          <span aria-hidden className="size-3 rounded-sm bg-terracotta/70" />
+          Fault diagnosis
+        </span>
+      </li>
+    </ul>
+  );
+}
+
+/** 28 cells; the test cell moves one step each second, like the 28 rounds of leave-one-cell-out. */
+function LeaveOneOut() {
+  const reduce = useReducedMotion();
+  const [test, setTest] = useState(0);
+  useEffect(() => {
+    if (reduce) return;
+    const t = setInterval(() => setTest((v) => (v + 1) % 28), 1100);
+    return () => clearInterval(t);
+  }, [reduce]);
+  return (
+    <figure className="mx-auto max-w-md rounded-2xl bg-paper-card p-6 ring-1 ring-paper-line sm:p-8">
+      <div className="grid grid-cols-7 gap-2.5" aria-hidden>
+        {Array.from({ length: 28 }, (_, i) => (
+          <span
+            key={i}
+            className={cn(
+              "relative grid aspect-square place-items-center rounded-full text-[10px] font-semibold",
+              i === test ? "bg-terracotta text-white" : "bg-olive/80",
+            )}
+          >
+            {i === test && (
+              <motion.span
+                layoutId="loo-test"
+                className="absolute -inset-1 rounded-full ring-2 ring-terracotta"
+                transition={{ type: "spring", stiffness: 300, damping: 30 }}
+              />
+            )}
+            {i === test ? "TEST" : ""}
+          </span>
+        ))}
+      </div>
+      <figcaption className="mt-6 grid grid-cols-2 gap-6">
+        <div>
+          <p className="stat-display text-3xl font-bold text-olive">27 cells</p>
+          <p className="mt-1 text-sm text-paper-muted">to train</p>
+        </div>
+        <div>
+          <p className="stat-display text-3xl font-bold text-paper-ink">× 28 rounds</p>
+          <p className="mt-1 text-sm text-paper-muted">every cell is tested once</p>
+        </div>
+      </figcaption>
+    </figure>
+  );
+}
+
+function MetricList({
+  title,
+  items,
+}: {
+  title: string;
+  items: readonly { name: string; line: string }[];
+}) {
+  return (
+    <div>
+      <h3 className="font-serif text-3xl font-normal text-paper-ink">{title}</h3>
+      <dl className="mt-6 flex flex-col divide-y divide-paper-line border-t border-paper-line-strong">
+        {items.map((m, idx) => (
+          <ScrollReveal key={m.name} delay={0.04 * idx}>
+            <div className="grid grid-cols-[9rem_1fr] gap-4 py-4 sm:grid-cols-[11rem_1fr]">
+              <dt className="text-lg font-semibold text-paper-ink">{m.name}</dt>
+              <dd className="text-base leading-relaxed text-paper-muted">{m.line}</dd>
+            </div>
+          </ScrollReveal>
+        ))}
+      </dl>
     </div>
   );
 }

@@ -13,8 +13,9 @@ export default function DatasetsPage() {
   return (
     <>
       <PageHeader
-        title="Datasets & Evaluation"
-        subtitle="The datasets behind both models, with their status, and the evaluation protocol and metrics used to test them."
+        eyebrow="How we tested it"
+        title="Datasets and Fair Testing"
+        subtitle="The data behind both models, the rules that stop them from cheating, and what each score means."
       />
       <DatasetsView />
     </>

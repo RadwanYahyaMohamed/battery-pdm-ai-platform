@@ -1,8 +1,9 @@
 "use client";
 
+import { useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { motion, useReducedMotion } from "motion/react";
+import { motion, useInView, useReducedMotion } from "motion/react";
 import { ArrowRight, Check } from "lucide-react";
 import {
   EDGE_BENCHMARKS,
@@ -489,10 +490,16 @@ export function ModelsView() {
 /** Horizontal bars: average life error of each system, drawn in when scrolled into view. */
 function SystemBars({ rows }: { rows: readonly Samsung25rRow[] }) {
   const reduce = useReducedMotion();
+  const ref = useRef<HTMLUListElement>(null);
+  const inView = useInView(ref, { once: true, amount: 0.3 });
   const sorted = [...rows].sort((a, b) => a.maeEfc - b.maeEfc);
   const max = Math.max(...sorted.map((r) => r.maeEfc));
   return (
-    <ul className="flex flex-col gap-5" aria-label="Average life error per system, in EFC">
+    <ul
+      ref={ref}
+      className="flex flex-col gap-5"
+      aria-label="Average life error per system, in EFC"
+    >
       {sorted.map((r, idx) => {
         const learned = r.kind === "Learned";
         return (
@@ -506,8 +513,7 @@ function SystemBars({ rows }: { rows: readonly Samsung25rRow[] }) {
                 className={cn("block h-7 rounded-r-md", learned ? "bg-olive" : "bg-terracotta/70")}
                 style={{ width: `${(r.maeEfc / max) * 78}%`, transformOrigin: "left" }}
                 initial={reduce ? false : { scaleX: 0 }}
-                whileInView={{ scaleX: 1 }}
-                viewport={{ once: true, amount: 0.6 }}
+                animate={inView || reduce ? { scaleX: 1 } : { scaleX: 0 }}
                 transition={{ duration: 0.8, delay: 0.08 * idx, ease: EASE }}
               />
               <span className="num shrink-0 text-base font-semibold text-paper-ink">
