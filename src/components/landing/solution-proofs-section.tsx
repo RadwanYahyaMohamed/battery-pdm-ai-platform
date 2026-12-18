@@ -122,23 +122,24 @@ export function SolutionProofsSection() {
     <section
       id="solution"
       aria-labelledby="solution-title"
-      className="scroll-mt-20 bg-bg py-24 lg:py-32"
+      className="scroll-mt-16 border-t border-paper-line bg-paper py-24 lg:py-32"
     >
       <div className="mx-auto w-full max-w-7xl px-gutter">
         <ScrollReveal>
           <div className="max-w-3xl">
-            <p className="inline-flex rounded-pill bg-surface px-3.5 py-1 text-xs font-semibold tracking-wide text-fg uppercase shadow-1">
+            <p className="inline-flex rounded-pill border border-paper-line bg-paper-alt px-3.5 py-1 text-xs font-medium tracking-widest text-olive uppercase">
               04 · Our Solution
             </p>
             <h2
               id="solution-title"
-              className="mt-4 font-serif text-[clamp(2.2rem,1.4rem+2.6vw,3.6rem)] leading-[1.04] font-medium tracking-[-0.02em] text-balance text-fg"
+              className="mt-4 font-serif text-[clamp(2.1rem,1.4rem+2.5vw,3.5rem)] leading-[1.08] font-normal tracking-[-0.02em] text-balance text-paper-ink"
             >
               One Node. Two Branches.
             </h2>
-            <p className="mt-4 max-w-2xl text-base text-pretty text-fg-muted sm:text-lg">
+            <p className="mt-4 max-w-2xl text-base text-pretty text-paper-muted sm:text-lg">
               Audited low-cost sensing feeds two strictly isolated Edge AI tracks on a single{" "}
-              <span className="stat-display font-bold text-fg">$94</span> Raspberry Pi 5 station.
+              <span className="stat-display font-bold text-paper-ink">$94</span> Raspberry Pi 5
+              station.
             </p>
           </div>
         </ScrollReveal>
@@ -148,13 +149,15 @@ export function SolutionProofsSection() {
           <div className="min-w-0 space-y-4 lg:col-span-5">
             {PILLARS.map((pillar, idx) => (
               <ScrollReveal key={pillar.step} delay={idx * 0.05}>
-                <div className="flex items-start gap-4 rounded-card bg-surface p-6 shadow-1">
-                  <span className="num inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-ink text-sm font-bold text-lime">
+                <div className="flex items-start gap-4 rounded-2xl bg-paper-card p-6 shadow-editorial ring-1 ring-paper-line">
+                  <span className="num inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-paper-alt text-sm font-bold text-olive ring-1 ring-paper-line">
                     {pillar.step}
                   </span>
                   <div className="min-w-0">
-                    <h3 className="text-base font-semibold text-fg sm:text-lg">{pillar.title}</h3>
-                    <p className="mt-1 line-clamp-2 text-sm leading-relaxed text-fg-muted">
+                    <h3 className="text-base font-semibold text-paper-ink sm:text-lg">
+                      {pillar.title}
+                    </h3>
+                    <p className="mt-1 line-clamp-2 text-sm leading-relaxed text-paper-muted">
                       {pillar.line}
                     </p>
                   </div>
@@ -163,19 +166,18 @@ export function SolutionProofsSection() {
             ))}
 
             <ScrollReveal delay={0.2}>
-              <div className="flex items-start gap-4 rounded-card bg-ink p-6 text-on-ink shadow-1">
-                <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-lime text-on-lime">
+              <div className="flex items-start gap-4 rounded-2xl bg-paper-alt p-6 ring-1 ring-olive/35">
+                <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-olive-soft text-olive">
                   <WifiOff aria-hidden className="size-5" />
                 </span>
                 <div className="min-w-0">
-                  <p className="text-xs font-semibold tracking-wide text-lime uppercase">
+                  <p className="text-xs font-semibold tracking-wide text-olive uppercase">
                     Live Exhibition Proof
                   </p>
-                  <p className="mt-1 text-sm leading-relaxed text-on-ink">
-                    10-minute Wi-Fi outage →{" "}
-                    <span className="stat-display font-extrabold">128</span> queued readings synced
-                    automatically with <span className="stat-display font-extrabold">0</span>{" "}
-                    duplicates.
+                  <p className="mt-1 text-sm leading-relaxed text-paper-ink">
+                    10-minute Wi-Fi outage → <span className="stat-display font-bold">128</span>{" "}
+                    queued readings synced automatically with{" "}
+                    <span className="stat-display font-bold">0</span> duplicates.
                   </p>
                 </div>
               </div>
@@ -185,8 +187,8 @@ export function SolutionProofsSection() {
           <div className="min-w-0 space-y-4 lg:col-span-7">
             <ImageReveal delay={0.08}>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div className="overflow-hidden rounded-card bg-surface p-2.5 shadow-1">
-                  <div className="relative aspect-[4/3] w-full overflow-hidden rounded-inner bg-surface-sunken">
+                <div className="overflow-hidden rounded-2xl bg-paper-card p-2.5 shadow-editorial ring-1 ring-paper-line">
+                  <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-paper-alt">
                     <Image
                       src="/images/v4/bench-top-view.webp"
                       alt="Top-down view of the Raspberry Pi 5 prototype showing 18650 cell, DS18B20 probe, fuse, and kill switch"
@@ -196,45 +198,45 @@ export function SolutionProofsSection() {
                       className="object-cover"
                     />
                   </div>
-                  <p className="mt-2 px-1 text-xs font-medium text-fg-muted">
+                  <p className="mt-2 px-1 text-xs font-medium text-paper-muted">
                     Top-down: 18650 holder, 4 A fuse &amp; kill switch
                   </p>
                 </div>
 
-                <div className="overflow-hidden rounded-card bg-surface p-2.5 shadow-1">
-                  <div className="relative aspect-[4/3] w-full overflow-hidden rounded-inner bg-surface-sunken">
+                <div className="overflow-hidden rounded-2xl bg-paper-card p-2.5 shadow-editorial ring-1 ring-paper-line">
+                  <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-paper-card dark:bg-[#f6f3ec]">
                     <Image
                       src="/images/v4/station-cad-3d.webp"
                       alt="3D CAD layout separating power load bank from battery cell and Raspberry Pi 5"
                       fill
                       quality={85}
                       sizes="(max-width: 640px) 100vw, 340px"
-                      className="object-cover"
+                      className="object-contain p-1.5 mix-blend-multiply dark:mix-blend-normal"
                     />
                   </div>
-                  <p className="mt-2 px-1 text-xs font-medium text-fg-muted">
+                  <p className="mt-2 px-1 text-xs font-medium text-paper-muted">
                     3-zone thermal isolation CAD layout
                   </p>
                 </div>
 
-                <div className="overflow-hidden rounded-card bg-surface p-2.5 shadow-1">
-                  <div className="relative aspect-[4/3] w-full overflow-hidden rounded-inner bg-surface-sunken">
+                <div className="overflow-hidden rounded-2xl bg-paper-card p-2.5 shadow-editorial ring-1 ring-paper-line">
+                  <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-paper-card dark:bg-[#f6f3ec]">
                     <Image
                       src="/images/v4/raspberry-pi-5-render.webp"
                       alt="Raspberry Pi 5 ARM64 board executing pure Python + NumPy edge inference"
                       fill
                       quality={85}
                       sizes="(max-width: 640px) 100vw, 340px"
-                      className="object-cover"
+                      className="object-contain p-1.5 mix-blend-multiply dark:mix-blend-normal"
                     />
                   </div>
-                  <p className="mt-2 px-1 text-xs font-medium text-fg-muted">
+                  <p className="mt-2 px-1 text-xs font-medium text-paper-muted">
                     Pure Python + NumPy on RPi 5 (no GPU)
                   </p>
                 </div>
 
-                <div className="overflow-hidden rounded-card bg-surface p-2.5 shadow-1">
-                  <div className="relative aspect-[4/3] w-full overflow-hidden rounded-inner bg-surface-sunken">
+                <div className="overflow-hidden rounded-2xl bg-paper-card p-2.5 shadow-editorial ring-1 ring-paper-line">
+                  <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-paper-alt">
                     <Image
                       src="/images/v4/prototype-bench-bw.webp"
                       alt="Bench calibration wiring connected to GW Instek GPD-3303D reference power supply"
@@ -244,7 +246,7 @@ export function SolutionProofsSection() {
                       className="object-cover"
                     />
                   </div>
-                  <p className="mt-2 px-1 text-xs font-medium text-fg-muted">
+                  <p className="mt-2 px-1 text-xs font-medium text-paper-muted">
                     Benchmarked vs. GW Instek GPD-3303D
                   </p>
                 </div>
@@ -253,9 +255,9 @@ export function SolutionProofsSection() {
 
             {/* Target Industrial Context Strip */}
             <ScrollReveal delay={0.14}>
-              <div className="grid grid-cols-1 gap-4 rounded-card bg-surface p-4 shadow-1 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 rounded-2xl bg-paper-card p-4 shadow-editorial ring-1 ring-paper-line sm:grid-cols-2">
                 <div className="flex items-center gap-3">
-                  <div className="relative size-16 shrink-0 overflow-hidden rounded-inner bg-surface-sunken">
+                  <div className="relative size-16 shrink-0 overflow-hidden rounded-xl bg-paper-alt">
                     <Image
                       src="/images/v4/datacenter-ups-cabinets.webp"
                       alt="Data center UPS battery cabinets"
@@ -266,12 +268,14 @@ export function SolutionProofsSection() {
                     />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-sm font-semibold text-fg">Data Centers &amp; Hospitals</p>
-                    <p className="text-xs text-fg-muted">Per-cell UPS string telemetry</p>
+                    <p className="text-sm font-semibold text-paper-ink">
+                      Data Centers &amp; Hospitals
+                    </p>
+                    <p className="text-xs text-paper-muted">Per-cell UPS string telemetry</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-3">
-                  <div className="relative size-16 shrink-0 overflow-hidden rounded-inner bg-surface-sunken">
+                  <div className="relative size-16 shrink-0 overflow-hidden rounded-xl bg-paper-alt">
                     <Image
                       src="/images/v4/utility-solar-bess-aerial.webp"
                       alt="Utility solar and battery energy storage plant"
@@ -282,8 +286,8 @@ export function SolutionProofsSection() {
                     />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-sm font-semibold text-fg">Solar + BESS Plants</p>
-                    <p className="text-xs text-fg-muted">Offline-resilient rack monitoring</p>
+                    <p className="text-sm font-semibold text-paper-ink">Solar + BESS Plants</p>
+                    <p className="text-xs text-paper-muted">Offline-resilient rack monitoring</p>
                   </div>
                 </div>
               </div>
@@ -292,18 +296,18 @@ export function SolutionProofsSection() {
         </div>
 
         {/* Part B: What We Proved (6 Spacious High-Contrast KPI Tiles) */}
-        <div className="mt-20 border-t border-line pt-16">
+        <div className="mt-20 border-t border-paper-line pt-16">
           <ScrollReveal>
             <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
               <div>
-                <p className="text-xs font-semibold tracking-wide text-fg-muted uppercase">
+                <p className="text-xs font-medium tracking-widest text-olive uppercase">
                   Headline Empirical Results
                 </p>
-                <h3 className="mt-1 font-serif text-3xl font-medium tracking-tight text-fg sm:text-4xl">
+                <h3 className="mt-1 font-serif text-3xl font-normal tracking-tight text-paper-ink sm:text-4xl">
                   What We Proved.
                 </h3>
               </div>
-              <p className="text-xs text-fg-subtle">
+              <p className="text-xs text-paper-subtle">
                 Paper Sections IV, VI &amp; VII · Tables III, V &amp; VI
               </p>
             </div>
@@ -312,13 +316,15 @@ export function SolutionProofsSection() {
           <ul className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {HEADLINE_PROOFS.map((proof, idx) => (
               <ScrollReveal key={proof.title} as="li" delay={idx * 0.05} className="min-w-0">
-                <div className="flex h-full min-w-0 flex-col justify-between rounded-card bg-surface p-7 shadow-1">
+                <div className="flex h-full min-w-0 flex-col justify-between rounded-2xl bg-paper-card p-7 shadow-editorial ring-1 ring-paper-line">
                   <div>
-                    <p className="stat-display text-4xl leading-none font-extrabold text-fg lg:text-5xl">
+                    <p className="stat-display text-4xl leading-none font-bold text-paper-ink lg:text-5xl">
                       {proof.metric}
                     </p>
-                    <p className="mt-4 text-base font-semibold text-fg">{proof.title}</p>
-                    <p className="mt-1.5 text-sm leading-relaxed text-fg-muted">{proof.detail}</p>
+                    <p className="mt-4 text-base font-semibold text-paper-ink">{proof.title}</p>
+                    <p className="mt-1.5 text-sm leading-relaxed text-paper-muted">
+                      {proof.detail}
+                    </p>
                   </div>
                 </div>
               </ScrollReveal>
@@ -327,8 +333,8 @@ export function SolutionProofsSection() {
         </div>
 
         {/* Part C: Deep-Dive Portals */}
-        <div className="mt-16 border-t border-line pt-12">
-          <p className="text-xs font-semibold tracking-wide text-fg-muted uppercase">
+        <div className="mt-16 border-t border-paper-line pt-12">
+          <p className="text-xs font-medium tracking-widest text-paper-muted uppercase">
             Explore Interactive Platform Modules
           </p>
           <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -336,19 +342,19 @@ export function SolutionProofsSection() {
               <Link
                 key={portal.href}
                 href={portal.href}
-                className="group flex min-w-0 items-start justify-between gap-3 rounded-inner bg-surface p-5 shadow-1 ring-1 ring-line transition-all hover:-translate-y-0.5 hover:ring-line-strong"
+                className="group flex min-w-0 items-start justify-between gap-3 rounded-2xl bg-paper-card p-5 shadow-editorial ring-1 ring-paper-line transition-all hover:-translate-y-0.5 hover:ring-paper-line-strong"
               >
                 <div className="min-w-0">
-                  <p className="text-sm font-semibold text-fg group-hover:underline">
+                  <p className="text-sm font-semibold text-paper-ink group-hover:underline">
                     {portal.title}
                   </p>
-                  <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-fg-muted">
+                  <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-paper-muted">
                     {portal.detail}
                   </p>
                 </div>
                 <ArrowUpRight
                   aria-hidden
-                  className="mt-0.5 size-4 shrink-0 text-fg-subtle transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-fg"
+                  className="mt-0.5 size-4 shrink-0 text-paper-subtle transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-paper-ink"
                 />
               </Link>
             ))}

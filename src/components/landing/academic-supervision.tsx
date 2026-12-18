@@ -27,17 +27,17 @@ export function AcademicSupervision() {
     <section
       id="supervision"
       aria-labelledby="supervision-title"
-      className="scroll-mt-20 border-t border-line bg-bg py-24 lg:py-32"
+      className="scroll-mt-16 border-t border-paper-line bg-paper py-24 lg:py-32"
     >
       <div className="mx-auto w-full max-w-7xl px-gutter">
         <ScrollReveal>
           <div className="max-w-3xl">
-            <p className="inline-flex rounded-pill bg-surface px-3.5 py-1 text-xs font-semibold tracking-wide text-fg uppercase shadow-1">
+            <p className="inline-flex rounded-pill border border-paper-line bg-paper-alt px-3.5 py-1 text-xs font-medium tracking-widest text-olive uppercase">
               Academic Supervision
             </p>
             <h2
               id="supervision-title"
-              className="mt-4 font-serif text-[clamp(2.1rem,1.4rem+2.5vw,3.4rem)] leading-[1.04] font-medium tracking-[-0.02em] text-balance text-fg"
+              className="mt-4 font-serif text-[clamp(2rem,1.4rem+2.3vw,3.35rem)] leading-[1.1] font-normal tracking-[-0.02em] text-balance text-paper-ink"
             >
               Guided by Reliability Engineering Research.
             </h2>
@@ -47,9 +47,9 @@ export function AcademicSupervision() {
         <div className="mt-12 grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
           {/* Supervisor Profile */}
           <ScrollReveal className="lg:col-span-7">
-            <div className="rounded-card bg-surface p-7 shadow-1 sm:p-9">
+            <div className="rounded-2xl bg-paper-card p-7 shadow-editorial ring-1 ring-paper-line sm:p-9">
               <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
-                <ImageReveal className="relative aspect-[9/10] w-40 shrink-0 overflow-hidden rounded-inner bg-surface-sunken sm:w-44">
+                <ImageReveal className="relative aspect-[9/10] w-40 shrink-0 overflow-hidden rounded-xl bg-paper-alt ring-1 ring-paper-line sm:w-44">
                   <Image
                     src="/images/v4/supervisor-okilly.webp"
                     alt="Portrait of Dr. Ahmed H. Okilly, Assistant Professor of Electrical Engineering at Assiut University"
@@ -60,17 +60,17 @@ export function AcademicSupervision() {
                   />
                 </ImageReveal>
                 <div className="min-w-0">
-                  <span className="inline-flex items-center gap-1.5 rounded-pill bg-bg px-3 py-1 text-xs font-semibold text-fg">
-                    <Award aria-hidden className="size-3.5 text-ok-text" />
+                  <span className="inline-flex items-center gap-1.5 rounded-pill bg-olive-soft px-3 py-1 text-xs font-semibold text-olive">
+                    <Award aria-hidden className="size-3.5" />
                     Faculty Advisor
                   </span>
-                  <h3 className="mt-3 font-serif text-2xl font-medium tracking-tight text-fg sm:text-3xl">
+                  <h3 className="mt-3 font-serif text-2xl font-normal tracking-tight text-paper-ink sm:text-3xl">
                     Dr. Ahmed H. Okilly
                   </h3>
-                  <p className="mt-1 text-sm font-semibold text-fg-muted">
+                  <p className="mt-1 text-sm font-semibold text-paper-muted">
                     Assistant Professor of Electrical Engineering, Assiut University
                   </p>
-                  <ul className="mt-4 space-y-1.5 text-sm text-fg-muted">
+                  <ul className="mt-4 space-y-1.5 text-sm text-paper-muted">
                     {CREDENTIALS.map((item) => (
                       <li key={item}>· {item}</li>
                     ))}
@@ -78,18 +78,19 @@ export function AcademicSupervision() {
                 </div>
               </div>
 
-              <div className="mt-7 rounded-inner bg-ink p-6 text-on-ink">
-                <p className="text-xs font-semibold tracking-wide text-lime uppercase">
+              <div className="mt-7 rounded-xl bg-paper-alt p-6 ring-1 ring-paper-line">
+                <p className="text-xs font-semibold tracking-wide text-olive uppercase">
                   Published IEEE Paper · IEEE JESTPE, Dec 2026
                 </p>
-                <p className="mt-2 text-base leading-snug font-semibold">
+                <p className="mt-2 text-base leading-snug font-semibold text-paper-ink">
                   Machine-learning lifetime prediction of IGBT modules
                 </p>
-                <p className="mt-2 text-sm leading-relaxed text-on-ink-muted">
+                <p className="mt-2 text-sm leading-relaxed text-paper-muted">
                   Random Forest RUL with{" "}
-                  <span className="stat-display font-bold text-on-ink">&lt; 4%</span> lifetime error
-                  from only <span className="stat-display font-semibold">20–60%</span> of life data
-                  — the same predictive-maintenance paradigm applied to power electronics.
+                  <span className="stat-display font-bold text-paper-ink">&lt; 4%</span> lifetime
+                  error from only{" "}
+                  <span className="stat-display font-semibold text-paper-ink">20–60%</span> of life
+                  data — the same predictive-maintenance paradigm applied to power electronics.
                 </p>
               </div>
             </div>
@@ -97,16 +98,16 @@ export function AcademicSupervision() {
 
           {/* Signed & Stamped Approval Form */}
           <ScrollReveal delay={0.08} className="lg:col-span-5">
-            <div className="rounded-card bg-surface p-6 shadow-1">
+            <div className="rounded-2xl bg-paper-card p-6 shadow-editorial ring-1 ring-paper-line">
               <div className="flex items-center justify-between gap-2">
-                <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-ok-text">
+                <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-olive">
                   <ShieldCheck aria-hidden className="size-4" />
                   Signed &amp; Stamped Approval Form
                 </p>
                 <button
                   type="button"
                   onClick={() => setZoomOpen(true)}
-                  className="inline-flex min-h-10 items-center gap-1.5 rounded-pill bg-bg px-3.5 py-1.5 text-xs font-semibold text-fg ring-1 ring-line transition-colors hover:bg-surface-muted"
+                  className="inline-flex min-h-10 items-center gap-1.5 rounded-pill bg-paper-alt px-3.5 py-1.5 text-xs font-semibold text-paper-ink ring-1 ring-paper-line transition-colors hover:bg-paper-card"
                 >
                   <Maximize2 aria-hidden className="size-3.5" />
                   Inspect Signed Form
@@ -117,7 +118,7 @@ export function AcademicSupervision() {
                 type="button"
                 onClick={() => setZoomOpen(true)}
                 aria-label="Inspect signed Assiut STEM School and ISEF academic supervision approval form"
-                className="group relative mt-4 block aspect-[14/18] w-full overflow-hidden rounded-inner bg-surface-sunken ring-1 ring-line transition-transform hover:scale-[1.01]"
+                className="group relative mt-4 block aspect-[14/18] w-full overflow-hidden rounded-xl bg-paper-alt ring-1 ring-paper-line transition-transform hover:scale-[1.01]"
               >
                 <Image
                   src="/images/v4/supervision-approval-form.webp"
@@ -129,7 +130,7 @@ export function AcademicSupervision() {
                 />
               </button>
 
-              <p className="mt-3 text-xs leading-relaxed text-fg-muted">
+              <p className="mt-3 text-xs leading-relaxed text-paper-muted">
                 Signed &amp; stamped 16 Nov 2026 (Assiut STEM School &amp; Assiut University).
                 Personal telephone number redacted for privacy.
               </p>
@@ -148,23 +149,23 @@ export function AcademicSupervision() {
           onClick={() => setZoomOpen(false)}
         >
           <div
-            className="relative max-h-[92vh] w-full max-w-2xl overflow-auto rounded-card bg-surface p-3 shadow-2"
+            className="relative max-h-[92vh] w-full max-w-2xl overflow-auto rounded-2xl bg-paper-card p-3 shadow-editorial"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mb-2 flex items-center justify-between px-2">
-              <p className="text-xs font-semibold text-fg">
+              <p className="text-xs font-semibold text-paper-ink">
                 Academic Supervision Approval Form (Telephone Redacted)
               </p>
               <button
                 type="button"
                 onClick={() => setZoomOpen(false)}
                 aria-label="Close modal"
-                className="inline-flex size-10 items-center justify-center rounded-full bg-surface-muted text-fg transition-colors hover:bg-surface-sunken"
+                className="inline-flex size-10 items-center justify-center rounded-full bg-paper-alt text-paper-ink transition-colors hover:bg-paper-line"
               >
                 <X className="size-4" />
               </button>
             </div>
-            <div className="relative aspect-[1400/2304] w-full overflow-hidden rounded-inner bg-surface-sunken">
+            <div className="relative aspect-[1400/2304] w-full overflow-hidden rounded-xl bg-paper-alt">
               <Image
                 src="/images/v4/supervision-approval-form.webp"
                 alt="Full-size signed and stamped Academic Supervision Approval Form with personal phone redacted"

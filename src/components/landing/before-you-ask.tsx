@@ -114,21 +114,21 @@ export function BeforeYouAsk() {
     <section
       id="faq"
       aria-labelledby="faq-title"
-      className="scroll-mt-20 border-t border-line bg-surface py-24 lg:py-32"
+      className="scroll-mt-16 border-t border-paper-line bg-paper-alt py-24 lg:py-32"
     >
       <div className="mx-auto w-full max-w-7xl px-gutter">
         <ScrollReveal>
           <div className="max-w-3xl">
-            <p className="inline-flex rounded-pill bg-bg px-3.5 py-1 text-xs font-semibold tracking-wide text-fg uppercase ring-1 ring-line">
+            <p className="inline-flex rounded-pill border border-paper-line bg-paper-card px-3.5 py-1 text-xs font-medium tracking-widest text-olive uppercase">
               05 · Before You Ask
             </p>
             <h2
               id="faq-title"
-              className="mt-4 font-serif text-[clamp(2.1rem,1.4rem+2.5vw,3.4rem)] leading-[1.04] font-medium tracking-[-0.02em] text-balance text-fg"
+              className="mt-4 font-serif text-[clamp(2rem,1.4rem+2.3vw,3.35rem)] leading-[1.1] font-normal tracking-[-0.02em] text-balance text-paper-ink"
             >
               The Hard Questions, Answered Honestly.
             </h2>
-            <p className="mt-4 max-w-2xl text-base text-pretty text-fg-muted sm:text-lg">
+            <p className="mt-4 max-w-2xl text-base text-pretty text-paper-muted sm:text-lg">
               Every engineering boundary, negative control, and safety limit stated plainly.
             </p>
           </div>
@@ -143,7 +143,7 @@ export function BeforeYouAsk() {
             return (
               <div
                 key={item.id}
-                className="overflow-hidden rounded-card bg-bg shadow-1 ring-1 ring-line"
+                className="overflow-hidden rounded-2xl bg-paper-card shadow-editorial ring-1 ring-paper-line"
               >
                 <button
                   id={buttonId}
@@ -151,21 +151,28 @@ export function BeforeYouAsk() {
                   aria-expanded={isOpen}
                   aria-controls={panelId}
                   onClick={() => setOpenId(isOpen ? "" : item.id)}
-                  className="flex w-full items-center justify-between gap-4 px-6 py-5 text-left transition-colors hover:bg-surface-muted/50 sm:px-8 sm:py-6"
+                  className="flex w-full items-center justify-between gap-4 px-6 py-5 text-left transition-colors hover:bg-paper-alt/60 sm:px-8 sm:py-6"
                 >
                   <span className="flex min-w-0 items-center gap-4">
-                    <span className="num shrink-0 rounded-pill bg-ink px-3 py-1 text-xs font-bold text-lime">
+                    <span
+                      className={cn(
+                        "num shrink-0 rounded-pill px-3 py-1 text-xs font-bold ring-1 transition-colors",
+                        isOpen
+                          ? "bg-olive-soft text-olive ring-olive/30"
+                          : "bg-paper-alt text-paper-ink ring-paper-line",
+                      )}
+                    >
                       {item.tag}
                     </span>
-                    <span className="text-base font-semibold text-fg sm:text-lg">
+                    <span className="text-base font-semibold text-paper-ink sm:text-lg">
                       {item.question}
                     </span>
                   </span>
                   <ChevronDown
                     aria-hidden
                     className={cn(
-                      "size-5 shrink-0 text-fg-muted transition-transform duration-200",
-                      isOpen && "rotate-180 text-fg",
+                      "size-5 shrink-0 text-paper-muted transition-transform duration-200",
+                      isOpen && "rotate-180 text-paper-ink",
                     )}
                   />
                 </button>
@@ -180,22 +187,22 @@ export function BeforeYouAsk() {
                       animate={{ opacity: 1, height: "auto" }}
                       exit={{ opacity: 0, height: 0 }}
                       transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-                      className="overflow-hidden border-t border-line"
+                      className="overflow-hidden border-t border-paper-line"
                     >
                       <div className="px-6 pt-5 pb-6 sm:px-8 sm:pb-8">
-                        <p className="max-w-3xl text-sm leading-relaxed text-fg-muted sm:text-base">
+                        <p className="max-w-3xl text-sm leading-relaxed text-paper-muted sm:text-base">
                           {item.answer}
                         </p>
                         <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
                           {item.stats.map((stat) => (
                             <div
                               key={stat.label}
-                              className="min-w-0 rounded-inner bg-surface p-5 ring-1 ring-line"
+                              className="min-w-0 rounded-xl bg-paper-alt p-5 ring-1 ring-paper-line"
                             >
-                              <p className="stat-display text-3xl font-extrabold text-fg">
+                              <p className="stat-display text-3xl font-bold text-paper-ink">
                                 {stat.value}
                               </p>
-                              <p className="mt-1.5 text-xs leading-snug text-fg-muted">
+                              <p className="mt-1.5 text-xs leading-snug text-paper-muted">
                                 {stat.label}
                               </p>
                             </div>
@@ -210,15 +217,17 @@ export function BeforeYouAsk() {
           })}
         </div>
 
-        {/* In 30 Seconds — Executive Recap */}
+        {/* In 30 Seconds — Calm Executive Recap */}
         <ScrollReveal delay={0.08}>
-          <div className="mt-16 rounded-shell bg-ink p-8 text-on-ink shadow-2 sm:p-12">
-            <p className="text-xs font-semibold tracking-wide text-lime uppercase">In 30 Seconds</p>
+          <div className="mt-16 rounded-3xl bg-paper-card p-8 shadow-editorial ring-1 ring-paper-line-strong sm:p-12">
+            <p className="text-xs font-semibold tracking-widest text-olive uppercase">
+              In 30 Seconds
+            </p>
             <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
               {RECAP_POINTS.map((point) => (
-                <div key={point.num} className="min-w-0 border-t border-on-ink/15 pt-4">
-                  <p className="stat-display text-sm font-bold text-lime">{point.num}</p>
-                  <p className="mt-2 text-sm leading-relaxed text-on-ink">{point.text}</p>
+                <div key={point.num} className="min-w-0 border-t border-paper-line pt-4">
+                  <p className="stat-display text-sm font-bold text-olive">{point.num}</p>
+                  <p className="mt-2 text-sm leading-relaxed text-paper-ink">{point.text}</p>
                 </div>
               ))}
             </div>
@@ -226,11 +235,11 @@ export function BeforeYouAsk() {
         </ScrollReveal>
 
         {/* Compact Collapsible Sources */}
-        <details className="mt-8 rounded-card bg-bg px-6 py-4 ring-1 ring-line">
-          <summary className="cursor-pointer list-none text-xs font-semibold tracking-wide text-fg-muted uppercase select-none hover:text-fg">
+        <details className="mt-8 rounded-2xl bg-paper-card px-6 py-4 ring-1 ring-paper-line">
+          <summary className="cursor-pointer list-none text-xs font-semibold tracking-wide text-paper-muted uppercase select-none hover:text-paper-ink">
             Sources &amp; Citations (click to expand)
           </summary>
-          <ul className="mt-4 grid grid-cols-1 gap-2 border-t border-line pt-4 text-xs text-fg-muted md:grid-cols-2">
+          <ul className="mt-4 grid grid-cols-1 gap-2 border-t border-paper-line pt-4 text-xs text-paper-muted md:grid-cols-2">
             {SOURCES_LIST.map((src) => (
               <li key={src}>· {src}</li>
             ))}

@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 
 export default function Home() {
   return (
-    <div className="min-h-dvh overflow-x-clip bg-bg pt-3">
+    <div className="min-h-dvh overflow-x-clip bg-paper text-paper-ink">
       <a
         href="#main"
         className="sr-only z-50 rounded-pill bg-lime px-4 py-2 font-semibold text-on-lime focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
@@ -32,7 +32,7 @@ export default function Home() {
         <ScaleEconomicsSection />
         <WhyPdmSection />
         <SolutionProofsSection />
-        <div className="border-t border-line bg-surface py-24 lg:py-32">
+        <div className="border-t border-paper-line bg-paper-alt py-24 lg:py-32">
           <PaperShowcase />
         </div>
         <AcademicSupervision />
