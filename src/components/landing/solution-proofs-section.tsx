@@ -43,8 +43,11 @@ const HEADLINE_PROOFS = [
     title: "Unseen Samsung 25R MAE",
     detail: (
       <>
-        ANN across 28 unseen cells (<MathFormula tex="p = 7.45 \times 10^{-9}" />
-        ).
+        ANN across 28 unseen cells{" "}
+        <span className="whitespace-nowrap">
+          (<MathFormula tex="p = 7.45 \times 10^{-9}" />)
+        </span>
+        .
       </>
     ),
   },
@@ -58,8 +61,11 @@ const HEADLINE_PROOFS = [
     title: "Exact Raspberry Pi 5 parity",
     detail: (
       <>
-        Workstation vs. ARM64 node (<MathFormula tex="\le 1.14 \times 10^{-12}\text{ EFC}" />
-        ).
+        Workstation vs. ARM64 node{" "}
+        <span className="whitespace-nowrap">
+          (<MathFormula tex="\le 1.14 \times 10^{-12}\text{ EFC}" />)
+        </span>
+        .
       </>
     ),
   },
