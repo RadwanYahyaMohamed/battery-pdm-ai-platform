@@ -5,6 +5,7 @@ import {
   Database,
   Hourglass,
   House,
+  LayoutGrid,
   type LucideIcon,
   Ruler,
   Settings,
@@ -57,6 +58,7 @@ export const NAV_ITEMS: NavItem[] = [
     short: "Roadmap",
     icon: BriefcaseBusiness,
   },
+  { href: "/bmc", label: "BMC", short: "BMC", icon: LayoutGrid },
   { href: "/settings", label: "Settings & Health", short: "Settings", icon: Settings },
 ];
 

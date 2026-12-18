@@ -235,7 +235,10 @@ export function Segmented<T extends string>({
     <div
       role="radiogroup"
       aria-label={label}
-      className={cn("inline-flex rounded-pill bg-paper-alt p-1 ring-1 ring-paper-line", className)}
+      className={cn(
+        "inline-flex max-w-full [scrollbar-width:none] overflow-x-auto rounded-pill bg-paper-alt p-1 ring-1 ring-paper-line",
+        className,
+      )}
     >
       {tabs.map((tab) => {
         const active = tab.value === value;
@@ -247,7 +250,7 @@ export function Segmented<T extends string>({
             aria-checked={active}
             onClick={() => onChange(tab.value)}
             className={cn(
-              "relative min-h-9 rounded-pill px-4 py-1.5 text-sm font-medium whitespace-nowrap transition-colors",
+              "relative min-h-9 shrink-0 rounded-pill px-3.5 py-1.5 text-sm font-medium whitespace-nowrap transition-colors sm:px-4",
               active ? "text-on-charcoal" : "text-paper-muted hover:text-paper-ink",
             )}
           >

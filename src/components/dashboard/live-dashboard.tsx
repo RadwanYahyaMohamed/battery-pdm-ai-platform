@@ -24,7 +24,6 @@ import {
 } from "@/data/replay-profiles";
 import { REFUSAL_CODES } from "@/data/rul-results";
 import { DEFAULT_DEVICE_ID } from "@/lib/config";
-import { IMAGES } from "@/lib/images";
 import { getEdgeRulRecords, pingAppwrite, type HealthResult } from "@/lib/services";
 import { useLiveReadings } from "@/hooks/use-live-readings";
 import { useService } from "@/hooks/use-service";
@@ -123,7 +122,7 @@ export function LiveDashboard() {
     source === "live" ? null : (REPLAY_PROFILES.find((p) => p.id === source) ?? REPLAY_PROFILES[0]);
 
   return (
-    <div className="flex flex-col gap-8 pt-8">
+    <div className="flex flex-col gap-10 pt-10">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <Segmented
           tabs={SOURCE_TABS}
@@ -212,7 +211,7 @@ function ReplayView({ profile }: { profile: ReplayDatasetProfile }) {
   const refused = cp.refusal !== "NONE" || cp.rulEfc === null;
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-20 lg:gap-24">
       {/* Status board: what a technician reads first */}
       <section
         aria-label="Battery status"
@@ -261,8 +260,8 @@ function ReplayView({ profile }: { profile: ReplayDatasetProfile }) {
                 <span className="ml-2 text-2xl font-semibold text-paper-muted">cycles</span>
               </p>
               <p className="mt-3 text-base text-paper-muted">
-                Likely between {cp.rulLowEfc} and {cp.rulHighEfc}. True answer in the data:{" "}
-                <span className="font-semibold text-paper-ink">{cp.trueRulEfc}</span>.
+                Range {cp.rulLowEfc}–{cp.rulHighEfc} · real answer{" "}
+                <span className="font-semibold text-paper-ink">{cp.trueRulEfc}</span>
               </p>
             </>
           )}
@@ -271,7 +270,7 @@ function ReplayView({ profile }: { profile: ReplayDatasetProfile }) {
 
       {/* Life chart + player */}
       <ChartCard
-        title="Play this battery's life"
+        title="Press play to age the battery"
         action={
           <span className="text-sm text-paper-muted">
             End of life at {profile.eolAh.toFixed(2)} Ah (80% health)
@@ -321,7 +320,7 @@ function ReplayView({ profile }: { profile: ReplayDatasetProfile }) {
       {/* What the sensors read */}
       <section aria-label="Sensor readings">
         <h2 className="font-serif text-3xl font-normal text-paper-ink">What the sensors read</h2>
-        <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-8 border-t border-paper-line-strong pt-6 lg:grid-cols-4">
+        <dl className="mt-8 grid grid-cols-2 gap-x-8 gap-y-10 border-t border-paper-line-strong pt-8 lg:grid-cols-4">
           <Reading label="Voltage" sensor="INA219" value={cp.busVoltageV.toFixed(3)} unit="V" />
           <Reading label="Current" sensor="INA219" value={cp.currentA.toFixed(2)} unit="A" />
           <Reading
@@ -340,7 +339,7 @@ function ReplayView({ profile }: { profile: ReplayDatasetProfile }) {
         </dl>
       </section>
 
-      <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
+      <div className="grid grid-cols-1 gap-8 xl:grid-cols-12">
         <ChartCard
           title="One discharge, minute by minute"
           className="xl:col-span-7"
@@ -702,9 +701,9 @@ function LiveView({
   }, [latestEdge]);
 
   return (
-    <div className="flex flex-col gap-8">
-      <section className="grid grid-cols-1 gap-10 rounded-2xl bg-paper-card p-6 ring-1 ring-paper-line sm:p-10 lg:grid-cols-12 lg:items-center">
-        <div className="lg:col-span-7">
+    <div className="flex flex-col gap-20 lg:gap-24">
+      <section className="rounded-2xl bg-paper-card p-6 ring-1 ring-paper-line sm:p-10">
+        <div>
           <p className="text-sm text-paper-muted">Raspberry Pi 5 · {DEFAULT_DEVICE_ID}</p>
           <p
             className={cn(
@@ -718,8 +717,8 @@ function LiveView({
             {live
               ? "Readings are coming in from our station right now."
               : latest
-                ? `The Pi is switched off. Its last reading arrived ${fmtDateTime(latest.timestamp)}. Numbers appear here again as soon as it sends new ones.`
-                : "The Pi is switched off. Numbers appear here as soon as it sends readings, never made up."}
+                ? `The Pi is off. Last reading: ${fmtDateTime(latest.timestamp)}.`
+                : "The Pi is off. Numbers appear when it sends readings."}
           </p>
           <div className="mt-6 flex flex-wrap items-center gap-3">
             <span className="inline-flex items-center gap-2 text-sm text-paper-muted">
@@ -748,30 +747,41 @@ function LiveView({
             </button>
           </div>
         </div>
-        <div className="grid grid-cols-2 gap-3 lg:col-span-5">
-          {[
-            { img: IMAGES.calibBenchWiring, cap: "Our test bench" },
-            { img: IMAGES.raspberryPi, cap: "Raspberry Pi 5" },
-          ].map(({ img, cap }) => (
-            <figure key={cap}>
-              <div className="relative aspect-[4/5] overflow-hidden rounded-xl">
-                <Image
-                  src={img.src}
-                  alt={img.alt}
-                  fill
-                  sizes="(min-width: 1024px) 18vw, 45vw"
-                  className="object-cover"
-                />
-              </div>
-              <figcaption className="mt-2 text-sm text-paper-muted">{cap}</figcaption>
-            </figure>
-          ))}
+      </section>
+
+      <section aria-label="Our station">
+        <h2 className="font-serif text-3xl font-normal text-paper-ink">Our station</h2>
+        <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-12">
+          <figure className="lg:col-span-7">
+            <div className="relative aspect-[4/3] overflow-hidden rounded-2xl">
+              <Image
+                src="/images/v4/station-top.webp"
+                alt="Top view of our test station: power supply, breadboard, sensors, Raspberry Pi 5, fan and the 18650 cell holder on a wooden board"
+                fill
+                sizes="(min-width: 1024px) 50vw, 100vw"
+                className="object-cover"
+              />
+            </div>
+            <figcaption className="mt-3 text-sm text-paper-muted">From above</figcaption>
+          </figure>
+          <figure className="lg:col-span-5">
+            <div className="relative aspect-[4/3] overflow-hidden rounded-2xl lg:aspect-auto lg:h-[calc(100%-2rem)]">
+              <Image
+                src="/images/v4/station-angle.webp"
+                alt="Angled view of our test station with the Raspberry Pi 5 and the 18650 cell holder in front"
+                fill
+                sizes="(min-width: 1024px) 36vw, 100vw"
+                className="object-cover"
+              />
+            </div>
+            <figcaption className="mt-3 text-sm text-paper-muted">From the side</figcaption>
+          </figure>
         </div>
       </section>
 
       <section aria-label="Live sensor readings">
         <h2 className="font-serif text-3xl font-normal text-paper-ink">What the sensors read</h2>
-        <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-8 border-t border-paper-line-strong pt-6 lg:grid-cols-4">
+        <dl className="mt-8 grid grid-cols-2 gap-x-8 gap-y-10 border-t border-paper-line-strong pt-8 lg:grid-cols-4">
           <Reading
             label="Voltage"
             sensor="INA219"
@@ -799,7 +809,7 @@ function LiveView({
         </dl>
       </section>
 
-      <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
+      <div className="grid grid-cols-1 gap-8 xl:grid-cols-12">
         <ChartCard title="Getting the station ready" className="xl:col-span-7">
           <ol className="flex flex-col">
             {READINESS.map((r, idx) => (

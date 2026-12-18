@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { AnimatePresence, motion, useInView, useReducedMotion } from "motion/react";
 import { ArrowLeft, ArrowRight, Check, Minus } from "lucide-react";
 import {
@@ -100,63 +101,6 @@ const COMPARISON: { row: string; cols: [Mark, Mark, Mark, Mark] }[] = [
   { row: "Verified on the device", cols: ["N/A", "N/A", "Rarely", "1,387 / 1,387"] },
 ];
 const COMPARISON_HEADS = ["Lab equipment", "Standard BMS", "Cheap IoT monitor", "Our node"];
-
-const CANVAS = [
-  {
-    title: "Key partners",
-    items: [
-      "Universities (calibration labs)",
-      "UPS and battery suppliers",
-      "Telecom operators",
-      "Solar + storage developers",
-      "Cloud provider (Appwrite)",
-    ],
-  },
-  {
-    title: "Key activities",
-    items: ["Build and calibrate nodes", "Update models", "Run field pilots"],
-  },
-  {
-    title: "Key resources",
-    items: ["Calibrated node design", "TREND-W + Fault-ID software", "11-dataset validation"],
-  },
-  {
-    title: "Value proposition",
-    items: [
-      "Know remaining life before failure",
-      "Know exactly which part failed",
-      "$94 per node, works offline",
-      "Honest, verified accuracy",
-    ],
-  },
-  { title: "Relationships", items: ["Pilot programs", "Dashboard alerts", "Technical support"] },
-  {
-    title: "Channels",
-    items: ["Direct B2B sales", "UPS / storage integrators", "Exhibitions and live demo"],
-  },
-  {
-    title: "Customer segments",
-    items: [
-      "Data centers & hospitals",
-      "Telecom towers",
-      "Solar + storage plants",
-      "Factories with AGVs",
-      "E-mobility fleets",
-    ],
-  },
-  {
-    title: "Cost structure",
-    items: ["Sensors, Pi → custom PCB", "Cloud hosting", "R&D, calibration, certification"],
-  },
-  {
-    title: "Revenue streams",
-    items: [
-      "Node and pack sales",
-      "Monthly dashboard subscription",
-      "Installation and calibration service",
-    ],
-  },
-] as const;
 
 export function BusinessModelView() {
   return (
@@ -420,35 +364,12 @@ export function BusinessModelView() {
         className="border-t-0"
       >
         <RoadmapStepper />
-        <div className="mt-10">
-          <Disclosure title="Business model canvas" hint="Partners, costs, revenue and more">
-            <dl className="grid grid-cols-1 gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
-              {CANVAS.map((b) => (
-                <div
-                  key={b.title}
-                  className={cn(
-                    "border-t pt-4",
-                    b.title === "Value proposition" ? "border-olive" : "border-paper-line-strong",
-                  )}
-                >
-                  <dt
-                    className={cn(
-                      "text-base font-medium",
-                      b.title === "Value proposition" ? "text-olive" : "text-paper-ink",
-                    )}
-                  >
-                    {b.title}
-                  </dt>
-                  {b.items.map((it) => (
-                    <dd key={it} className="mt-1.5 text-sm text-paper-muted">
-                      {it}
-                    </dd>
-                  ))}
-                </div>
-              ))}
-            </dl>
-          </Disclosure>
-        </div>
+        <Link
+          href="/bmc"
+          className="mt-10 inline-flex items-center gap-2 rounded-pill bg-charcoal px-5 py-3 text-sm font-semibold text-on-charcoal transition-transform hover:scale-[1.02]"
+        >
+          See the business model canvas <ArrowRight aria-hidden className="size-4" />
+        </Link>
       </Chapter>
     </div>
   );
