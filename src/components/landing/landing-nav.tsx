@@ -4,12 +4,12 @@ import { Brand } from "@/components/layout/brand";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 
 const LINKS = [
+  { href: "#incidents", label: "Incidents" },
+  { href: "#why-pdm", label: "Why PdM" },
+  { href: "#solution", label: "Solution" },
   { href: "#paper", label: "Paper" },
-  { href: "#challenge", label: "Challenge" },
-  { href: "#architecture", label: "Architecture" },
-  { href: "#benchmarks", label: "Benchmarks" },
-  { href: "#applications", label: "Applications" },
-  { href: "#references", label: "References" },
+  { href: "#supervision", label: "Supervision" },
+  { href: "#faq", label: "Q&A" },
 ];
 
 export function LandingNav() {

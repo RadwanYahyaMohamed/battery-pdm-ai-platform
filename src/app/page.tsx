@@ -1,14 +1,13 @@
 import type { Metadata } from "next";
-import { LandingNav } from "@/components/landing/landing-nav";
-import { Hero } from "@/components/landing/hero";
-import { PaperShowcase } from "@/components/landing/paper-showcase";
-import { IndustrialChallenge } from "@/components/landing/industrial-challenge";
-import { WorkflowDiagram } from "@/components/landing/workflow-diagram";
-import { BenchmarksShowcase } from "@/components/landing/benchmarks-showcase";
-import { ValidationRigor } from "@/components/shared/validation-rigor";
-import { IndustrialGallery } from "@/components/landing/industrial-gallery";
-import { References } from "@/components/landing/references";
+import { AcademicSupervision } from "@/components/landing/academic-supervision";
+import { BeforeYouAsk } from "@/components/landing/before-you-ask";
 import { Footer } from "@/components/landing/footer";
+import { Hero } from "@/components/landing/hero";
+import { IncidentsSection } from "@/components/landing/incidents-section";
+import { LandingNav } from "@/components/landing/landing-nav";
+import { PaperShowcase } from "@/components/landing/paper-showcase";
+import { SolutionProofsSection } from "@/components/landing/solution-proofs-section";
+import { WhyPdmSection } from "@/components/landing/why-pdm-section";
 
 export const metadata: Metadata = {
   alternates: {
@@ -26,15 +25,16 @@ export default function Home() {
         Skip to content
       </a>
       <LandingNav />
-      <main id="main" className="flex flex-col gap-16 pb-20 sm:gap-24">
+      <main id="main">
         <Hero />
-        <PaperShowcase />
-        <IndustrialChallenge />
-        <WorkflowDiagram />
-        <BenchmarksShowcase />
-        <ValidationRigor />
-        <IndustrialGallery />
-        <References />
+        <IncidentsSection />
+        <WhyPdmSection />
+        <SolutionProofsSection />
+        <div className="bg-bg py-20 lg:py-28">
+          <PaperShowcase />
+        </div>
+        <AcademicSupervision />
+        <BeforeYouAsk />
       </main>
       <Footer />
     </div>

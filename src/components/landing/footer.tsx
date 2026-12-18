@@ -6,7 +6,7 @@ import { PAPER_DOI_URL, PAPER_PDF_PATH } from "@/lib/seo";
 
 export function Footer() {
   return (
-    <footer className="mx-auto w-full max-w-[1440px] px-gutter pb-8">
+    <footer className="mx-auto w-full max-w-[1440px] px-gutter pt-12 pb-10">
       <div className="rounded-shell bg-ink p-6 text-on-ink sm:p-10">
         <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-xl">
