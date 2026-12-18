@@ -4,8 +4,10 @@ import { BeforeYouAsk } from "@/components/landing/before-you-ask";
 import { Footer } from "@/components/landing/footer";
 import { Hero } from "@/components/landing/hero";
 import { IncidentsSection } from "@/components/landing/incidents-section";
+import { IndustrialDeploymentSection } from "@/components/landing/industrial-deployment-section";
 import { LandingNav } from "@/components/landing/landing-nav";
 import { PaperShowcase } from "@/components/landing/paper-showcase";
+import { PdmWorkflowSection } from "@/components/landing/pdm-workflow-section";
 import { ScaleEconomicsSection } from "@/components/landing/scale-economics-section";
 import { SolutionProofsSection } from "@/components/landing/solution-proofs-section";
 import { WhyPdmSection } from "@/components/landing/why-pdm-section";
@@ -31,7 +33,9 @@ export default function Home() {
         <IncidentsSection />
         <ScaleEconomicsSection />
         <WhyPdmSection />
+        <PdmWorkflowSection />
         <SolutionProofsSection />
+        <IndustrialDeploymentSection />
         <div className="border-t border-paper-line bg-paper-alt py-24 lg:py-32">
           <PaperShowcase />
         </div>

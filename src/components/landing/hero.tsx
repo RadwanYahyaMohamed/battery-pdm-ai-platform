@@ -31,20 +31,25 @@ const STUDIO_GALLERY = [
     label: "3D CAD Assembly",
     colClass: "lg:col-span-3",
     sizes: "(max-width: 1024px) 50vw, 280px",
+    imgClass: "rounded-2xl object-cover transition-transform duration-500 group-hover:scale-[1.02]",
   },
   {
-    src: "/images/v4/samsung-25r-studio.webp",
-    alt: "Samsung INR18650-25R reference lithium-ion cells",
+    src: "/images/curated/samsung-inr18650-25r.webp",
+    alt: "Two green Samsung SDI INR18650-25R cylindrical lithium-ion cells",
     label: "Samsung 25R",
     colClass: "lg:col-span-2",
     sizes: "(max-width: 1024px) 50vw, 200px",
+    imgClass:
+      "rounded-2xl object-contain p-2 transition-transform duration-500 group-hover:scale-[1.03]",
   },
   {
-    src: "/images/v4/raspberry-pi-5-render.webp",
-    alt: "Raspberry Pi 5 ARM64 single-board edge compute node",
+    src: "/images/curated/raspberry-pi-5-board.webp",
+    alt: "Top-down full-color Raspberry Pi 5 ARM64 single-board edge compute node",
     label: "RPi 5 ARM64",
     colClass: "col-span-2 lg:col-span-2",
     sizes: "(max-width: 1024px) 100vw, 200px",
+    imgClass:
+      "rounded-2xl object-contain p-2 transition-transform duration-500 group-hover:scale-[1.03]",
   },
 ] as const;
 
@@ -109,49 +114,47 @@ export function Hero() {
         </ScrollReveal>
       </div>
 
-      {/* Harmonious 4-Photo Hardware Gallery Strip */}
-      <ImageReveal delay={0.12}>
-        <div className="mt-9 grid grid-cols-2 items-end gap-4 lg:grid-cols-12">
-          <div className="col-span-2 lg:col-span-5">
-            <div className="overflow-hidden rounded-2xl bg-paper-card p-2 shadow-editorial ring-1 ring-paper-line">
-              <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl bg-paper-alt">
+      {/* Harmonious 4-Photo Full-Color Hardware Gallery Strip */}
+      <div className="mt-9 grid grid-cols-2 items-end gap-4 lg:grid-cols-12">
+        <ImageReveal delay={0.08} className="col-span-2 lg:col-span-5">
+          <div className="group overflow-hidden rounded-2xl bg-paper-card p-2 shadow-editorial ring-1 ring-paper-line transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_20px_40px_-16px_rgb(20_20_18/0.18)] hover:ring-paper-line-strong dark:hover:shadow-[0_20px_40px_-16px_rgb(0_0_0/0.65)]">
+            <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl bg-paper-alt">
+              <Image
+                src="/images/v4/bench-station-color.webp"
+                alt="Full-color Raspberry Pi 5 battery predictive maintenance bench station with INA219, DS18B20, and DHT11 sensors"
+                fill
+                priority
+                quality={85}
+                sizes="(max-width: 1024px) 100vw, 520px"
+                className="rounded-2xl object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+              />
+            </div>
+            <p className="mt-2 px-1.5 text-xs font-medium text-paper-muted">
+              Benchtop Monitoring Station
+            </p>
+          </div>
+        </ImageReveal>
+
+        {STUDIO_GALLERY.map((item, idx) => (
+          <ImageReveal key={item.label} delay={0.13 + idx * 0.05} className={item.colClass}>
+            <div className="group overflow-hidden rounded-2xl bg-paper-card p-2 shadow-editorial ring-1 ring-paper-line transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_20px_40px_-16px_rgb(20_20_18/0.18)] hover:ring-paper-line-strong dark:hover:shadow-[0_20px_40px_-16px_rgb(0_0_0/0.65)]">
+              <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-white ring-1 ring-black/[0.04]">
                 <Image
-                  src="/images/v4/bench-station-color.webp"
-                  alt="Full-color Raspberry Pi 5 battery predictive maintenance bench station with INA219, DS18B20, and DHT11 sensors"
+                  src={item.src}
+                  alt={item.alt}
                   fill
-                  priority
                   quality={85}
-                  sizes="(max-width: 1024px) 100vw, 520px"
-                  className="object-cover"
+                  sizes={item.sizes}
+                  className={item.imgClass}
                 />
               </div>
-              <p className="mt-2 px-1 text-xs font-medium text-paper-muted">
-                Benchtop Monitoring Station
+              <p className="mt-2 truncate px-1.5 text-xs font-medium text-paper-muted">
+                {item.label}
               </p>
             </div>
-          </div>
-
-          {STUDIO_GALLERY.map((item) => (
-            <div key={item.label} className={item.colClass}>
-              <div className="overflow-hidden rounded-2xl bg-paper-card p-2 shadow-editorial ring-1 ring-paper-line">
-                <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-paper-card dark:bg-[#f6f3ec]">
-                  <Image
-                    src={item.src}
-                    alt={item.alt}
-                    fill
-                    quality={85}
-                    sizes={item.sizes}
-                    className="object-contain p-1.5 mix-blend-multiply dark:mix-blend-normal"
-                  />
-                </div>
-                <p className="mt-2 truncate px-1 text-xs font-medium text-paper-muted">
-                  {item.label}
-                </p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </ImageReveal>
+          </ImageReveal>
+        ))}
+      </div>
 
       {/* 3 Core Question Links */}
       <div className="mt-10 border-t border-paper-line pt-8">
@@ -167,9 +170,9 @@ export function Hero() {
               >
                 <Link
                   href={item.href}
-                  className="group flex h-full min-w-0 items-start gap-4 rounded-2xl bg-paper-card p-5 ring-1 ring-paper-line transition-all hover:-translate-y-0.5 hover:ring-paper-line-strong"
+                  className="group flex h-full min-w-0 items-start gap-4 rounded-2xl bg-paper-card p-5 shadow-editorial ring-1 ring-paper-line transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_20px_40px_-16px_rgb(20_20_18/0.18)] hover:ring-paper-line-strong dark:hover:shadow-[0_20px_40px_-16px_rgb(0_0_0/0.65)]"
                 >
-                  <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-olive-soft text-olive">
+                  <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-olive-soft text-olive transition-transform duration-300 group-hover:scale-105">
                     <Icon aria-hidden className="size-5" strokeWidth={1.75} />
                   </span>
                   <div className="min-w-0">

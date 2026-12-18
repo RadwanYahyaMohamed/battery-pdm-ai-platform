@@ -122,13 +122,13 @@ export function SolutionProofsSection() {
     <section
       id="solution"
       aria-labelledby="solution-title"
-      className="scroll-mt-16 border-t border-paper-line bg-paper py-24 lg:py-32"
+      className="scroll-mt-16 border-t border-paper-line bg-paper-alt py-24 lg:py-32"
     >
       <div className="mx-auto w-full max-w-7xl px-gutter">
         <ScrollReveal>
           <div className="max-w-3xl">
-            <p className="inline-flex rounded-pill border border-paper-line bg-paper-alt px-3.5 py-1 text-xs font-medium tracking-widest text-olive uppercase">
-              04 · Our Solution
+            <p className="inline-flex rounded-pill border border-paper-line bg-paper-card px-3.5 py-1 text-xs font-medium tracking-widest text-olive uppercase">
+              05 · Our Solution
             </p>
             <h2
               id="solution-title"
@@ -144,12 +144,12 @@ export function SolutionProofsSection() {
           </div>
         </ScrollReveal>
 
-        {/* Part A: 4 Pillars + Multi-Angle Hardware Showcase */}
+        {/* Part A: 4 Pillars + Multi-Angle Full-Color Hardware Showcase */}
         <div className="mt-14 grid grid-cols-1 items-start gap-10 lg:grid-cols-12">
           <div className="min-w-0 space-y-4 lg:col-span-5">
             {PILLARS.map((pillar, idx) => (
               <ScrollReveal key={pillar.step} delay={idx * 0.05}>
-                <div className="flex items-start gap-4 rounded-2xl bg-paper-card p-6 shadow-editorial ring-1 ring-paper-line">
+                <div className="flex items-start gap-4 rounded-2xl bg-paper-card p-6 shadow-editorial ring-1 ring-paper-line transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_20px_40px_-16px_rgb(20_20_18/0.18)] hover:ring-paper-line-strong dark:hover:shadow-[0_20px_40px_-16px_rgb(0_0_0/0.65)]">
                   <span className="num inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-paper-alt text-sm font-bold text-olive ring-1 ring-paper-line">
                     {pillar.step}
                   </span>
@@ -166,7 +166,7 @@ export function SolutionProofsSection() {
             ))}
 
             <ScrollReveal delay={0.2}>
-              <div className="flex items-start gap-4 rounded-2xl bg-paper-alt p-6 ring-1 ring-olive/35">
+              <div className="flex items-start gap-4 rounded-2xl bg-paper-card p-6 shadow-editorial ring-1 ring-olive/40 transition-all duration-300 hover:-translate-y-1">
                 <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-olive-soft text-olive">
                   <WifiOff aria-hidden className="size-5" />
                 </span>
@@ -187,67 +187,67 @@ export function SolutionProofsSection() {
           <div className="min-w-0 space-y-4 lg:col-span-7">
             <ImageReveal delay={0.08}>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div className="overflow-hidden rounded-2xl bg-paper-card p-2.5 shadow-editorial ring-1 ring-paper-line">
-                  <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-paper-alt">
+                <div className="group overflow-hidden rounded-2xl bg-paper-card p-2.5 shadow-editorial ring-1 ring-paper-line transition-all duration-300 hover:-translate-y-1 hover:ring-paper-line-strong">
+                  <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-paper-alt">
                     <Image
                       src="/images/v4/bench-top-view.webp"
                       alt="Top-down view of the Raspberry Pi 5 prototype showing 18650 cell, DS18B20 probe, fuse, and kill switch"
                       fill
                       quality={85}
                       sizes="(max-width: 640px) 100vw, 340px"
-                      className="object-cover"
+                      className="rounded-2xl object-cover transition-transform duration-500 group-hover:scale-[1.02]"
                     />
                   </div>
-                  <p className="mt-2 px-1 text-xs font-medium text-paper-muted">
+                  <p className="mt-2 px-1.5 text-xs font-medium text-paper-muted">
                     Top-down: 18650 holder, 4 A fuse &amp; kill switch
                   </p>
                 </div>
 
-                <div className="overflow-hidden rounded-2xl bg-paper-card p-2.5 shadow-editorial ring-1 ring-paper-line">
-                  <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-paper-card dark:bg-[#f6f3ec]">
+                <div className="group overflow-hidden rounded-2xl bg-paper-card p-2.5 shadow-editorial ring-1 ring-paper-line transition-all duration-300 hover:-translate-y-1 hover:ring-paper-line-strong">
+                  <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-white ring-1 ring-black/[0.04]">
                     <Image
                       src="/images/v4/station-cad-3d.webp"
                       alt="3D CAD layout separating power load bank from battery cell and Raspberry Pi 5"
                       fill
                       quality={85}
                       sizes="(max-width: 640px) 100vw, 340px"
-                      className="object-contain p-1.5 mix-blend-multiply dark:mix-blend-normal"
+                      className="rounded-2xl object-cover transition-transform duration-500 group-hover:scale-[1.02]"
                     />
                   </div>
-                  <p className="mt-2 px-1 text-xs font-medium text-paper-muted">
+                  <p className="mt-2 px-1.5 text-xs font-medium text-paper-muted">
                     3-zone thermal isolation CAD layout
                   </p>
                 </div>
 
-                <div className="overflow-hidden rounded-2xl bg-paper-card p-2.5 shadow-editorial ring-1 ring-paper-line">
-                  <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-paper-card dark:bg-[#f6f3ec]">
+                <div className="group overflow-hidden rounded-2xl bg-paper-card p-2.5 shadow-editorial ring-1 ring-paper-line transition-all duration-300 hover:-translate-y-1 hover:ring-paper-line-strong">
+                  <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-white ring-1 ring-black/[0.04]">
                     <Image
-                      src="/images/v4/raspberry-pi-5-render.webp"
-                      alt="Raspberry Pi 5 ARM64 board executing pure Python + NumPy edge inference"
+                      src="/images/curated/raspberry-pi-5-board.webp"
+                      alt="Top-down full-color Raspberry Pi 5 ARM64 board executing pure Python + NumPy edge inference"
                       fill
                       quality={85}
                       sizes="(max-width: 640px) 100vw, 340px"
-                      className="object-contain p-1.5 mix-blend-multiply dark:mix-blend-normal"
+                      className="rounded-2xl object-contain p-2.5 transition-transform duration-500 group-hover:scale-[1.03]"
                     />
                   </div>
-                  <p className="mt-2 px-1 text-xs font-medium text-paper-muted">
+                  <p className="mt-2 px-1.5 text-xs font-medium text-paper-muted">
                     Pure Python + NumPy on RPi 5 (no GPU)
                   </p>
                 </div>
 
-                <div className="overflow-hidden rounded-2xl bg-paper-card p-2.5 shadow-editorial ring-1 ring-paper-line">
-                  <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-paper-alt">
+                <div className="group overflow-hidden rounded-2xl bg-paper-card p-2.5 shadow-editorial ring-1 ring-paper-line transition-all duration-300 hover:-translate-y-1 hover:ring-paper-line-strong">
+                  <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-paper-alt">
                     <Image
-                      src="/images/v4/prototype-bench-bw.webp"
-                      alt="Bench calibration wiring connected to GW Instek GPD-3303D reference power supply"
+                      src="/images/lab/ina219-2.webp"
+                      alt="Live PiCalib calibration dashboard beside the GW Instek DC laboratory power supply reference"
                       fill
-                      quality={80}
+                      quality={85}
                       sizes="(max-width: 640px) 100vw, 340px"
-                      className="object-cover"
+                      className="rounded-2xl object-cover transition-transform duration-500 group-hover:scale-[1.02]"
                     />
                   </div>
-                  <p className="mt-2 px-1 text-xs font-medium text-paper-muted">
-                    Benchmarked vs. GW Instek GPD-3303D
+                  <p className="mt-2 px-1.5 text-xs font-medium text-paper-muted">
+                    Benchmarked vs. GW Instek DC Reference
                   </p>
                 </div>
               </div>
@@ -264,7 +264,7 @@ export function SolutionProofsSection() {
                       fill
                       quality={75}
                       sizes="64px"
-                      className="object-cover"
+                      className="rounded-xl object-cover"
                     />
                   </div>
                   <div className="min-w-0">
@@ -282,7 +282,7 @@ export function SolutionProofsSection() {
                       fill
                       quality={75}
                       sizes="64px"
-                      className="object-cover"
+                      className="rounded-xl object-cover"
                     />
                   </div>
                   <div className="min-w-0">
@@ -316,7 +316,7 @@ export function SolutionProofsSection() {
           <ul className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {HEADLINE_PROOFS.map((proof, idx) => (
               <ScrollReveal key={proof.title} as="li" delay={idx * 0.05} className="min-w-0">
-                <div className="flex h-full min-w-0 flex-col justify-between rounded-2xl bg-paper-card p-7 shadow-editorial ring-1 ring-paper-line">
+                <div className="flex h-full min-w-0 flex-col justify-between rounded-2xl bg-paper-card p-7 shadow-editorial ring-1 ring-paper-line transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_20px_40px_-16px_rgb(20_20_18/0.18)] hover:ring-paper-line-strong dark:hover:shadow-[0_20px_40px_-16px_rgb(0_0_0/0.65)]">
                   <div>
                     <p className="stat-display text-4xl leading-none font-bold text-paper-ink lg:text-5xl">
                       {proof.metric}
@@ -342,7 +342,7 @@ export function SolutionProofsSection() {
               <Link
                 key={portal.href}
                 href={portal.href}
-                className="group flex min-w-0 items-start justify-between gap-3 rounded-2xl bg-paper-card p-5 shadow-editorial ring-1 ring-paper-line transition-all hover:-translate-y-0.5 hover:ring-paper-line-strong"
+                className="group flex min-w-0 items-start justify-between gap-3 rounded-2xl bg-paper-card p-5 shadow-editorial ring-1 ring-paper-line transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_20px_40px_-16px_rgb(20_20_18/0.18)] hover:ring-paper-line-strong"
               >
                 <div className="min-w-0">
                   <p className="text-sm font-semibold text-paper-ink group-hover:underline">

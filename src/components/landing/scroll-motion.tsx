@@ -9,11 +9,13 @@ const EASE_EDITORIAL = [0.22, 1, 0.36, 1] as const;
 export function ScrollReveal({
   children,
   delay = 0,
+  amount = 0.15,
   className,
   as = "div",
 }: {
   children: React.ReactNode;
   delay?: number;
+  amount?: number;
   className?: string;
   as?: "div" | "li" | "article";
 }) {
@@ -24,21 +26,46 @@ export function ScrollReveal({
       className={className}
       initial={{ opacity: 0, y: 22 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.1 }}
-      transition={{ duration: 0.75, delay, ease: EASE_EDITORIAL }}
+      viewport={{ once: true, amount }}
+      transition={{ duration: 0.72, delay, ease: EASE_EDITORIAL }}
     >
       {children}
     </Comp>
   );
 }
 
+export function InteractiveCard({
+  children,
+  className,
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) {
+  const prefersReducedMotion = useReducedMotion();
+
+  return (
+    <motion.div
+      className={cn(
+        "transition-shadow duration-300 hover:shadow-[0_20px_40px_-16px_rgb(20_20_18/0.18)] dark:hover:shadow-[0_20px_40px_-16px_rgb(0_0_0/0.65)]",
+        className,
+      )}
+      whileHover={prefersReducedMotion ? undefined : { y: -4 }}
+      transition={{ duration: 0.24, ease: EASE_EDITORIAL }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
 export function ImageReveal({
   children,
   delay = 0,
+  amount = 0.15,
   className,
 }: {
   children: React.ReactNode;
   delay?: number;
+  amount?: number;
   className?: string;
 }) {
   return (
@@ -46,7 +73,7 @@ export function ImageReveal({
       className={className}
       initial={{ opacity: 0, scale: 1.03 }}
       whileInView={{ opacity: 1, scale: 1 }}
-      viewport={{ once: true, amount: 0.1 }}
+      viewport={{ once: true, amount }}
       transition={{ duration: 0.85, delay, ease: EASE_EDITORIAL }}
     >
       {children}

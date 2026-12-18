@@ -4,8 +4,8 @@ const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
   images: {
-    // Next 16 requires an explicit allowlist; 85 is used for large hero banners.
-    qualities: [75, 85],
+    // Next 16 requires an explicit allowlist; 75, 80, and 85 cover thumbnails and hero banners.
+    qualities: [75, 80, 85],
   },
   partialPrefetching: true,
   turbopack: {

@@ -36,22 +36,28 @@ export function IncidentsSection() {
                 offline.
               </p>
               <p className="mt-6 text-xs text-paper-subtle">
-                Sources: Korea Times (27 Sep 2025); Asia Economy (28 Sep 2025).
+                Sources: Korea Times (27 Sep 2025); Asia Economy (28 Sep 2025); Yonhap News.
               </p>
             </ScrollReveal>
           </div>
 
           <div className="min-w-0 lg:col-span-6">
             <ImageReveal delay={0.08}>
-              <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-paper-card shadow-editorial ring-1 ring-paper-line">
-                <Image
-                  src="/images/v4/incident-daejeon.webp"
-                  alt="Emergency responders outside the Daejeon national data center following the September 2025 UPS battery explosion"
-                  fill
-                  quality={85}
-                  sizes="(max-width: 1024px) 100vw, 620px"
-                  className="object-cover"
-                />
+              <div className="group rounded-2xl bg-paper-card p-2.5 shadow-editorial ring-1 ring-paper-line">
+                <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl bg-paper-alt">
+                  <Image
+                    src="/images/v4/incident-daejeon.webp"
+                    alt="Korean 119 fire trucks and emergency crews responding at night outside the Daejeon national data center"
+                    fill
+                    quality={85}
+                    sizes="(max-width: 1024px) 100vw, 620px"
+                    className="rounded-2xl object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+                  />
+                </div>
+                <p className="mt-2.5 px-1.5 text-xs text-paper-subtle">
+                  Korean 119 emergency response outside the National Information Resources Service
+                  (NIRS), Daejeon.
+                </p>
               </div>
             </ImageReveal>
           </div>
@@ -67,14 +73,14 @@ export function IncidentsSection() {
           <div className="order-2 min-w-0 lg:order-1 lg:col-span-6">
             <ImageReveal delay={0.08}>
               <div className="rounded-2xl bg-paper-card p-3 shadow-editorial ring-1 ring-paper-line sm:p-5">
-                <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-paper-alt">
+                <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-paper-alt">
                   <Image
                     src="/images/v4/incident-kakao.webp"
                     alt="KakaoTalk 503 service outage dialog shown during the October 2022 Pangyo data center fire"
                     fill
                     quality={85}
                     sizes="(max-width: 1024px) 100vw, 580px"
-                    className="object-contain"
+                    className="rounded-2xl object-contain"
                   />
                 </div>
               </div>
@@ -114,12 +120,12 @@ export function IncidentsSection() {
         </div>
       </section>
 
-      {/* Chapter 3: Moss Landing, California */}
+      {/* Chapter 3: Moss Landing, California (Dual Full-Color Editorial Composition) */}
       <section
         aria-labelledby="incident-moss-title"
         className="flex min-h-[75vh] items-center border-t border-paper-line bg-paper-alt py-24 lg:py-32"
       >
-        <div className="mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-12 px-gutter lg:grid-cols-12 lg:gap-16">
+        <div className="mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-12 px-gutter lg:grid-cols-12 lg:gap-14">
           <div className="min-w-0 lg:col-span-5">
             <ScrollReveal>
               <p className="text-xs font-medium tracking-widest text-terracotta uppercase">
@@ -145,22 +151,44 @@ export function IncidentsSection() {
                 thermal runaway fire.
               </p>
               <p className="mt-6 text-xs text-paper-subtle">
-                Sources: US EPA; Fortune (17 Jan 2025). Photo: Guy Churchward, CC BY 2.0.
+                Sources: US EPA; Fortune (17 Jan 2025). Night shoreline &amp; plant fire
+                photography.
               </p>
             </ScrollReveal>
           </div>
 
-          <div className="min-w-0 lg:col-span-7">
-            <ImageReveal delay={0.08}>
-              <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl bg-paper-card shadow-editorial ring-1 ring-paper-line">
-                <Image
-                  src="/images/v4/incident-moss-landing.webp"
-                  alt="Smoke plume rising from the January 2025 Moss Landing 300 MW battery energy storage fire"
-                  fill
-                  quality={85}
-                  sizes="(max-width: 1024px) 100vw, 720px"
-                  className="object-cover"
-                />
+          <div className="min-w-0 space-y-5 lg:col-span-7">
+            <ImageReveal delay={0.06}>
+              <div className="group rounded-2xl bg-paper-card p-2.5 shadow-editorial ring-1 ring-paper-line">
+                <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl bg-paper-alt">
+                  <Image
+                    src="/images/v4/incident-moss-landing-1.webp"
+                    alt="Wide night shoreline view of orange flames and towering smoke plume from the January 2025 Moss Landing 300 MW battery fire"
+                    fill
+                    quality={85}
+                    sizes="(max-width: 1024px) 100vw, 720px"
+                    className="rounded-2xl object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+                  />
+                </div>
+              </div>
+            </ImageReveal>
+
+            <ImageReveal delay={0.16} className="sm:ml-10 lg:ml-14">
+              <div className="group rounded-2xl bg-paper-card p-2.5 shadow-editorial ring-1 ring-paper-line">
+                <div className="relative aspect-[16/9] w-full overflow-hidden rounded-2xl bg-paper-alt">
+                  <Image
+                    src="/images/v4/incident-moss-landing-2.webp"
+                    alt="Elevated night view of the burning Moss Landing grid battery storage plant beside twin power plant stacks"
+                    fill
+                    quality={85}
+                    sizes="(max-width: 1024px) 100vw, 640px"
+                    className="rounded-2xl object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+                  />
+                </div>
+                <p className="mt-2 px-1.5 text-xs text-paper-subtle">
+                  Night shoreline &amp; elevated facility views of the January 2025 Vistra 300 MW
+                  battery storage fire.
+                </p>
               </div>
             </ImageReveal>
           </div>
@@ -188,14 +216,14 @@ export function IncidentsSection() {
           <div className="mt-12 grid grid-cols-1 gap-10 lg:grid-cols-2 lg:gap-12">
             <ScrollReveal delay={0.06} as="article" className="min-w-0">
               <div className="overflow-hidden rounded-2xl bg-paper-card p-3 shadow-editorial ring-1 ring-paper-line">
-                <div className="relative aspect-[16/11] w-full overflow-hidden rounded-xl bg-paper-alt">
+                <div className="relative aspect-[16/11] w-full overflow-hidden rounded-2xl bg-paper-alt">
                   <Image
                     src="/images/v4/incident-al-bagour.webp"
                     alt="Egyptian news report on the September 2026 Al-Bagour Specialized Hospital UPS explosion"
                     fill
                     quality={85}
                     sizes="(max-width: 1024px) 100vw, 580px"
-                    className="object-cover object-top"
+                    className="rounded-2xl object-cover object-top"
                   />
                 </div>
               </div>
@@ -216,14 +244,14 @@ export function IncidentsSection() {
 
             <ScrollReveal delay={0.14} as="article" className="min-w-0">
               <div className="overflow-hidden rounded-2xl bg-paper-card p-3 shadow-editorial ring-1 ring-paper-line">
-                <div className="relative aspect-[16/11] w-full overflow-hidden rounded-xl bg-paper-alt">
+                <div className="relative aspect-[16/11] w-full overflow-hidden rounded-2xl bg-paper-alt">
                   <Image
                     src="/images/v4/incident-ismailia.webp"
                     alt="Egyptian news report on the January 2026 Ismailia e-scooter battery apartment fire"
                     fill
                     quality={85}
                     sizes="(max-width: 1024px) 100vw, 580px"
-                    className="object-cover object-top"
+                    className="rounded-2xl object-cover object-top"
                   />
                 </div>
               </div>

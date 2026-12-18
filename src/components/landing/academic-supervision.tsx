@@ -2,13 +2,48 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
-import { Award, Maximize2, ShieldCheck, X } from "lucide-react";
+import { Award, BookOpen, ExternalLink, Maximize2, ShieldCheck, X } from "lucide-react";
 import { ImageReveal, ScrollReveal } from "./scroll-motion";
+
+const GOOGLE_SCHOLAR_URL =
+  "https://scholar.google.com/citations?hl=en&user=WgCImDcAAAAJ&view_op=list_works&sortby=pubdate";
+const RESEARCHGATE_URL = "https://www.researchgate.net/profile/Ahmed-Okilly";
 
 const CREDENTIALS = [
   "B.Sc. (Honors) 2012 & M.Sc. 2017, Assiut University",
   "Ph.D. 2022 & Postdoctoral Researcher, KOREATECH (South Korea)",
-  "Research focus: semiconductor reliability & IGBT lifetime estimation",
+  "Electrical Engineering Dept., Assiut University (verified aun.edu.eg)",
+] as const;
+
+const RESEARCH_AREAS = [
+  "Power Electronics",
+  "Power Systems",
+  "Machine Learning",
+  "Semiconductor Reliability",
+] as const;
+
+const SCHOLAR_METRICS = [
+  { value: "189", label: "Total Citations (182 since 2021)" },
+  { value: "9", label: "h-index (Google Scholar)" },
+  { value: "9", label: "i10-index" },
+] as const;
+
+const RECENT_PUBLICATIONS = [
+  {
+    title:
+      "Thermal-Stress-Induced Degradation Monitoring and Deep-Neural-Network-Driven Lifetime Prediction of IGBT Modules in a Two-Level SVPWM Inverter",
+    venue: "Electronics, vol. 15, no. 8, Art. 1678 · 2026",
+  },
+  {
+    title:
+      "Estimation of Peak Junction Hotspot Temperature in Three-Level TNPC-IGBT Modules for Traction Inverters Through Chip-Level Modeling and Experimental Validation",
+    venue: "Energies, vol. 18, no. 14, Art. 3829 · 2025",
+  },
+  {
+    title:
+      "Experimental Implementation of a 3-Level TNPC-IGBT Inverter for Uniform Stress Distribution and THD Mitigation: MPC-Driven Switching Optimization",
+    venue: "IEEE Access · 2025",
+  },
 ] as const;
 
 export function AcademicSupervision() {
@@ -45,18 +80,18 @@ export function AcademicSupervision() {
         </ScrollReveal>
 
         <div className="mt-12 grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
-          {/* Supervisor Profile */}
+          {/* Supervisor Profile & Verified Scholarly Record */}
           <ScrollReveal className="lg:col-span-7">
             <div className="rounded-2xl bg-paper-card p-7 shadow-editorial ring-1 ring-paper-line sm:p-9">
               <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
-                <ImageReveal className="relative aspect-[9/10] w-40 shrink-0 overflow-hidden rounded-xl bg-paper-alt ring-1 ring-paper-line sm:w-44">
+                <ImageReveal className="relative aspect-[9/10] w-40 shrink-0 overflow-hidden rounded-2xl bg-paper-alt ring-1 ring-paper-line sm:w-44">
                   <Image
                     src="/images/v4/supervisor-okilly.webp"
                     alt="Portrait of Dr. Ahmed H. Okilly, Assistant Professor of Electrical Engineering at Assiut University"
                     fill
                     quality={85}
                     sizes="180px"
-                    className="object-cover object-top"
+                    className="rounded-2xl object-cover object-top"
                   />
                 </ImageReveal>
                 <div className="min-w-0">
@@ -70,20 +105,56 @@ export function AcademicSupervision() {
                   <p className="mt-1 text-sm font-semibold text-paper-muted">
                     Assistant Professor of Electrical Engineering, Assiut University
                   </p>
-                  <ul className="mt-4 space-y-1.5 text-sm text-paper-muted">
+                  <ul className="mt-3 space-y-1.5 text-sm text-paper-muted">
                     {CREDENTIALS.map((item) => (
                       <li key={item}>· {item}</li>
                     ))}
                   </ul>
+                  <div className="mt-4 flex flex-wrap gap-1.5">
+                    {RESEARCH_AREAS.map((area) => (
+                      <span
+                        key={area}
+                        className="rounded-pill border border-paper-line bg-paper-alt px-2.5 py-0.5 text-[11px] font-medium text-paper-ink"
+                      >
+                        {area}
+                      </span>
+                    ))}
+                  </div>
                 </div>
               </div>
 
-              <div className="mt-7 rounded-xl bg-paper-alt p-6 ring-1 ring-paper-line">
-                <p className="text-xs font-semibold tracking-wide text-olive uppercase">
-                  Published IEEE Paper · IEEE JESTPE, Dec 2026
-                </p>
+              {/* Verified Google Scholar Metrics Strip */}
+              <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
+                {SCHOLAR_METRICS.map((m) => (
+                  <div
+                    key={m.label}
+                    className="rounded-xl bg-paper-alt px-4 py-3 ring-1 ring-paper-line"
+                  >
+                    <p className="stat-display text-2xl font-bold text-paper-ink">{m.value}</p>
+                    <p className="mt-0.5 text-xs text-paper-muted">{m.label}</p>
+                  </div>
+                ))}
+              </div>
+
+              {/* Featured IEEE JESTPE Paper */}
+              <div className="mt-5 rounded-xl bg-paper-alt p-5 ring-1 ring-olive/35 sm:p-6">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-xs font-semibold tracking-wide text-olive uppercase">
+                    Featured IEEE Paper · IEEE JESTPE (2026)
+                  </p>
+                  <a
+                    href="https://doi.org/10.1109/JESTPE.2026.3683721"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="num inline-flex items-center gap-1 text-[11px] font-semibold text-paper-muted underline-offset-2 hover:text-paper-ink hover:underline"
+                  >
+                    DOI: 10.1109/JESTPE.2026.3683721
+                    <ExternalLink aria-hidden className="size-3" />
+                  </a>
+                </div>
                 <p className="mt-2 text-base leading-snug font-semibold text-paper-ink">
-                  Machine-learning lifetime prediction of IGBT modules
+                  Development of an Accelerated Thermal Cycling Test Setup and
+                  Machine-Learning-Based Lifetime Prediction of IGBT Modules in Inverter Operation
                 </p>
                 <p className="mt-2 text-sm leading-relaxed text-paper-muted">
                   Random Forest RUL with{" "}
@@ -92,6 +163,49 @@ export function AcademicSupervision() {
                   <span className="stat-display font-semibold text-paper-ink">20–60%</span> of life
                   data — the same predictive-maintenance paradigm applied to power electronics.
                 </p>
+              </div>
+
+              {/* Selected Peer-Reviewed Publications */}
+              <div className="mt-5 border-t border-paper-line pt-5">
+                <p className="flex items-center gap-1.5 text-xs font-semibold tracking-wide text-paper-muted uppercase">
+                  <BookOpen aria-hidden className="size-3.5 text-olive" />
+                  Selected Recent Publications
+                </p>
+                <ul className="mt-3 space-y-2.5">
+                  {RECENT_PUBLICATIONS.map((pub) => (
+                    <li
+                      key={pub.title}
+                      className="rounded-xl border border-paper-line bg-paper-card px-4 py-3"
+                    >
+                      <p className="text-xs leading-snug font-semibold text-paper-ink">
+                        {pub.title}
+                      </p>
+                      <p className="mt-1 text-[11px] text-paper-muted">{pub.venue}</p>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              {/* Official Profile Buttons */}
+              <div className="mt-6 flex flex-wrap gap-3">
+                <a
+                  href={GOOGLE_SCHOLAR_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex h-10 items-center gap-1.5 rounded-pill bg-charcoal px-4 text-xs font-semibold text-on-charcoal transition-transform hover:scale-[1.02] dark:bg-paper-ink dark:text-paper"
+                >
+                  Google Scholar
+                  <ExternalLink aria-hidden className="size-3.5" />
+                </a>
+                <a
+                  href={RESEARCHGATE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex h-10 items-center gap-1.5 rounded-pill border border-paper-line-strong bg-paper-card px-4 text-xs font-semibold text-paper-ink transition-colors hover:bg-paper-alt"
+                >
+                  ResearchGate
+                  <ExternalLink aria-hidden className="size-3.5 text-paper-muted" />
+                </a>
               </div>
             </div>
           </ScrollReveal>
@@ -118,7 +232,7 @@ export function AcademicSupervision() {
                 type="button"
                 onClick={() => setZoomOpen(true)}
                 aria-label="Inspect signed Assiut STEM School and ISEF academic supervision approval form"
-                className="group relative mt-4 block aspect-[14/18] w-full overflow-hidden rounded-xl bg-paper-alt ring-1 ring-paper-line transition-transform hover:scale-[1.01]"
+                className="group relative mt-4 block aspect-[14/18] w-full overflow-hidden rounded-2xl bg-paper-alt ring-1 ring-paper-line transition-transform hover:scale-[1.01]"
               >
                 <Image
                   src="/images/v4/supervision-approval-form.webp"
@@ -126,7 +240,7 @@ export function AcademicSupervision() {
                   fill
                   quality={85}
                   sizes="(max-width: 1024px) 100vw, 460px"
-                  className="object-cover object-top"
+                  className="rounded-2xl object-cover object-top"
                 />
               </button>
 

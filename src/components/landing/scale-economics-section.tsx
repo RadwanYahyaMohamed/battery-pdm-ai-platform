@@ -9,12 +9,48 @@ import {
 } from "./scroll-motion";
 
 const DOWNTIME_RIPPLES = [
-  { icon: Clock, title: "Idle workers", line: "Paid, but producing nothing." },
-  { icon: PackageX, title: "Spoiled materials", line: "Food and medicine lose cooling." },
-  { icon: Wrench, title: "Emergency repairs", line: "Rush parts and night-shift crews." },
-  { icon: AlertTriangle, title: "Penalties", line: "Missed delivery contracts." },
-  { icon: TrendingDown, title: "Reputation", line: "Customers move to competitors." },
-  { icon: HeartPulse, title: "Safety", line: "In a hospital, it can be a life." },
+  {
+    num: "01",
+    icon: Clock,
+    title: "Idle workers",
+    line: "Full shifts paid while lines sit completely dark waiting for backup restoration.",
+    isCritical: false,
+  },
+  {
+    num: "02",
+    icon: PackageX,
+    title: "Spoiled materials",
+    line: "Temperature-sensitive pharma, food, and chemical batches lose active cooling.",
+    isCritical: false,
+  },
+  {
+    num: "03",
+    icon: Wrench,
+    title: "Emergency repairs",
+    line: "Rush courier hardware, overtime night-shift crews, and emergency generator rentals.",
+    isCritical: false,
+  },
+  {
+    num: "04",
+    icon: AlertTriangle,
+    title: "Contract penalties",
+    line: "Missed SLA uptime windows and delayed customer delivery schedules trigger fines.",
+    isCritical: false,
+  },
+  {
+    num: "05",
+    icon: TrendingDown,
+    title: "Reputation loss",
+    line: "Once a platform or data center drops unexpectedly, enterprise clients move elsewhere.",
+    isCritical: false,
+  },
+  {
+    num: "06",
+    icon: HeartPulse,
+    title: "Human safety",
+    line: "In a hospital ICU or emergency 119 center, one unwarned outage can cost a life.",
+    isCritical: true,
+  },
 ] as const;
 
 export function ScaleEconomicsSection() {
@@ -53,7 +89,7 @@ export function ScaleEconomicsSection() {
         </div>
       </section>
 
-      {/* Chapter B: Data Center Outage Impact & One Hour of Downtime (Calm Warm Stone) */}
+      {/* Chapter B: Data Center Outage Impact & Elevated "One Hour of Downtime" Showcase */}
       <section
         aria-labelledby="outage-cost-title"
         className="relative overflow-hidden border-t border-paper-line bg-paper-alt py-24 text-paper-ink lg:py-32"
@@ -61,8 +97,9 @@ export function ScaleEconomicsSection() {
         <div aria-hidden className="pointer-events-none absolute inset-0">
           <Image
             src="/images/v4/server-racks-hall.webp"
-            alt=""
+            alt="Data center server hall racks"
             fill
+            loading="eager"
             quality={75}
             sizes="100vw"
             className="object-cover opacity-[0.045] grayscale dark:opacity-[0.08]"
@@ -124,30 +161,45 @@ export function ScaleEconomicsSection() {
             </ScrollReveal>
           </div>
 
-          {/* Slide 12: One Hour of Downtime Is Not One Hour */}
-          <div className="mt-20 border-t border-paper-line pt-14">
+          {/* Slide 12: Elevated Visual Showcase — One Hour of Downtime Is Never Just One Hour */}
+          <div className="mt-24 border-t border-paper-line pt-16 lg:pt-20">
             <ScrollReveal>
-              <p className="font-serif text-2xl font-normal text-paper-ink sm:text-3xl">
+              <p className="text-xs font-medium tracking-widest text-terracotta uppercase">
+                Cascading Operational Impact
+              </p>
+              <h3 className="mt-3 max-w-3xl font-serif text-[clamp(1.95rem,1.3rem+2vw,3rem)] leading-[1.1] font-normal text-balance text-paper-ink">
                 One hour of downtime is never just one hour.
+              </h3>
+              <p className="mt-3 max-w-2xl text-base leading-relaxed text-paper-muted">
+                When backup power drops without warning, losses multiply simultaneously across
+                people, inventory, contracts, and human safety.
               </p>
             </ScrollReveal>
 
-            <ul className="mt-8 grid grid-cols-1 gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {DOWNTIME_RIPPLES.map((item, idx) => {
                 const Icon = item.icon;
                 return (
-                  <ScrollReveal
-                    key={item.title}
-                    as="li"
-                    delay={idx * 0.05}
-                    className="flex items-start gap-4"
-                  >
-                    <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-paper-card text-olive ring-1 ring-paper-line">
-                      <Icon aria-hidden className="size-5" strokeWidth={1.75} />
-                    </span>
-                    <div>
-                      <p className="text-base font-semibold text-paper-ink">{item.title}</p>
-                      <p className="mt-0.5 text-sm text-paper-muted">{item.line}</p>
+                  <ScrollReveal key={item.title} as="li" delay={idx * 0.06} className="min-w-0">
+                    <div className="group flex h-full min-w-0 flex-col justify-between rounded-2xl bg-paper-card p-6 shadow-editorial ring-1 ring-paper-line transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_20px_40px_-16px_rgb(20_20_18/0.18)] hover:ring-paper-line-strong sm:p-7 dark:hover:shadow-[0_20px_40px_-16px_rgb(0_0_0/0.65)]">
+                      <div>
+                        <div className="flex items-center justify-between gap-3">
+                          <span
+                            className={
+                              item.isCritical
+                                ? "inline-flex size-12 shrink-0 items-center justify-center rounded-xl bg-terracotta-soft text-terracotta transition-transform duration-300 group-hover:scale-105"
+                                : "inline-flex size-12 shrink-0 items-center justify-center rounded-xl bg-olive-soft text-olive transition-transform duration-300 group-hover:scale-105"
+                            }
+                          >
+                            <Icon aria-hidden className="size-6" strokeWidth={1.75} />
+                          </span>
+                          <span className="num text-xs font-semibold text-paper-subtle">
+                            {item.num}
+                          </span>
+                        </div>
+                        <p className="mt-5 text-lg font-semibold text-paper-ink">{item.title}</p>
+                        <p className="mt-2 text-sm leading-relaxed text-paper-muted">{item.line}</p>
+                      </div>
                     </div>
                   </ScrollReveal>
                 );
@@ -215,27 +267,31 @@ export function ScaleEconomicsSection() {
 
           <div className="grid min-w-0 grid-cols-2 gap-4 lg:col-span-6">
             <ImageReveal delay={0.06}>
-              <div className="relative aspect-[3/4] w-full overflow-hidden rounded-2xl bg-paper-card shadow-editorial ring-1 ring-paper-line">
-                <Image
-                  src="/images/v4/telecom-spain-blackout.webp"
-                  alt="Madrid blackout in April 2025 leaving city screens dark"
-                  fill
-                  quality={80}
-                  sizes="(max-width: 1024px) 50vw, 320px"
-                  className="object-cover"
-                />
+              <div className="overflow-hidden rounded-2xl bg-paper-card p-2 shadow-editorial ring-1 ring-paper-line">
+                <div className="relative aspect-[3/4] w-full overflow-hidden rounded-2xl bg-paper-alt">
+                  <Image
+                    src="/images/v4/telecom-spain-blackout.webp"
+                    alt="Madrid blackout in April 2025 leaving city screens dark"
+                    fill
+                    quality={80}
+                    sizes="(max-width: 1024px) 50vw, 320px"
+                    className="rounded-2xl object-cover"
+                  />
+                </div>
               </div>
             </ImageReveal>
             <ImageReveal delay={0.14} className="mt-8">
-              <div className="relative aspect-[3/4] w-full overflow-hidden rounded-2xl bg-paper-card shadow-editorial ring-1 ring-paper-line">
-                <Image
-                  src="/images/v4/telecom-tower.webp"
-                  alt="Telecom cellular tower relying on backup battery strings"
-                  fill
-                  quality={80}
-                  sizes="(max-width: 1024px) 50vw, 320px"
-                  className="object-cover"
-                />
+              <div className="overflow-hidden rounded-2xl bg-paper-card p-2 shadow-editorial ring-1 ring-paper-line">
+                <div className="relative aspect-[3/4] w-full overflow-hidden rounded-2xl bg-paper-alt">
+                  <Image
+                    src="/images/v4/telecom-tower.webp"
+                    alt="Telecom cellular tower relying on backup battery strings"
+                    fill
+                    quality={80}
+                    sizes="(max-width: 1024px) 50vw, 320px"
+                    className="rounded-2xl object-cover"
+                  />
+                </div>
               </div>
             </ImageReveal>
           </div>

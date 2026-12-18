@@ -1,9 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
-import { ChevronDown } from "lucide-react";
+import { Activity, ArrowRight, ChevronDown, Cpu, FileText, Gauge, ShieldAlert } from "lucide-react";
+import { PAPER_PDF_PATH } from "@/lib/seo";
 import { cn } from "@/lib/utils";
+import { ReferencesShowcase } from "./references-showcase";
 import { ScrollReveal } from "./scroll-motion";
 
 interface FaqItem {
@@ -89,22 +92,39 @@ const FAQ_ITEMS: FaqItem[] = [
   },
 ];
 
-const RECAP_POINTS = [
-  { num: "01", text: "Batteries fail silently, and fail when they are needed most." },
-  { num: "02", text: "Inspections and BMS cutoffs miss it. A fixed schedule wastes good cells." },
-  { num: "03", text: "Our $94 node predicts remaining life and names what failed, on the device." },
-  { num: "04", text: "Tested strictly, reported honestly, with a clear path to industry." },
-] as const;
-
-const SOURCES_LIST = [
-  "Korea Times (27 Sep 2025) & Asia Economy (28 Sep 2025) — Daejeon NIRS UPS fire & battery age.",
-  "Korea Times (16 Oct 2022) & Data Center Knowledge (24 Oct 2022) — Pangyo Kakao outage & BMS claim.",
-  "US EPA & Fortune (17 Jan 2025) — Moss Landing Vistra 300 MW BESS fire.",
-  "Youm7 (13 Sep 2026), Egypt Telegraph (14 Sep 2026), Copts Today (24 Jan 2026) — Al-Bagour Hospital & Ismailia.",
-  "GSMA (Iberian grid collapse, Apr 2025); KTVU / FCC (13 Nov 2019); Al Borsa (25 Jun 2014).",
-  "IEA Global EV Outlook; Uptime Institute Annual Outage Analysis 2025; Siemens Senseye (2024).",
-  "US DOE FEMP O&M Best Practices Guide 3.0; Deloitte Predictive Maintenance.",
-  "F. Wang et al., Nature Commun. 15 (2024); C. F. Henao Villa et al., Information (May 2026).",
+const RECAP_CARDS = [
+  {
+    num: "01",
+    stat: "0 Alerts",
+    title: "Batteries fail silently when needed most",
+    text: "Routine periodic inspections and fixed threshold BMS cutoffs miss latent degradation until smoke, outage, or explosion.",
+    accent: "terracotta" as const,
+    icon: ShieldAlert,
+  },
+  {
+    num: "02",
+    stat: "210 → 475",
+    title: "Fixed schedules waste healthy cell life",
+    text: "Across 28 identical Samsung 25R cells, lifespan varied > 2× — fixed replacement discards 56% of strong cells.",
+    accent: "olive" as const,
+    icon: Gauge,
+  },
+  {
+    num: "03",
+    stat: "< 1 ms · $94",
+    title: "Predict life & name faults on-device",
+    text: "Pure Python + NumPy on a Raspberry Pi 5 runs calibrated sensing, zero-training RUL, and 1 Hz fault isolation completely offline.",
+    accent: "olive" as const,
+    icon: Cpu,
+  },
+  {
+    num: "04",
+    stat: "1,387 / 1,387",
+    title: "Tested strictly, reported honestly",
+    text: "Cell-disjoint splits across 11 cohorts, exact ARM64 vs. x86-64 parity, negative controls, and a Phase I–V path to industry.",
+    accent: "terracotta" as const,
+    icon: Activity,
+  },
 ] as const;
 
 export function BeforeYouAsk() {
@@ -120,7 +140,7 @@ export function BeforeYouAsk() {
         <ScrollReveal>
           <div className="max-w-3xl">
             <p className="inline-flex rounded-pill border border-paper-line bg-paper-card px-3.5 py-1 text-xs font-medium tracking-widest text-olive uppercase">
-              05 · Before You Ask
+              06 · Before You Ask
             </p>
             <h2
               id="faq-title"
@@ -143,7 +163,7 @@ export function BeforeYouAsk() {
             return (
               <div
                 key={item.id}
-                className="overflow-hidden rounded-2xl bg-paper-card shadow-editorial ring-1 ring-paper-line"
+                className="overflow-hidden rounded-2xl bg-paper-card shadow-editorial ring-1 ring-paper-line transition-colors hover:ring-paper-line-strong"
               >
                 <button
                   id={buttonId}
@@ -217,34 +237,86 @@ export function BeforeYouAsk() {
           })}
         </div>
 
-        {/* In 30 Seconds — Calm Executive Recap */}
-        <ScrollReveal delay={0.08}>
-          <div className="mt-16 rounded-3xl bg-paper-card p-8 shadow-editorial ring-1 ring-paper-line-strong sm:p-12">
-            <p className="text-xs font-semibold tracking-widest text-olive uppercase">
-              In 30 Seconds
-            </p>
-            <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-              {RECAP_POINTS.map((point) => (
-                <div key={point.num} className="min-w-0 border-t border-paper-line pt-4">
-                  <p className="stat-display text-sm font-bold text-olive">{point.num}</p>
-                  <p className="mt-2 text-sm leading-relaxed text-paper-ink">{point.text}</p>
-                </div>
-              ))}
+        {/* Grand Finale: In 30 Seconds */}
+        <div className="mt-24 border-t border-paper-line pt-20 lg:pt-24">
+          <ScrollReveal>
+            <div className="max-w-3xl">
+              <p className="text-xs font-medium tracking-widest text-olive uppercase">
+                Executive Summary
+              </p>
+              <h3 className="mt-3 font-serif text-[clamp(2.2rem,1.4rem+2.6vw,3.6rem)] leading-[1.08] font-normal tracking-[-0.02em] text-paper-ink">
+                In 30 Seconds.
+              </h3>
+              <p className="mt-3 text-base leading-relaxed text-paper-muted sm:text-lg">
+                The entire project in four verifiable facts.
+              </p>
             </div>
-          </div>
-        </ScrollReveal>
+          </ScrollReveal>
 
-        {/* Compact Collapsible Sources */}
-        <details className="mt-8 rounded-2xl bg-paper-card px-6 py-4 ring-1 ring-paper-line">
-          <summary className="cursor-pointer list-none text-xs font-semibold tracking-wide text-paper-muted uppercase select-none hover:text-paper-ink">
-            Sources &amp; Citations (click to expand)
-          </summary>
-          <ul className="mt-4 grid grid-cols-1 gap-2 border-t border-paper-line pt-4 text-xs text-paper-muted md:grid-cols-2">
-            {SOURCES_LIST.map((src) => (
-              <li key={src}>· {src}</li>
-            ))}
+          <ul className="mt-12 grid grid-cols-1 gap-5 md:grid-cols-2">
+            {RECAP_CARDS.map((card, idx) => {
+              const Icon = card.icon;
+              return (
+                <ScrollReveal key={card.num} as="li" delay={idx * 0.06} className="min-w-0">
+                  <div className="group flex h-full min-w-0 flex-col justify-between rounded-3xl bg-paper-card p-7 shadow-editorial ring-1 ring-paper-line transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_20px_40px_-16px_rgb(20_20_18/0.18)] hover:ring-paper-line-strong sm:p-8 dark:hover:shadow-[0_20px_40px_-16px_rgb(0_0_0/0.65)]">
+                    <div>
+                      <div className="flex items-center justify-between gap-3">
+                        <span
+                          className={
+                            card.accent === "terracotta"
+                              ? "inline-flex size-11 shrink-0 items-center justify-center rounded-xl bg-terracotta-soft text-terracotta transition-transform duration-300 group-hover:scale-105"
+                              : "inline-flex size-11 shrink-0 items-center justify-center rounded-xl bg-olive-soft text-olive transition-transform duration-300 group-hover:scale-105"
+                          }
+                        >
+                          <Icon aria-hidden className="size-5" strokeWidth={1.75} />
+                        </span>
+                        <span className="num text-xs font-semibold text-paper-subtle">
+                          {card.num}
+                        </span>
+                      </div>
+                      <p className="stat-display mt-6 text-3xl font-bold text-paper-ink sm:text-4xl">
+                        {card.stat}
+                      </p>
+                      <p className="mt-2 text-lg font-semibold text-paper-ink">{card.title}</p>
+                      <p className="mt-2 text-sm leading-relaxed text-paper-muted">{card.text}</p>
+                    </div>
+                  </div>
+                </ScrollReveal>
+              );
+            })}
           </ul>
-        </details>
+
+          {/* Finale Action Bar */}
+          <ScrollReveal delay={0.18}>
+            <div className="mt-10 flex flex-wrap items-center gap-3">
+              <Link
+                href="/dashboard"
+                className="inline-flex h-11 items-center gap-2 rounded-pill bg-charcoal px-5 text-sm font-semibold text-on-charcoal transition-transform hover:scale-[1.02] dark:bg-paper-ink dark:text-paper"
+              >
+                Launch Live Dashboard
+                <ArrowRight aria-hidden className="size-4" />
+              </Link>
+              <Link
+                href="/models"
+                className="inline-flex h-11 items-center rounded-pill border border-paper-line-strong bg-paper-card px-5 text-sm font-semibold text-paper-ink transition-colors hover:bg-paper"
+              >
+                Explore 28-Cell Models
+              </Link>
+              <a
+                href={PAPER_PDF_PATH}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-11 items-center gap-2 rounded-pill border border-paper-line-strong bg-paper-card px-5 text-sm font-medium text-paper-muted transition-colors hover:bg-paper hover:text-paper-ink"
+              >
+                <FileText aria-hidden className="size-4 text-olive" />
+                Read Full 25-Page Paper
+              </a>
+            </div>
+          </ScrollReveal>
+        </div>
+
+        {/* Collapsible Interactive Sources, References & Citations Hub */}
+        <ReferencesShowcase />
       </div>
     </section>
   );
