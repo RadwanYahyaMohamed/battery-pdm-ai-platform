@@ -13,7 +13,7 @@ export const PI_SEND_INTERVAL_S = 5;
 /** The station is "Live" only while its newest reading is younger than 3 send intervals. */
 export const STATION_TIMEOUT_MS = 3 * PI_SEND_INTERVAL_S * 1000;
 
-/** Polling cadence: fast when Realtime failed, slow back-up check while Realtime is up. */
+/** Polling cadence: fast when Realtime failed or the station is offline, slow back-up while Live. */
 const POLL_FALLBACK_MS = 5_000;
 const POLL_BACKUP_MS = 30_000;
 
@@ -58,8 +58,12 @@ function start() {
         if (alive) set({ loaded: true, error: true });
       })
       .finally(() => {
-        if (alive)
-          timer = setTimeout(poll, snap.realtimeFailed ? POLL_FALLBACK_MS : POLL_BACKUP_MS);
+        if (!alive) return;
+        // Poll fast when Realtime failed OR the station looks offline, so a silently dropped
+        // socket can never delay "back to Live" by more than 5 s. While Live, Realtime carries
+        // the updates and a slow back-up check is enough.
+        const stale = !snap.latest || Date.now() - ms(snap.latest) > STATION_TIMEOUT_MS;
+        timer = setTimeout(poll, snap.realtimeFailed || stale ? POLL_FALLBACK_MS : POLL_BACKUP_MS);
       });
   };
 
