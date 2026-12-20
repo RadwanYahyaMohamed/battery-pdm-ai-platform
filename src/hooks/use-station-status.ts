@@ -5,13 +5,9 @@ import type { SensorReading } from "@/types";
 import { getLatestReading, subscribeToReadings } from "@/lib/services";
 import { useNow } from "./use-now";
 
-/**
- * The Pi sends one reading every 5 s: `--interval 5` in the systemd unit
- * /etc/systemd/system/batterypm-sensors.service on rpi5-rig-01.
- */
-export const PI_SEND_INTERVAL_S = 5;
-/** The station is "Live" only while its newest reading is younger than 3 send intervals. */
-export const STATION_TIMEOUT_MS = 3 * PI_SEND_INTERVAL_S * 1000;
+import { PI_SEND_INTERVAL_S, STATION_TIMEOUT_MS } from "@/lib/station";
+
+export { PI_SEND_INTERVAL_S, STATION_TIMEOUT_MS };
 
 /** Polling cadence: fast when Realtime failed or the station is offline, slow back-up while Live. */
 const POLL_FALLBACK_MS = 5_000;

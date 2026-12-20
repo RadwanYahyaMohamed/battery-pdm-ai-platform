@@ -13,6 +13,7 @@ const ROUTES: Array<{
   { path: "/rul", changeFrequency: "monthly", priority: 0.9 },
   { path: "/fault-diagnosis", changeFrequency: "monthly", priority: 0.9 },
   { path: "/fault-diagnosis/tester", changeFrequency: "monthly", priority: 0.8 },
+  { path: "/assistant", changeFrequency: "monthly", priority: 0.7 },
   { path: "/calibration", changeFrequency: "monthly", priority: 0.9 },
   { path: "/models", changeFrequency: "monthly", priority: 0.8 },
   { path: "/datasets", changeFrequency: "monthly", priority: 0.8 },

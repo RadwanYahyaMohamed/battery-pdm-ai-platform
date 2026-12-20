@@ -58,6 +58,26 @@ npm run build        # production build
 
 Never commit `.env.local` or server API keys (`APPWRITE_API_KEY`). Write-scoped API keys stay exclusively on the Raspberry Pi 5 uploader.
 
+Server-only variables for the **Ask the Project** assistant (`/assistant`, route `/api/assistant`):
+
+| Variable                      | Purpose                                                                    |
+| ----------------------------- | -------------------------------------------------------------------------- |
+| `GEMINI_API_KEY`              | Google Gemini API key. **Required**; never prefix with `NEXT_PUBLIC_`.     |
+| `GEMINI_MODEL`                | Optional. Default `gemini-flash-lite-latest`.                              |
+| `GEMINI_FALLBACK_MODEL`       | Optional. Used when the main model is busy. Default `gemini-flash-latest`. |
+| `ASSISTANT_PER_IP_PER_MINUTE` | Optional rate limit per visitor (default 6).                               |
+| `ASSISTANT_PER_IP_PER_DAY`    | Optional rate limit per visitor (default 100).                             |
+| `ASSISTANT_ALL_PER_MINUTE`    | Optional limit for all visitors together (default 12).                     |
+| `ASSISTANT_ALL_PER_DAY`       | Optional limit for all visitors together (default 500).                    |
+
+The assistant answers only from `src/data/assistant/kb.json`, built from the paper, the website pages, the final reports and result files. After those change, rebuild it with the dev server running:
+
+```bash
+node scripts/build_assistant_kb.mjs --bpm D:/BatteryPM --site http://localhost:3000
+```
+
 ## Deployment (Appwrite Sites)
 
 Hosted on **Appwrite Sites** (`battery-pdm-dashboard`), connected to `main` on GitHub (`RadwanYahyaMohamed/battery-pdm-ai-platform`). Pushing to `main` triggers automatic Next.js SSR builds (Node 22, `npm install`, `npm run build`, output `./.next`).
+
+Before deploying the assistant, add `GEMINI_API_KEY` in Appwrite Console → Sites → `battery-pdm-dashboard` → Settings → Environment variables, then redeploy. Without it `/api/assistant` answers 502 and the page shows an error.

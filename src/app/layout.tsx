@@ -1,5 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { DM_Sans, JetBrains_Mono, Newsreader, Plus_Jakarta_Sans } from "next/font/google";
+import {
+  DM_Sans,
+  IBM_Plex_Sans_Arabic,
+  JetBrains_Mono,
+  Newsreader,
+  Plus_Jakarta_Sans,
+} from "next/font/google";
 import "katex/dist/katex.min.css";
 import { AppProviders } from "@/components/providers/app-providers";
 import {
@@ -31,6 +37,15 @@ const dmSans = DM_Sans({
   variable: "--font-dm-sans",
   weight: ["400", "500", "600", "700"],
   display: "swap",
+});
+
+// Arabic letters (the assistant answers in Arabic); Latin text keeps DM Sans.
+const plexArabic = IBM_Plex_Sans_Arabic({
+  subsets: ["arabic"],
+  variable: "--font-arabic",
+  weight: ["400", "500", "600"],
+  display: "swap",
+  preload: false,
 });
 
 const jetbrainsMono = JetBrains_Mono({
@@ -110,7 +125,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html
       lang="en"
-      className={`${dmSans.variable} ${newsreader.variable} ${jetbrainsMono.variable} ${plusJakartaSans.variable}`}
+      className={`${dmSans.variable} ${newsreader.variable} ${jetbrainsMono.variable} ${plusJakartaSans.variable} ${plexArabic.variable}`}
       suppressHydrationWarning
     >
       <body className={`${dmSans.className} min-h-dvh font-sans antialiased`}>

@@ -8,6 +8,7 @@ import {
   House,
   LayoutGrid,
   type LucideIcon,
+  MessageCircleQuestion,
   Ruler,
   Settings,
   ShieldAlert,
@@ -66,6 +67,7 @@ export const NAV_ITEMS: NavItem[] = [
     icon: BriefcaseBusiness,
   },
   { href: "/bmc", label: "BMC", short: "BMC", icon: LayoutGrid },
+  { href: "/assistant", label: "Ask the Project", short: "Ask", icon: MessageCircleQuestion },
   { href: "/settings", label: "Settings & Health", short: "Settings", icon: Settings },
 ];
 
