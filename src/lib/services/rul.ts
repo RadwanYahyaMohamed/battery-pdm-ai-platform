@@ -54,7 +54,9 @@ export async function getEdgeRulRecords(limit = 20): Promise<ServiceResult<EdgeR
   const res = await tablesDB.listRows({
     databaseId: appwriteConfig.databaseId,
     tableId: appwriteConfig.tables.edgeRulRecords,
-    queries: [Query.orderDesc("timestamp"), Query.limit(limit)],
+    // `timestamp` is the Pi's upload time (1 s resolution): a replay run uploads many
+    // discharges in the same second, so break ties by discharge number.
+    queries: [Query.orderDesc("timestamp"), Query.orderDesc("discharge_no"), Query.limit(limit)],
   });
   return result(
     res.rows.map((r) => toEdgeRul(asRaw(r))),
