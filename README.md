@@ -2,7 +2,7 @@
 
 Web engineering platform and telemetry dashboard for industrial lithium-ion battery diagnostics and Remaining Useful Life (RUL) prognostics on Raspberry Pi 5, backed by **Appwrite TablesDB & Realtime**.
 
-- **Live deployment:** https://battery-pdm-dashboard.appwrite.network
+- **Live deployment:** https://pdm.engineer/
 - **Hardware node:** Raspberry Pi 5 (4 GB) monitoring a single 18650 cell (target: Samsung INR18650-25R; EVE ICR18650/26V mounted), `INA219` (I²C `0x40`, `0.1 Ω` R100 shunt), `DS18B20` (1-Wire `GPIO4`), `DHT11` (`GPIO17`, ambient temp only), TP4056 1.0 A CC-CV charger, resistive loads (`~1.8 Ω` / `10 Ω`), 4 A fuse, and Relay + `IRFZ44N` MOSFET hardware interlock.
 - **Strictly isolated ML tracks:**
   1. **Track 1 (Fault Diagnosis):** Stage-0 limit rules + 1-RC electrical & lumped thermal physics residuals + CUSUM detector + RF/SVM/ANN isolation (v1 → v4 across 24,988 held-out twins; per-cell CUSUM calibration pending ≥ 14 clean rig cycles).
