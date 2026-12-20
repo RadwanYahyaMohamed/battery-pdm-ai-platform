@@ -25,15 +25,17 @@ import {
 import { REFUSAL_CODES } from "@/data/rul-results";
 import { DEFAULT_DEVICE_ID } from "@/lib/config";
 import { getEdgeRulRecords, pingAppwrite, type HealthResult } from "@/lib/services";
-import { useLiveReadings } from "@/hooks/use-live-readings";
+import { useStationStatus, type StationStatus } from "@/hooks/use-station-status";
 import { useService } from "@/hooks/use-service";
-import { fmt, fmtDateTime, fmtTime, PLACEHOLDER } from "@/lib/format";
+import { fmt, fmtCairoDateTime, PLACEHOLDER } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { EdgeRulRecord } from "@/types";
 import { SplineChart, paddedDomain, type SplineSeries } from "@/components/charts/spline-chart";
 import { ChartCard, Disclosure, Segmented } from "@/components/shared/chapter";
+import { PiRecords } from "./pi-records";
+import { StationBadge } from "./station-badge";
 
-type Source = "nasa-b0005" | "samsung-25r" | "live";
+type Source = "nasa-b0005" | "samsung-25r" | "live" | "records";
 type TraceChannel = "voltageV" | "currentA" | "temp";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -41,7 +43,8 @@ const EASE = [0.22, 1, 0.36, 1] as const;
 const SOURCE_TABS: { value: Source; label: string }[] = [
   { value: "nasa-b0005", label: "NASA B0005" },
   { value: "samsung-25r", label: "Samsung 25R" },
-  { value: "live", label: "Our station" },
+  { value: "live", label: "Our station (Live)" },
+  { value: "records", label: "Pi records" },
 ];
 
 const TRACE_TABS: { value: TraceChannel; label: string }[] = [
@@ -83,47 +86,39 @@ const REFUSAL_PLAIN: Record<string, string> = {
 
 const fetchEdgeRecords = () => getEdgeRulRecords(10);
 
-/** How recent the newest reading must be to call the station live. */
-const LIVE_WINDOW_MS = 2 * 60 * 1000;
-
-/** Current time, refreshed every `every` ms (0 on the server, so nothing looks live before hydration). */
-function useNow(every: number) {
-  const [now, setNow] = useState(0);
-  useEffect(() => {
-    const first = setTimeout(() => setNow(Date.now()), 0);
-    const t = setInterval(() => setNow(Date.now()), every);
-    return () => {
-      clearTimeout(first);
-      clearInterval(t);
-    };
-  }, [every]);
-  return now;
-}
+/**
+ * Below this the INA219 reads a floating input: the cell switch is open or the cell is out.
+ * A real 18650 never sits under 2.0 V in this rig (software cut-off is 3.0 V).
+ */
+const NO_CELL_BELOW_V = 2.0;
+/**
+ * VIN- of the INA219 has no load wired, so no current can flow. The calibration
+ * I = (1.046 · I_raw − 9.16 mA) / 1000 then shows about −0.009 A at zero.
+ */
+const NO_CURRENT_BELOW_A = 0.02;
 
 export function LiveDashboard() {
   const [sourceOverride, setSourceOverride] = useState<Source | null>(null);
 
-  // Appwrite: live readings and the edge RUL log. Kept exactly as before.
-  const { readings, latest, loading: liveLoading } = useLiveReadings(60);
+  // Appwrite: the Pi's newest reading (Realtime + polling fallback) and the edge RUL log.
+  const station = useStationStatus();
   const edgeRecords = useService(fetchEdgeRecords);
   const edgeList = edgeRecords.data ?? [];
   const hasRigRecord = edgeList.some((r) => r.sourceLabel === "RIG");
   const latestEdge = edgeList.find((r) => r.sourceLabel === "RIG") ?? edgeList[0] ?? null;
   const source: Source = sourceOverride ?? (hasRigRecord ? "live" : "nasa-b0005");
-  // A reading only counts as "live" if it is fresh. Old rows stay in the
-  // database after the Pi is switched off, so the newest row alone is not enough.
-  const now = useNow(15_000);
-  const hasLiveTelemetry =
-    readings.length > 0 &&
-    latest !== undefined &&
-    now - new Date(latest.timestamp).getTime() < LIVE_WINDOW_MS;
+  // "Live" only while the newest real reading is younger than STATION_TIMEOUT_MS (15 s).
+  // Old rows stay in the database after the Pi is switched off, so the newest row alone is not enough.
+  const live = station.state === "live";
+  const isStation = source === "live" || source === "records";
 
-  const profile =
-    source === "live" ? null : (REPLAY_PROFILES.find((p) => p.id === source) ?? REPLAY_PROFILES[0]);
+  const profile = isStation
+    ? null
+    : (REPLAY_PROFILES.find((p) => p.id === source) ?? REPLAY_PROFILES[0]);
 
   return (
     <div className="flex flex-col gap-10 pt-10">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
         <Segmented
           tabs={SOURCE_TABS}
           value={source}
@@ -136,16 +131,20 @@ export function LiveDashboard() {
             aria-hidden
             className={cn(
               "size-2 rounded-full",
-              source === "live" && hasLiveTelemetry ? "bg-olive" : "bg-amber-muted",
+              isStation ? (live ? "bg-olive" : "bg-terracotta") : "bg-amber-muted",
             )}
           />
-          {source === "live"
-            ? hasLiveTelemetry
-              ? `Live from the Pi · ${fmtTime(latest.timestamp)}`
-              : latest
-                ? `Our station · offline, last reading ${fmtDateTime(latest.timestamp)}`
-                : "Our station · offline"
-            : "Replay of real lab data, not our station"}
+          <span className="tabular-nums">
+            {isStation
+              ? live
+                ? `Live from the Pi · ${fmtCairoDateTime(station.lastSeen!)}`
+                : station.lastSeen
+                  ? `Our station · offline, last reading ${fmtCairoDateTime(station.lastSeen)}`
+                  : station.state === "loading"
+                    ? "Our station · checking…"
+                    : "Our station · offline"
+              : "Replay of real lab data, not our station"}
+          </span>
         </p>
       </div>
 
@@ -159,12 +158,13 @@ export function LiveDashboard() {
         >
           {profile ? (
             <ReplayView profile={profile} />
+          ) : source === "records" ? (
+            <PiRecords />
           ) : (
             <LiveView
-              hasLiveTelemetry={hasLiveTelemetry}
-              latest={latest}
+              station={station}
               latestEdge={latestEdge}
-              loading={liveLoading || edgeRecords.loading}
+              loading={edgeRecords.loading}
               onShowReplay={() => setSourceOverride("nasa-b0005")}
             />
           )}
@@ -546,19 +546,27 @@ function Reading({
   value,
   unit,
   note,
+  muted = false,
 }: {
   label: string;
   sensor: string;
   value: string;
   unit: string;
   note?: string;
+  /** Grey out values that are not live (last reading before the Pi went offline). */
+  muted?: boolean;
 }) {
   return (
     <div>
       <dt className="text-base text-paper-ink">
         {label} <span className="text-sm text-paper-subtle">· {sensor}</span>
       </dt>
-      <dd className="stat-display mt-2 text-4xl font-bold text-paper-ink lg:text-5xl">
+      <dd
+        className={cn(
+          "stat-display mt-2 text-4xl font-bold lg:text-5xl",
+          muted ? "text-paper-subtle" : "text-paper-ink",
+        )}
+      >
         {value}
         <span className="ml-1.5 text-xl font-semibold text-paper-muted">{unit}</span>
       </dd>
@@ -634,7 +642,6 @@ function DischargeTraceChart({
 /* Live station                                                        */
 /* ------------------------------------------------------------------ */
 
-type LiveReading = NonNullable<ReturnType<typeof useLiveReadings>["latest"]>;
 type EdgeRecord = EdgeRulRecord;
 
 const READINESS = [
@@ -661,14 +668,12 @@ const READINESS = [
 ] as const;
 
 function LiveView({
-  hasLiveTelemetry,
-  latest,
+  station,
   latestEdge,
   loading,
   onShowReplay,
 }: {
-  hasLiveTelemetry: boolean;
-  latest: LiveReading | undefined;
+  station: StationStatus;
   latestEdge: EdgeRecord | null;
   loading: boolean;
   onShowReplay: () => void;
@@ -692,7 +697,11 @@ function LiveView({
     };
   }, []);
 
-  const live = hasLiveTelemetry && latest !== undefined;
+  const live = station.state === "live";
+  const latest = station.latest;
+  // Honest notes on what the numbers mean, from the station wiring.
+  const noCell = latest !== null && latest.voltageV < NO_CELL_BELOW_V;
+  const noCurrent = latest !== null && Math.abs(latest.currentA) < NO_CURRENT_BELOW_A;
   const edgeRul = useMemo(() => {
     if (!latestEdge) return null;
     if (latestEdge.status === "OK" && latestEdge.rulEfc !== null)
@@ -711,15 +720,20 @@ function LiveView({
               live ? "text-olive" : "text-paper-ink",
             )}
           >
-            {live ? "Live" : "Offline"}
+            {station.state === "loading" ? "Checking…" : live ? "Live" : "Offline"}
           </p>
           <p className="mt-4 max-w-lg text-lg leading-relaxed text-paper-ink">
-            {live
-              ? "Readings are coming in from our station right now."
-              : latest
-                ? `The Pi is off. Last reading: ${fmtDateTime(latest.timestamp)}.`
-                : "The Pi is off. Numbers appear when it sends readings."}
+            {station.state === "loading"
+              ? "Looking for the newest reading from the Pi."
+              : live
+                ? "Readings are coming in from our station right now."
+                : latest
+                  ? "No reading in the last 15 s, so the Pi is off or offline."
+                  : "The Pi is off. Numbers appear when it sends readings."}
           </p>
+          <div className="mt-4">
+            <StationBadge status={station} />
+          </div>
           <div className="mt-6 flex flex-wrap items-center gap-3">
             <span className="inline-flex items-center gap-2 text-sm text-paper-muted">
               <span
@@ -781,29 +795,48 @@ function LiveView({
 
       <section aria-label="Live sensor readings">
         <h2 className="font-serif text-3xl font-normal text-paper-ink">What the sensors read</h2>
+        <p className="mt-2 text-sm text-paper-muted tabular-nums">
+          {latest
+            ? `${live ? "Newest reading" : "Last reading before the Pi went offline"} · ${fmtCairoDateTime(latest.timestamp)} (Cairo)`
+            : "No reading yet"}
+        </p>
         <dl className="mt-8 grid grid-cols-2 gap-x-8 gap-y-10 border-t border-paper-line-strong pt-8 lg:grid-cols-4">
           <Reading
             label="Voltage"
             sensor="INA219"
-            value={live ? fmt(latest.voltageV, 3) : PLACEHOLDER}
+            note={
+              noCell
+                ? "No cell on the sensor: the cell switch is open or the cell is out."
+                : undefined
+            }
+            value={latest ? fmt(latest.voltageV, 3) : PLACEHOLDER}
+            muted={!live}
             unit="V"
           />
           <Reading
             label="Current"
             sensor="INA219"
-            value={live ? fmt(latest.currentA, 3) : PLACEHOLDER}
+            note={
+              noCurrent
+                ? "No load is wired, so no current flows. The small negative value is the calibration offset at zero."
+                : undefined
+            }
+            value={latest ? fmt(latest.currentA, 3) : PLACEHOLDER}
+            muted={!live}
             unit="A"
           />
           <Reading
             label="Cell temperature"
             sensor="DS18B20"
-            value={live ? fmt(latest.cellTempC, 1) : PLACEHOLDER}
+            value={latest ? fmt(latest.cellTempC, 1) : PLACEHOLDER}
+            muted={!live}
             unit="°C"
           />
           <Reading
             label="Room temperature"
             sensor="DHT11"
-            value={live ? fmt(latest.ambientTempC, 1) : PLACEHOLDER}
+            value={latest ? fmt(latest.ambientTempC, 1) : PLACEHOLDER}
+            muted={!live}
             unit="°C"
           />
         </dl>
