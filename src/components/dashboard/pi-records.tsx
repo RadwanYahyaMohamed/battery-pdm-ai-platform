@@ -174,7 +174,7 @@ async function writeExport(kind: "xlsx" | "csv", rows: SensorReading[], name: st
       { width: 12 },
       { width: 20 },
       { width: 21 },
-      { width: 22 },
+      { width: 30 },
       { width: 30 },
       { width: 13 },
       { width: 28 },
