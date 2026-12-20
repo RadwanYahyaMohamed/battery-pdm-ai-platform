@@ -3,6 +3,7 @@ import {
   BrainCircuit,
   BriefcaseBusiness,
   Database,
+  FlaskConical,
   Hourglass,
   House,
   LayoutGrid,
@@ -44,6 +45,12 @@ export const NAV_ITEMS: NavItem[] = [
     icon: ShieldAlert,
     primaryMobile: true,
   },
+  {
+    href: "/fault-diagnosis/tester",
+    label: "Fault Tester",
+    short: "Tester",
+    icon: FlaskConical,
+  },
   { href: "/rul", label: "RUL Prognostics", short: "RUL", icon: Hourglass, primaryMobile: true },
   {
     href: "/models",
@@ -62,9 +69,16 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/settings", label: "Settings & Health", short: "Settings", icon: Settings },
 ];
 
+const matches = (pathname: string, href: string) =>
+  pathname === href || pathname.startsWith(`${href}/`);
+
+/** Active = this item matches and no longer (more specific) item matches too. */
 export function isActive(pathname: string, href: string) {
   if (href === "/") return pathname === "/";
-  return pathname === href || pathname.startsWith(`${href}/`);
+  if (!matches(pathname, href)) return false;
+  return !NAV_ITEMS.some(
+    (n) => n.href.length > href.length && n.href.startsWith(href) && matches(pathname, n.href),
+  );
 }
 
 export const PLATFORM_NAV_ITEMS = NAV_ITEMS.filter((n) => n.href !== "/");
