@@ -1,7 +1,8 @@
-import { Cpu } from "lucide-react";
-import { USE_MOCK_DATA, DEFAULT_DEVICE_ID } from "@/lib/config";
-import { cn } from "@/lib/utils";
+import { Cpu, MessageCircleQuestion } from "lucide-react";
+import Link from "next/link";
+import { DEFAULT_DEVICE_ID } from "@/lib/config";
 import { Brand } from "./brand";
+import { StationPill } from "./station-pill";
 import { ThemeToggle } from "./theme-toggle";
 
 /** Top bar inside the content shell: edge station context (left), backend mode + theme (right). */
@@ -24,20 +25,15 @@ export function Topbar() {
       </div>
 
       <div className="ml-auto flex items-center gap-2">
-        <span
-          className={cn(
-            "inline-flex h-11 items-center gap-2 rounded-pill border border-paper-line bg-paper-card px-4 text-sm font-medium text-paper-ink",
-          )}
+        <Link
+          href="/assistant"
+          aria-label="Ask the project (AI assistant)"
+          className="inline-flex h-11 shrink-0 items-center gap-2 rounded-pill border border-paper-line bg-paper-card px-3.5 text-sm font-medium text-paper-ink transition-colors hover:bg-paper-alt focus-visible:ring-2 focus-visible:ring-focus sm:px-4"
         >
-          <span
-            aria-hidden
-            className={cn("size-2 rounded-full", USE_MOCK_DATA ? "bg-amber-muted" : "bg-olive")}
-          />
-          <span className="hidden sm:inline">
-            {USE_MOCK_DATA ? "Replay · Edge Rig Ready (3/3)" : "Live · Appwrite"}
-          </span>
-          <span className="sm:hidden">{USE_MOCK_DATA ? "Replay" : "Live"}</span>
-        </span>
+          <MessageCircleQuestion aria-hidden className="size-[18px]" strokeWidth={1.5} />
+          <span className="hidden sm:inline">Ask</span>
+        </Link>
+        <StationPill />
         <ThemeToggle className="md:hidden xl:grid" />
       </div>
     </div>

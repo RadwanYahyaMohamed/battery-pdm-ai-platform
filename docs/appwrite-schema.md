@@ -2,7 +2,7 @@
 
 > Provisioned in Appwrite TablesDB (`battery_pdm`) and matched 1:1 with `src/lib/config.ts` and `src/lib/services/*`.
 
-- **Project:** My first project (`6ad3b32900096a76a144`)
+- **Project:** Predictive maintenance (`6b1d72e10026240114ab`)
 - **Endpoint:** `https://fra.cloud.appwrite.io/v1`
 - **Database ID:** `battery_pdm`
 
@@ -27,7 +27,8 @@
 | `device_id` | string(64) | yes | e.g. `rpi5-rig-01` |
 
 Indexes: `idx_timestamp` (`timestamp` desc), `idx_device_timestamp` (`device_id` asc + `timestamp` desc).
-Realtime: `/dashboard` subscribes to `.create` row events when live ingestion is active.
+Realtime: `/dashboard` and the top-bar pill subscribe to `.create` row events (`src/hooks/use-station-status.ts`), with a 5 s polling fallback if Realtime fails.
+Live / Offline: **Live** only while the newest row's Pi `timestamp` is ≤ 15 s old (3 × the Pi's 5 s send interval); otherwise **Offline**. Every reading is appended (one row per reading, never overwritten), so `/dashboard` → *Pi records* lists and exports the full history.
 
 ## `fault_predictions`
 
@@ -67,8 +68,8 @@ Realtime: `/dashboard` subscribes to `.create` row events when live ingestion is
 | --- | --- | --- | --- |
 | `device_id` | string(64) | yes | Unique index `uq_device_id` |
 | `name` | string(128) | yes | e.g. "Raspberry Pi 5 · Single-Cell 18650 Test Station" |
-| `status` | enum | no | `online`, `offline` (derived offline after 30 s inactivity) |
-| `last_seen` | datetime | no | Updated by edge uploader |
+| `status` | enum | no | `online`, `offline`. Not updated by the Pi; the website does not use it |
+| `last_seen` | datetime | no | Not updated by the Pi; the website does not use it |
 
 ## Permissions & CORS
 

@@ -2,7 +2,16 @@
 
 import { Fragment } from "react";
 import Image from "next/image";
-import { CloudUpload, Cpu, Database, HardDrive, MonitorSmartphone } from "lucide-react";
+import Link from "next/link";
+import {
+  ArrowRight,
+  CloudUpload,
+  Cpu,
+  Database,
+  FlaskConical,
+  HardDrive,
+  MonitorSmartphone,
+} from "lucide-react";
 import { faultLabel, type FaultPrediction } from "@/types";
 import { getFaultPredictions } from "@/lib/services";
 import { useService } from "@/hooks/use-service";
@@ -200,6 +209,26 @@ export function FaultView() {
             Alarm + fault name → the safety cutoff and the dashboard.
           </p>
         </ScrollReveal>
+        <Link
+          href="/fault-diagnosis/tester"
+          className="group mt-10 flex max-w-3xl items-center gap-4 rounded-2xl bg-charcoal p-5 text-on-charcoal transition-colors hover:bg-charcoal/90 focus-visible:ring-2 focus-visible:ring-focus sm:p-6"
+        >
+          <span className="grid size-12 shrink-0 place-items-center rounded-full bg-white/10 text-olive-mid">
+            <FlaskConical aria-hidden className="size-5" strokeWidth={1.6} />
+          </span>
+          <span className="min-w-0">
+            <span className="block font-serif text-xl">
+              Test the fault model on a run it never saw
+            </span>
+            <span className="mt-0.5 block text-sm text-on-charcoal-muted">
+              Fault tester: real held-out runs, press Play, honest scores.
+            </span>
+          </span>
+          <ArrowRight
+            aria-hidden
+            className="ml-auto size-5 shrink-0 transition-transform group-hover:translate-x-1"
+          />
+        </Link>
       </Chapter>
 
       {/* 2 · Faults it can name (slide 39) */}

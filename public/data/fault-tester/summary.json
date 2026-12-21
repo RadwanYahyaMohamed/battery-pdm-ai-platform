@@ -1,0 +1,1856 @@
+{
+ "source": {
+  "script": "scripts/export_fault_traces.py",
+  "bpm_commit": "c7932df318cb5999109322794ed4da5c1b03e1c4",
+  "files": [
+   "fault_id/results/v4/{SAM,ARTS,CAT}_success.csv",
+   "fault_id/results/v4/{SAM,ARTS}_methods.csv",
+   "fault_id/results/v4/{SAM,ARTS}_confusion_SYS.csv",
+   "fault_id/results/v3/ecui_cycle_per_ohm.csv (model SYS)",
+   "bench_v4_PI5.csv measured on the Raspberry Pi 5"
+  ],
+  "targets": "criterion_v3.md section 7: detection >= 0.80 of qualifying faults, clean-run false alarms <= 5 %, isolation balanced accuracy >= 0.80 (strict), correct-detection rate > 0.05 above both comparators (S0, V2RF)"
+ },
+ "targets": {
+  "detection": 0.8,
+  "false_alarm_runs": 0.05,
+  "isolation": 0.8,
+  "margin": 0.05
+ },
+ "success": {
+  "SAM": {
+   "type": "SAM",
+   "detection_qual": {
+    "raw": 0.640774027879677,
+    "sig3": 0.641
+   },
+   "iso_ba_strict_qual": {
+    "raw": 0.992727336490027,
+    "sig3": 0.993
+   },
+   "fa_runs": {
+    "raw": 0.069327731092437,
+    "sig3": 0.0693
+   },
+   "margin_over_best_comparator": {
+    "raw": -0.143892149669846,
+    "sig3": -0.144
+   },
+   "pass_detection": {
+    "raw": 0.0,
+    "sig3": 0.0
+   },
+   "pass_isolation": {
+    "raw": 1.0,
+    "sig3": 1.0
+   },
+   "pass_false_alarms": {
+    "raw": 0.0,
+    "sig3": 0.0
+   },
+   "pass_margin": {
+    "raw": 0.0,
+    "sig3": 0.0
+   }
+  },
+  "ARTS": {
+   "type": "ARTS",
+   "detection_qual": {
+    "raw": 0.731799450549451,
+    "sig3": 0.732
+   },
+   "iso_ba_strict_qual": {
+    "raw": 0.897026214359807,
+    "sig3": 0.897
+   },
+   "fa_runs": {
+    "raw": 0.277777777777778,
+    "sig3": 0.278
+   },
+   "margin_over_best_comparator": {
+    "raw": 0.199519230769231,
+    "sig3": 0.2
+   },
+   "pass_detection": {
+    "raw": 0.0,
+    "sig3": 0.0
+   },
+   "pass_isolation": {
+    "raw": 1.0,
+    "sig3": 1.0
+   },
+   "pass_false_alarms": {
+    "raw": 0.0,
+    "sig3": 0.0
+   },
+   "pass_margin": {
+    "raw": 1.0,
+    "sig3": 1.0
+   }
+  },
+  "CAT": {
+   "type": "CAT",
+   "detection_qual": {
+    "raw": 0.753164556962025,
+    "sig3": 0.753
+   },
+   "iso_ba_strict_qual": {
+    "raw": 0.850663085445694,
+    "sig3": 0.851
+   },
+   "fa_runs": {
+    "raw": 0.133333333333333,
+    "sig3": 0.133
+   },
+   "margin_over_best_comparator": {
+    "raw": 0.245569620253165,
+    "sig3": 0.246
+   },
+   "pass_detection": {
+    "raw": 0.0,
+    "sig3": 0.0
+   },
+   "pass_isolation": {
+    "raw": 1.0,
+    "sig3": 1.0
+   },
+   "pass_false_alarms": {
+    "raw": 0.0,
+    "sig3": 0.0
+   },
+   "pass_margin": {
+    "raw": 1.0,
+    "sig3": 1.0
+   }
+  }
+ },
+ "methods": {
+  "SAM": {
+   "S0": {
+    "n_clean_runs": {
+     "raw": 476.0,
+     "sig3": 476.0
+    },
+    "fa_runs": {
+     "raw": 0.0,
+     "sig3": 0.0
+    },
+    "fa_per_hour": {
+     "raw": 0.0,
+     "sig3": 0.0
+    },
+    "pre_onset_alarm_share": {
+     "raw": 0.0,
+     "sig3": 0.0
+    },
+    "n_seen_faults": {
+     "raw": 15664.0,
+     "sig3": 15700.0
+    },
+    "n_qual_faults": {
+     "raw": 10904.0,
+     "sig3": 10900.0
+    },
+    "detection_all": {
+     "raw": 0.514364147088866,
+     "sig3": 0.514
+    },
+    "detection_qual": {
+     "raw": 0.559152604548789,
+     "sig3": 0.559
+    },
+    "missed_qual": {
+     "raw": 0.440847395451211,
+     "sig3": 0.441
+    },
+    "delay_RMSE_s": {
+     "raw": 2462.18666940871,
+     "sig3": 2460.0
+    },
+    "delay_MAE_s": {
+     "raw": 1534.16106281778,
+     "sig3": 1530.0
+    },
+    "delay_median_s": {
+     "raw": 680.0,
+     "sig3": 680.0
+    },
+    "iso_ba_strict_qual": {
+     "raw": 1.0,
+     "sig3": 1.0
+    },
+    "iso_ba_covered_qual": {
+     "raw": 1.0,
+     "sig3": 1.0
+    },
+    "iso_coverage_qual": {
+     "raw": 1.0,
+     "sig3": 1.0
+    },
+    "iso_accuracy_qual": {
+     "raw": 1.0,
+     "sig3": 1.0
+    },
+    "iso_macro_f1_qual": {
+     "raw": 1.0,
+     "sig3": 1.0
+    },
+    "iso_kappa_qual": {
+     "raw": 1.0,
+     "sig3": 1.0
+    },
+    "correct_detection_qual": {
+     "raw": 0.559152604548789,
+     "sig3": 0.559
+    }
+   },
+   "V2RF": {
+    "n_clean_runs": {
+     "raw": 476.0,
+     "sig3": 476.0
+    },
+    "fa_runs": {
+     "raw": 0.0441176470588235,
+     "sig3": 0.0441
+    },
+    "fa_per_hour": {
+     "raw": 0.0202901818064703,
+     "sig3": 0.0203
+    },
+    "pre_onset_alarm_share": {
+     "raw": 0.0,
+     "sig3": 0.0
+    },
+    "n_seen_faults": {
+     "raw": 15664.0,
+     "sig3": 15700.0
+    },
+    "n_qual_faults": {
+     "raw": 10904.0,
+     "sig3": 10900.0
+    },
+    "detection_all": {
+     "raw": 0.777962206332993,
+     "sig3": 0.778
+    },
+    "detection_qual": {
+     "raw": 0.780080704328687,
+     "sig3": 0.78
+    },
+    "missed_qual": {
+     "raw": 0.219919295671313,
+     "sig3": 0.22
+    },
+    "delay_RMSE_s": {
+     "raw": 2390.06185806948,
+     "sig3": 2390.0
+    },
+    "delay_MAE_s": {
+     "raw": 1621.30378556313,
+     "sig3": 1620.0
+    },
+    "delay_median_s": {
+     "raw": 960.0,
+     "sig3": 960.0
+    },
+    "iso_ba_strict_qual": {
+     "raw": 0.999741868869386,
+     "sig3": 1.0
+    },
+    "iso_ba_covered_qual": {
+     "raw": 0.999741868869386,
+     "sig3": 1.0
+    },
+    "iso_coverage_qual": {
+     "raw": 1.0,
+     "sig3": 1.0
+    },
+    "iso_accuracy_qual": {
+     "raw": 0.999882435927581,
+     "sig3": 1.0
+    },
+    "iso_macro_f1_qual": {
+     "raw": 0.999832846463778,
+     "sig3": 1.0
+    },
+    "iso_kappa_qual": {
+     "raw": 0.999665692934126,
+     "sig3": 1.0
+    },
+    "correct_detection_qual": {
+     "raw": 0.77998899486427,
+     "sig3": 0.78
+    }
+   },
+   "SYS_SIG": {
+    "n_clean_runs": {
+     "raw": 476.0,
+     "sig3": 476.0
+    },
+    "fa_runs": {
+     "raw": 0.069327731092437,
+     "sig3": 0.0693
+    },
+    "fa_per_hour": {
+     "raw": 0.0318845714101677,
+     "sig3": 0.0319
+    },
+    "pre_onset_alarm_share": {
+     "raw": 0.00676710929519918,
+     "sig3": 0.00677
+    },
+    "n_seen_faults": {
+     "raw": 15664.0,
+     "sig3": 15700.0
+    },
+    "n_qual_faults": {
+     "raw": 10904.0,
+     "sig3": 10900.0
+    },
+    "detection_all": {
+     "raw": 0.580247701736466,
+     "sig3": 0.58
+    },
+    "detection_qual": {
+     "raw": 0.640774027879677,
+     "sig3": 0.641
+    },
+    "missed_qual": {
+     "raw": 0.359225972120323,
+     "sig3": 0.359
+    },
+    "delay_RMSE_s": {
+     "raw": 2400.40898368699,
+     "sig3": 2400.0
+    },
+    "delay_MAE_s": {
+     "raw": 1594.54272219837,
+     "sig3": 1590.0
+    },
+    "delay_median_s": {
+     "raw": 910.0,
+     "sig3": 910.0
+    },
+    "iso_ba_strict_qual": {
+     "raw": 0.869530302846563,
+     "sig3": 0.87
+    },
+    "iso_ba_covered_qual": {
+     "raw": 0.895880263567167,
+     "sig3": 0.896
+    },
+    "iso_coverage_qual": {
+     "raw": 0.96951481322456,
+     "sig3": 0.97
+    },
+    "iso_accuracy_qual": {
+     "raw": 0.869185630456562,
+     "sig3": 0.869
+    },
+    "iso_macro_f1_qual": {
+     "raw": 0.88151453468811,
+     "sig3": 0.882
+    },
+    "iso_kappa_qual": {
+     "raw": 0.746264987114425,
+     "sig3": 0.746
+    },
+    "correct_detection_qual": {
+     "raw": 0.556951577402788,
+     "sig3": 0.557
+    }
+   },
+   "SYS_RF": {
+    "n_clean_runs": {
+     "raw": 476.0,
+     "sig3": 476.0
+    },
+    "fa_runs": {
+     "raw": 0.069327731092437,
+     "sig3": 0.0693
+    },
+    "fa_per_hour": {
+     "raw": 0.0318845714101677,
+     "sig3": 0.0319
+    },
+    "pre_onset_alarm_share": {
+     "raw": 0.00676710929519918,
+     "sig3": 0.00677
+    },
+    "n_seen_faults": {
+     "raw": 15664.0,
+     "sig3": 15700.0
+    },
+    "n_qual_faults": {
+     "raw": 10904.0,
+     "sig3": 10900.0
+    },
+    "detection_all": {
+     "raw": 0.580247701736466,
+     "sig3": 0.58
+    },
+    "detection_qual": {
+     "raw": 0.640774027879677,
+     "sig3": 0.641
+    },
+    "missed_qual": {
+     "raw": 0.359225972120323,
+     "sig3": 0.359
+    },
+    "delay_RMSE_s": {
+     "raw": 2400.40898368699,
+     "sig3": 2400.0
+    },
+    "delay_MAE_s": {
+     "raw": 1594.54272219837,
+     "sig3": 1590.0
+    },
+    "delay_median_s": {
+     "raw": 910.0,
+     "sig3": 910.0
+    },
+    "iso_ba_strict_qual": {
+     "raw": 0.992727336490027,
+     "sig3": 0.993
+    },
+    "iso_ba_covered_qual": {
+     "raw": 0.992727336490027,
+     "sig3": 0.993
+    },
+    "iso_coverage_qual": {
+     "raw": 1.0,
+     "sig3": 1.0
+    },
+    "iso_accuracy_qual": {
+     "raw": 0.992700729927007,
+     "sig3": 0.993
+    },
+    "iso_macro_f1_qual": {
+     "raw": 0.992700691649805,
+     "sig3": 0.993
+    },
+    "iso_kappa_qual": {
+     "raw": 0.985401988834972,
+     "sig3": 0.985
+    },
+    "correct_detection_qual": {
+     "raw": 0.636096845194424,
+     "sig3": 0.636
+    }
+   },
+   "SYS_SVM": {
+    "n_clean_runs": {
+     "raw": 476.0,
+     "sig3": 476.0
+    },
+    "fa_runs": {
+     "raw": 0.069327731092437,
+     "sig3": 0.0693
+    },
+    "fa_per_hour": {
+     "raw": 0.0318845714101677,
+     "sig3": 0.0319
+    },
+    "pre_onset_alarm_share": {
+     "raw": 0.00676710929519918,
+     "sig3": 0.00677
+    },
+    "n_seen_faults": {
+     "raw": 15664.0,
+     "sig3": 15700.0
+    },
+    "n_qual_faults": {
+     "raw": 10904.0,
+     "sig3": 10900.0
+    },
+    "detection_all": {
+     "raw": 0.580247701736466,
+     "sig3": 0.58
+    },
+    "detection_qual": {
+     "raw": 0.640774027879677,
+     "sig3": 0.641
+    },
+    "missed_qual": {
+     "raw": 0.359225972120323,
+     "sig3": 0.359
+    },
+    "delay_RMSE_s": {
+     "raw": 2400.40898368699,
+     "sig3": 2400.0
+    },
+    "delay_MAE_s": {
+     "raw": 1594.54272219837,
+     "sig3": 1590.0
+    },
+    "delay_median_s": {
+     "raw": 910.0,
+     "sig3": 910.0
+    },
+    "iso_ba_strict_qual": {
+     "raw": 0.98487147842258,
+     "sig3": 0.985
+    },
+    "iso_ba_covered_qual": {
+     "raw": 0.98487147842258,
+     "sig3": 0.985
+    },
+    "iso_coverage_qual": {
+     "raw": 1.0,
+     "sig3": 1.0
+    },
+    "iso_accuracy_qual": {
+     "raw": 0.984828968083584,
+     "sig3": 0.985
+    },
+    "iso_macro_f1_qual": {
+     "raw": 0.984828393455303,
+     "sig3": 0.985
+    },
+    "iso_kappa_qual": {
+     "raw": 0.969660008835451,
+     "sig3": 0.97
+    },
+    "correct_detection_qual": {
+     "raw": 0.631052824651504,
+     "sig3": 0.631
+    }
+   },
+   "SYS_ANN": {
+    "n_clean_runs": {
+     "raw": 476.0,
+     "sig3": 476.0
+    },
+    "fa_runs": {
+     "raw": 0.069327731092437,
+     "sig3": 0.0693
+    },
+    "fa_per_hour": {
+     "raw": 0.0318845714101677,
+     "sig3": 0.0319
+    },
+    "pre_onset_alarm_share": {
+     "raw": 0.00676710929519918,
+     "sig3": 0.00677
+    },
+    "n_seen_faults": {
+     "raw": 15664.0,
+     "sig3": 15700.0
+    },
+    "n_qual_faults": {
+     "raw": 10904.0,
+     "sig3": 10900.0
+    },
+    "detection_all": {
+     "raw": 0.580247701736466,
+     "sig3": 0.58
+    },
+    "detection_qual": {
+     "raw": 0.640774027879677,
+     "sig3": 0.641
+    },
+    "missed_qual": {
+     "raw": 0.359225972120323,
+     "sig3": 0.359
+    },
+    "delay_RMSE_s": {
+     "raw": 2400.40898368699,
+     "sig3": 2400.0
+    },
+    "delay_MAE_s": {
+     "raw": 1594.54272219837,
+     "sig3": 1590.0
+    },
+    "delay_median_s": {
+     "raw": 910.0,
+     "sig3": 910.0
+    },
+    "iso_ba_strict_qual": {
+     "raw": 0.991155927255994,
+     "sig3": 0.991
+    },
+    "iso_ba_covered_qual": {
+     "raw": 0.991155927255994,
+     "sig3": 0.991
+    },
+    "iso_coverage_qual": {
+     "raw": 1.0,
+     "sig3": 1.0
+    },
+    "iso_accuracy_qual": {
+     "raw": 0.991126377558323,
+     "sig3": 0.991
+    },
+    "iso_macro_f1_qual": {
+     "raw": 0.991126297397536,
+     "sig3": 0.991
+    },
+    "iso_kappa_qual": {
+     "raw": 0.982253503609201,
+     "sig3": 0.982
+    },
+    "correct_detection_qual": {
+     "raw": 0.63508804108584,
+     "sig3": 0.635
+    }
+   },
+   "SYS": {
+    "n_clean_runs": {
+     "raw": 476.0,
+     "sig3": 476.0
+    },
+    "fa_runs": {
+     "raw": 0.069327731092437,
+     "sig3": 0.0693
+    },
+    "fa_per_hour": {
+     "raw": 0.0318845714101677,
+     "sig3": 0.0319
+    },
+    "pre_onset_alarm_share": {
+     "raw": 0.00676710929519918,
+     "sig3": 0.00677
+    },
+    "n_seen_faults": {
+     "raw": 15664.0,
+     "sig3": 15700.0
+    },
+    "n_qual_faults": {
+     "raw": 10904.0,
+     "sig3": 10900.0
+    },
+    "detection_all": {
+     "raw": 0.580247701736466,
+     "sig3": 0.58
+    },
+    "detection_qual": {
+     "raw": 0.640774027879677,
+     "sig3": 0.641
+    },
+    "missed_qual": {
+     "raw": 0.359225972120323,
+     "sig3": 0.359
+    },
+    "delay_RMSE_s": {
+     "raw": 2400.40898368699,
+     "sig3": 2400.0
+    },
+    "delay_MAE_s": {
+     "raw": 1594.54272219837,
+     "sig3": 1590.0
+    },
+    "delay_median_s": {
+     "raw": 910.0,
+     "sig3": 910.0
+    },
+    "iso_ba_strict_qual": {
+     "raw": 0.992727336490027,
+     "sig3": 0.993
+    },
+    "iso_ba_covered_qual": {
+     "raw": 0.992727336490027,
+     "sig3": 0.993
+    },
+    "iso_coverage_qual": {
+     "raw": 1.0,
+     "sig3": 1.0
+    },
+    "iso_accuracy_qual": {
+     "raw": 0.992700729927007,
+     "sig3": 0.993
+    },
+    "iso_macro_f1_qual": {
+     "raw": 0.992700691649805,
+     "sig3": 0.993
+    },
+    "iso_kappa_qual": {
+     "raw": 0.985401988834972,
+     "sig3": 0.985
+    },
+    "correct_detection_qual": {
+     "raw": 0.636096845194424,
+     "sig3": 0.636
+    }
+   }
+  },
+  "ARTS": {
+   "S0": {
+    "n_clean_runs": {
+     "raw": 108.0,
+     "sig3": 108.0
+    },
+    "fa_runs": {
+     "raw": 0.0555555555555556,
+     "sig3": 0.0556
+    },
+    "fa_per_hour": {
+     "raw": 0.0483270127865221,
+     "sig3": 0.0483
+    },
+    "pre_onset_alarm_share": {
+     "raw": 0.0198952879581152,
+     "sig3": 0.0199
+    },
+    "n_seen_faults": {
+     "raw": 4775.0,
+     "sig3": 4780.0
+    },
+    "n_qual_faults": {
+     "raw": 2912.0,
+     "sig3": 2910.0
+    },
+    "detection_all": {
+     "raw": 0.388062827225131,
+     "sig3": 0.388
+    },
+    "detection_qual": {
+     "raw": 0.471153846153846,
+     "sig3": 0.471
+    },
+    "missed_qual": {
+     "raw": 0.528846153846154,
+     "sig3": 0.529
+    },
+    "delay_RMSE_s": {
+     "raw": 835.949959792432,
+     "sig3": 836.0
+    },
+    "delay_MAE_s": {
+     "raw": 513.154518950437,
+     "sig3": 513.0
+    },
+    "delay_median_s": {
+     "raw": 118.0,
+     "sig3": 118.0
+    },
+    "iso_ba_strict_qual": {
+     "raw": 0.95753846848165,
+     "sig3": 0.958
+    },
+    "iso_ba_covered_qual": {
+     "raw": 0.95753846848165,
+     "sig3": 0.958
+    },
+    "iso_coverage_qual": {
+     "raw": 1.0,
+     "sig3": 1.0
+    },
+    "iso_accuracy_qual": {
+     "raw": 0.973032069970845,
+     "sig3": 0.973
+    },
+    "iso_macro_f1_qual": {
+     "raw": 0.967367174390663,
+     "sig3": 0.967
+    },
+    "iso_kappa_qual": {
+     "raw": 0.955505029831895,
+     "sig3": 0.956
+    },
+    "correct_detection_qual": {
+     "raw": 0.458447802197802,
+     "sig3": 0.458
+    }
+   },
+   "V2RF": {
+    "n_clean_runs": {
+     "raw": 108.0,
+     "sig3": 108.0
+    },
+    "fa_runs": {
+     "raw": 0.101851851851852,
+     "sig3": 0.102
+    },
+    "fa_per_hour": {
+     "raw": 0.0885995234419572,
+     "sig3": 0.0886
+    },
+    "pre_onset_alarm_share": {
+     "raw": 0.0,
+     "sig3": 0.0
+    },
+    "n_seen_faults": {
+     "raw": 4775.0,
+     "sig3": 4780.0
+    },
+    "n_qual_faults": {
+     "raw": 2912.0,
+     "sig3": 2910.0
+    },
+    "detection_all": {
+     "raw": 0.429738219895288,
+     "sig3": 0.43
+    },
+    "detection_qual": {
+     "raw": 0.400068681318681,
+     "sig3": 0.4
+    },
+    "missed_qual": {
+     "raw": 0.599931318681319,
+     "sig3": 0.6
+    },
+    "delay_RMSE_s": {
+     "raw": 1358.12932029456,
+     "sig3": 1360.0
+    },
+    "delay_MAE_s": {
+     "raw": 1055.78283261803,
+     "sig3": 1060.0
+    },
+    "delay_median_s": {
+     "raw": 938.0,
+     "sig3": 938.0
+    },
+    "iso_ba_strict_qual": {
+     "raw": 0.925924550735984,
+     "sig3": 0.926
+    },
+    "iso_ba_covered_qual": {
+     "raw": 0.925924550735984,
+     "sig3": 0.926
+    },
+    "iso_coverage_qual": {
+     "raw": 1.0,
+     "sig3": 1.0
+    },
+    "iso_accuracy_qual": {
+     "raw": 0.923605150214592,
+     "sig3": 0.924
+    },
+    "iso_macro_f1_qual": {
+     "raw": 0.921109185338346,
+     "sig3": 0.921
+    },
+    "iso_kappa_qual": {
+     "raw": 0.885023248180565,
+     "sig3": 0.885
+    },
+    "correct_detection_qual": {
+     "raw": 0.369505494505495,
+     "sig3": 0.37
+    }
+   },
+   "SYS_SIG": {
+    "n_clean_runs": {
+     "raw": 108.0,
+     "sig3": 108.0
+    },
+    "fa_runs": {
+     "raw": 0.277777777777778,
+     "sig3": 0.278
+    },
+    "fa_per_hour": {
+     "raw": 0.249689566063698,
+     "sig3": 0.25
+    },
+    "pre_onset_alarm_share": {
+     "raw": 0.0332984293193717,
+     "sig3": 0.0333
+    },
+    "n_seen_faults": {
+     "raw": 4775.0,
+     "sig3": 4780.0
+    },
+    "n_qual_faults": {
+     "raw": 2912.0,
+     "sig3": 2910.0
+    },
+    "detection_all": {
+     "raw": 0.624712041884817,
+     "sig3": 0.625
+    },
+    "detection_qual": {
+     "raw": 0.731799450549451,
+     "sig3": 0.732
+    },
+    "missed_qual": {
+     "raw": 0.268200549450549,
+     "sig3": 0.268
+    },
+    "delay_RMSE_s": {
+     "raw": 1087.35604386015,
+     "sig3": 1090.0
+    },
+    "delay_MAE_s": {
+     "raw": 754.503519474425,
+     "sig3": 755.0
+    },
+    "delay_median_s": {
+     "raw": 599.0,
+     "sig3": 599.0
+    },
+    "iso_ba_strict_qual": {
+     "raw": 0.807231489654789,
+     "sig3": 0.807
+    },
+    "iso_ba_covered_qual": {
+     "raw": 0.871360083710483,
+     "sig3": 0.871
+    },
+    "iso_coverage_qual": {
+     "raw": 0.925856405443454,
+     "sig3": 0.926
+    },
+    "iso_accuracy_qual": {
+     "raw": 0.809479117785077,
+     "sig3": 0.809
+    },
+    "iso_macro_f1_qual": {
+     "raw": 0.832027640992785,
+     "sig3": 0.832
+    },
+    "iso_kappa_qual": {
+     "raw": 0.712797132970573,
+     "sig3": 0.713
+    },
+    "correct_detection_qual": {
+     "raw": 0.592376373626374,
+     "sig3": 0.592
+    }
+   },
+   "SYS_RF": {
+    "n_clean_runs": {
+     "raw": 108.0,
+     "sig3": 108.0
+    },
+    "fa_runs": {
+     "raw": 0.277777777777778,
+     "sig3": 0.278
+    },
+    "fa_per_hour": {
+     "raw": 0.249689566063698,
+     "sig3": 0.25
+    },
+    "pre_onset_alarm_share": {
+     "raw": 0.0332984293193717,
+     "sig3": 0.0333
+    },
+    "n_seen_faults": {
+     "raw": 4775.0,
+     "sig3": 4780.0
+    },
+    "n_qual_faults": {
+     "raw": 2912.0,
+     "sig3": 2910.0
+    },
+    "detection_all": {
+     "raw": 0.624712041884817,
+     "sig3": 0.625
+    },
+    "detection_qual": {
+     "raw": 0.731799450549451,
+     "sig3": 0.732
+    },
+    "missed_qual": {
+     "raw": 0.268200549450549,
+     "sig3": 0.268
+    },
+    "delay_RMSE_s": {
+     "raw": 1087.35604386015,
+     "sig3": 1090.0
+    },
+    "delay_MAE_s": {
+     "raw": 754.503519474425,
+     "sig3": 755.0
+    },
+    "delay_median_s": {
+     "raw": 599.0,
+     "sig3": 599.0
+    },
+    "iso_ba_strict_qual": {
+     "raw": 0.897026214359807,
+     "sig3": 0.897
+    },
+    "iso_ba_covered_qual": {
+     "raw": 0.905852013209928,
+     "sig3": 0.906
+    },
+    "iso_coverage_qual": {
+     "raw": 0.988737681839512,
+     "sig3": 0.989
+    },
+    "iso_accuracy_qual": {
+     "raw": 0.899108399812295,
+     "sig3": 0.899
+    },
+    "iso_macro_f1_qual": {
+     "raw": 0.889906347348742,
+     "sig3": 0.89
+    },
+    "iso_kappa_qual": {
+     "raw": 0.844600172709814,
+     "sig3": 0.845
+    },
+    "correct_detection_qual": {
+     "raw": 0.657967032967033,
+     "sig3": 0.658
+    }
+   },
+   "SYS_SVM": {
+    "n_clean_runs": {
+     "raw": 108.0,
+     "sig3": 108.0
+    },
+    "fa_runs": {
+     "raw": 0.277777777777778,
+     "sig3": 0.278
+    },
+    "fa_per_hour": {
+     "raw": 0.249689566063698,
+     "sig3": 0.25
+    },
+    "pre_onset_alarm_share": {
+     "raw": 0.0332984293193717,
+     "sig3": 0.0333
+    },
+    "n_seen_faults": {
+     "raw": 4775.0,
+     "sig3": 4780.0
+    },
+    "n_qual_faults": {
+     "raw": 2912.0,
+     "sig3": 2910.0
+    },
+    "detection_all": {
+     "raw": 0.624712041884817,
+     "sig3": 0.625
+    },
+    "detection_qual": {
+     "raw": 0.731799450549451,
+     "sig3": 0.732
+    },
+    "missed_qual": {
+     "raw": 0.268200549450549,
+     "sig3": 0.268
+    },
+    "delay_RMSE_s": {
+     "raw": 1087.35604386015,
+     "sig3": 1090.0
+    },
+    "delay_MAE_s": {
+     "raw": 754.503519474425,
+     "sig3": 755.0
+    },
+    "delay_median_s": {
+     "raw": 599.0,
+     "sig3": 599.0
+    },
+    "iso_ba_strict_qual": {
+     "raw": 0.884906493969556,
+     "sig3": 0.885
+    },
+    "iso_ba_covered_qual": {
+     "raw": 0.884906493969556,
+     "sig3": 0.885
+    },
+    "iso_coverage_qual": {
+     "raw": 1.0,
+     "sig3": 1.0
+    },
+    "iso_accuracy_qual": {
+     "raw": 0.885969028625059,
+     "sig3": 0.886
+    },
+    "iso_macro_f1_qual": {
+     "raw": 0.875978848964521,
+     "sig3": 0.876
+    },
+    "iso_kappa_qual": {
+     "raw": 0.822316369253701,
+     "sig3": 0.822
+    },
+    "correct_detection_qual": {
+     "raw": 0.648351648351648,
+     "sig3": 0.648
+    }
+   },
+   "SYS_ANN": {
+    "n_clean_runs": {
+     "raw": 108.0,
+     "sig3": 108.0
+    },
+    "fa_runs": {
+     "raw": 0.277777777777778,
+     "sig3": 0.278
+    },
+    "fa_per_hour": {
+     "raw": 0.249689566063698,
+     "sig3": 0.25
+    },
+    "pre_onset_alarm_share": {
+     "raw": 0.0332984293193717,
+     "sig3": 0.0333
+    },
+    "n_seen_faults": {
+     "raw": 4775.0,
+     "sig3": 4780.0
+    },
+    "n_qual_faults": {
+     "raw": 2912.0,
+     "sig3": 2910.0
+    },
+    "detection_all": {
+     "raw": 0.624712041884817,
+     "sig3": 0.625
+    },
+    "detection_qual": {
+     "raw": 0.731799450549451,
+     "sig3": 0.732
+    },
+    "missed_qual": {
+     "raw": 0.268200549450549,
+     "sig3": 0.268
+    },
+    "delay_RMSE_s": {
+     "raw": 1087.35604386015,
+     "sig3": 1090.0
+    },
+    "delay_MAE_s": {
+     "raw": 754.503519474425,
+     "sig3": 755.0
+    },
+    "delay_median_s": {
+     "raw": 599.0,
+     "sig3": 599.0
+    },
+    "iso_ba_strict_qual": {
+     "raw": 0.895921328526959,
+     "sig3": 0.896
+    },
+    "iso_ba_covered_qual": {
+     "raw": 0.896262006199302,
+     "sig3": 0.896
+    },
+    "iso_coverage_qual": {
+     "raw": 0.999530736743313,
+     "sig3": 1.0
+    },
+    "iso_accuracy_qual": {
+     "raw": 0.897700610042234,
+     "sig3": 0.898
+    },
+    "iso_macro_f1_qual": {
+     "raw": 0.884212810262083,
+     "sig3": 0.884
+    },
+    "iso_kappa_qual": {
+     "raw": 0.841355897938157,
+     "sig3": 0.841
+    },
+    "correct_detection_qual": {
+     "raw": 0.656936813186813,
+     "sig3": 0.657
+    }
+   },
+   "SYS": {
+    "n_clean_runs": {
+     "raw": 108.0,
+     "sig3": 108.0
+    },
+    "fa_runs": {
+     "raw": 0.277777777777778,
+     "sig3": 0.278
+    },
+    "fa_per_hour": {
+     "raw": 0.249689566063698,
+     "sig3": 0.25
+    },
+    "pre_onset_alarm_share": {
+     "raw": 0.0332984293193717,
+     "sig3": 0.0333
+    },
+    "n_seen_faults": {
+     "raw": 4775.0,
+     "sig3": 4780.0
+    },
+    "n_qual_faults": {
+     "raw": 2912.0,
+     "sig3": 2910.0
+    },
+    "detection_all": {
+     "raw": 0.624712041884817,
+     "sig3": 0.625
+    },
+    "detection_qual": {
+     "raw": 0.731799450549451,
+     "sig3": 0.732
+    },
+    "missed_qual": {
+     "raw": 0.268200549450549,
+     "sig3": 0.268
+    },
+    "delay_RMSE_s": {
+     "raw": 1087.35604386015,
+     "sig3": 1090.0
+    },
+    "delay_MAE_s": {
+     "raw": 754.503519474425,
+     "sig3": 755.0
+    },
+    "delay_median_s": {
+     "raw": 599.0,
+     "sig3": 599.0
+    },
+    "iso_ba_strict_qual": {
+     "raw": 0.897026214359807,
+     "sig3": 0.897
+    },
+    "iso_ba_covered_qual": {
+     "raw": 0.905852013209928,
+     "sig3": 0.906
+    },
+    "iso_coverage_qual": {
+     "raw": 0.988737681839512,
+     "sig3": 0.989
+    },
+    "iso_accuracy_qual": {
+     "raw": 0.899108399812295,
+     "sig3": 0.899
+    },
+    "iso_macro_f1_qual": {
+     "raw": 0.889906347348742,
+     "sig3": 0.89
+    },
+    "iso_kappa_qual": {
+     "raw": 0.844600172709814,
+     "sig3": 0.845
+    },
+    "correct_detection_qual": {
+     "raw": 0.657967032967033,
+     "sig3": 0.658
+    }
+   }
+  }
+ },
+ "confusion": {
+  "SAM": {
+   "cols": [
+    "V",
+    "I",
+    "UNKNOWN",
+    "OTHER"
+   ],
+   "rows": [
+    {
+     "true": "V",
+     "counts": [
+      3476,
+      3,
+      0,
+      0
+     ]
+    },
+    {
+     "true": "I",
+     "counts": [
+      48,
+      3460,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  "ARTS": {
+   "cols": [
+    "V",
+    "I",
+    "T",
+    "UNKNOWN",
+    "OTHER"
+   ],
+   "rows": [
+    {
+     "true": "V",
+     "counts": [
+      889,
+      3,
+      14,
+      11,
+      0
+     ]
+    },
+    {
+     "true": "I",
+     "counts": [
+      21,
+      636,
+      116,
+      12,
+      0
+     ]
+    },
+    {
+     "true": "T",
+     "counts": [
+      32,
+      5,
+      391,
+      1,
+      0
+     ]
+    }
+   ]
+  }
+ },
+ "ecui_per_ohm": [
+  {
+   "model": "SYS",
+   "ohm": {
+    "raw": 10.0,
+    "sig3": 10.0
+   },
+   "n_files": {
+    "raw": 98.0,
+    "sig3": 98.0
+   },
+   "balanced_accuracy": {
+    "raw": 0.969387755102041,
+    "sig3": 0.969
+   },
+   "recall_soft_short": {
+    "raw": 1.0,
+    "sig3": 1.0
+   },
+   "false_alarm_normal": {
+    "raw": 0.0612244897959183,
+    "sig3": 0.0612
+   },
+   "median_cycle_h": {
+    "raw": 3.07416666666667,
+    "sig3": 3.07
+   }
+  },
+  {
+   "model": "SYS",
+   "ohm": {
+    "raw": 20.0,
+    "sig3": 20.0
+   },
+   "n_files": {
+    "raw": 98.0,
+    "sig3": 98.0
+   },
+   "balanced_accuracy": {
+    "raw": 0.979591836734694,
+    "sig3": 0.98
+   },
+   "recall_soft_short": {
+    "raw": 1.0,
+    "sig3": 1.0
+   },
+   "false_alarm_normal": {
+    "raw": 0.0408163265306123,
+    "sig3": 0.0408
+   },
+   "median_cycle_h": {
+    "raw": 2.92472222222222,
+    "sig3": 2.92
+   }
+  },
+  {
+   "model": "SYS",
+   "ohm": {
+    "raw": 30.0,
+    "sig3": 30.0
+   },
+   "n_files": {
+    "raw": 98.0,
+    "sig3": 98.0
+   },
+   "balanced_accuracy": {
+    "raw": 0.938775510204082,
+    "sig3": 0.939
+   },
+   "recall_soft_short": {
+    "raw": 1.0,
+    "sig3": 1.0
+   },
+   "false_alarm_normal": {
+    "raw": 0.122448979591837,
+    "sig3": 0.122
+   },
+   "median_cycle_h": {
+    "raw": 2.69722222222222,
+    "sig3": 2.7
+   }
+  },
+  {
+   "model": "SYS",
+   "ohm": {
+    "raw": 50.0,
+    "sig3": 50.0
+   },
+   "n_files": {
+    "raw": 98.0,
+    "sig3": 98.0
+   },
+   "balanced_accuracy": {
+    "raw": 0.959183673469388,
+    "sig3": 0.959
+   },
+   "recall_soft_short": {
+    "raw": 1.0,
+    "sig3": 1.0
+   },
+   "false_alarm_normal": {
+    "raw": 0.0816326530612245,
+    "sig3": 0.0816
+   },
+   "median_cycle_h": {
+    "raw": 2.71791666666667,
+    "sig3": 2.72
+   }
+  },
+  {
+   "model": "SYS",
+   "ohm": {
+    "raw": 100.0,
+    "sig3": 100.0
+   },
+   "n_files": {
+    "raw": 98.0,
+    "sig3": 98.0
+   },
+   "balanced_accuracy": {
+    "raw": 0.928571428571429,
+    "sig3": 0.929
+   },
+   "recall_soft_short": {
+    "raw": 0.938775510204082,
+    "sig3": 0.939
+   },
+   "false_alarm_normal": {
+    "raw": 0.0816326530612245,
+    "sig3": 0.0816
+   },
+   "median_cycle_h": {
+    "raw": 2.55527777777778,
+    "sig3": 2.56
+   }
+  },
+  {
+   "model": "SYS",
+   "ohm": {
+    "raw": 200.0,
+    "sig3": 200.0
+   },
+   "n_files": {
+    "raw": 98.0,
+    "sig3": 98.0
+   },
+   "balanced_accuracy": {
+    "raw": 0.887755102040816,
+    "sig3": 0.888
+   },
+   "recall_soft_short": {
+    "raw": 0.857142857142857,
+    "sig3": 0.857
+   },
+   "false_alarm_normal": {
+    "raw": 0.0816326530612245,
+    "sig3": 0.0816
+   },
+   "median_cycle_h": {
+    "raw": 2.49541666666667,
+    "sig3": 2.5
+   }
+  },
+  {
+   "model": "SYS",
+   "ohm": {
+    "raw": 300.0,
+    "sig3": 300.0
+   },
+   "n_files": {
+    "raw": 98.0,
+    "sig3": 98.0
+   },
+   "balanced_accuracy": {
+    "raw": 0.857142857142857,
+    "sig3": 0.857
+   },
+   "recall_soft_short": {
+    "raw": 0.877551020408163,
+    "sig3": 0.878
+   },
+   "false_alarm_normal": {
+    "raw": 0.163265306122449,
+    "sig3": 0.163
+   },
+   "median_cycle_h": {
+    "raw": 2.56416666666667,
+    "sig3": 2.56
+   }
+  },
+  {
+   "model": "SYS",
+   "ohm": {
+    "raw": 400.0,
+    "sig3": 400.0
+   },
+   "n_files": {
+    "raw": 98.0,
+    "sig3": 98.0
+   },
+   "balanced_accuracy": {
+    "raw": 0.795918367346939,
+    "sig3": 0.796
+   },
+   "recall_soft_short": {
+    "raw": 0.73469387755102,
+    "sig3": 0.735
+   },
+   "false_alarm_normal": {
+    "raw": 0.142857142857143,
+    "sig3": 0.143
+   },
+   "median_cycle_h": {
+    "raw": 2.51472222222222,
+    "sig3": 2.51
+   }
+  },
+  {
+   "model": "SYS",
+   "ohm": {
+    "raw": 500.0,
+    "sig3": 500.0
+   },
+   "n_files": {
+    "raw": 98.0,
+    "sig3": 98.0
+   },
+   "balanced_accuracy": {
+    "raw": 0.826530612244898,
+    "sig3": 0.827
+   },
+   "recall_soft_short": {
+    "raw": 0.816326530612245,
+    "sig3": 0.816
+   },
+   "false_alarm_normal": {
+    "raw": 0.163265306122449,
+    "sig3": 0.163
+   },
+   "median_cycle_h": {
+    "raw": 2.55666666666667,
+    "sig3": 2.56
+   }
+  },
+  {
+   "model": "SYS",
+   "ohm": {
+    "raw": 600.0,
+    "sig3": 600.0
+   },
+   "n_files": {
+    "raw": 98.0,
+    "sig3": 98.0
+   },
+   "balanced_accuracy": {
+    "raw": 0.857142857142857,
+    "sig3": 0.857
+   },
+   "recall_soft_short": {
+    "raw": 0.857142857142857,
+    "sig3": 0.857
+   },
+   "false_alarm_normal": {
+    "raw": 0.142857142857143,
+    "sig3": 0.143
+   },
+   "median_cycle_h": {
+    "raw": 2.50319444444444,
+    "sig3": 2.5
+   }
+  },
+  {
+   "model": "SYS",
+   "ohm": {
+    "raw": 700.0,
+    "sig3": 700.0
+   },
+   "n_files": {
+    "raw": 98.0,
+    "sig3": 98.0
+   },
+   "balanced_accuracy": {
+    "raw": 0.857142857142857,
+    "sig3": 0.857
+   },
+   "recall_soft_short": {
+    "raw": 0.755102040816326,
+    "sig3": 0.755
+   },
+   "false_alarm_normal": {
+    "raw": 0.0408163265306123,
+    "sig3": 0.0408
+   },
+   "median_cycle_h": {
+    "raw": 2.50083333333333,
+    "sig3": 2.5
+   }
+  },
+  {
+   "model": "SYS",
+   "ohm": {
+    "raw": 800.0,
+    "sig3": 800.0
+   },
+   "n_files": {
+    "raw": 98.0,
+    "sig3": 98.0
+   },
+   "balanced_accuracy": {
+    "raw": 0.826530612244898,
+    "sig3": 0.827
+   },
+   "recall_soft_short": {
+    "raw": 0.714285714285714,
+    "sig3": 0.714
+   },
+   "false_alarm_normal": {
+    "raw": 0.0612244897959183,
+    "sig3": 0.0612
+   },
+   "median_cycle_h": {
+    "raw": 2.51486111111111,
+    "sig3": 2.51
+   }
+  },
+  {
+   "model": "SYS",
+   "ohm": {
+    "raw": 900.0,
+    "sig3": 900.0
+   },
+   "n_files": {
+    "raw": 98.0,
+    "sig3": 98.0
+   },
+   "balanced_accuracy": {
+    "raw": 0.836734693877551,
+    "sig3": 0.837
+   },
+   "recall_soft_short": {
+    "raw": 0.775510204081633,
+    "sig3": 0.776
+   },
+   "false_alarm_normal": {
+    "raw": 0.102040816326531,
+    "sig3": 0.102
+   },
+   "median_cycle_h": {
+    "raw": 2.51458333333333,
+    "sig3": 2.51
+   }
+  },
+  {
+   "model": "SYS",
+   "ohm": {
+    "raw": 1000.0,
+    "sig3": 1000.0
+   },
+   "n_files": {
+    "raw": 98.0,
+    "sig3": 98.0
+   },
+   "balanced_accuracy": {
+    "raw": 0.857142857142857,
+    "sig3": 0.857
+   },
+   "recall_soft_short": {
+    "raw": 0.816326530612245,
+    "sig3": 0.816
+   },
+   "false_alarm_normal": {
+    "raw": 0.102040816326531,
+    "sig3": 0.102
+   },
+   "median_cycle_h": {
+    "raw": 2.56375,
+    "sig3": 2.56
+   }
+  },
+  {
+   "model": "SYS",
+   "ohm": {
+    "raw": null,
+    "sig3": null
+   },
+   "n_files": {
+    "raw": 1372.0,
+    "sig3": 1370.0
+   },
+   "balanced_accuracy": {
+    "raw": 0.884110787172012,
+    "sig3": 0.884
+   },
+   "recall_soft_short": {
+    "raw": 0.86734693877551,
+    "sig3": 0.867
+   },
+   "false_alarm_normal": {
+    "raw": 0.0991253644314869,
+    "sig3": 0.0991
+   },
+   "median_cycle_h": {
+    "raw": 2.65972222222222,
+    "sig3": 2.66
+   }
+  }
+ ],
+ "pi5_bench": {
+  "file": "rpi5-rig-01:~/BatteryPM/fault_id/results/v4/bench_v4_PI5.csv",
+  "rows": [
+   {
+    "label": "PI5",
+    "system_file": "sys_ARTS_DEPLOY.json",
+    "residual_option": "OPEN",
+    "n_readings": {
+     "raw": 3600.0,
+     "sig3": 3600.0
+    },
+    "ms_per_reading_chain": {
+     "raw": 0.444,
+     "sig3": 0.444
+    },
+    "ms_isolation_at_alarm": {
+     "raw": 30.416,
+     "sig3": 30.4
+    },
+    "worst_case_ms_new_reading_plus_isolation": {
+     "raw": 30.86,
+     "sig3": 30.9
+    },
+    "load_s": {
+     "raw": 0.051,
+     "sig3": 0.051
+    },
+    "sys_json_MB": {
+     "raw": 0.0022,
+     "sig3": 0.0022
+    },
+    "iso_models_MB": {
+     "raw": 1.585,
+     "sig3": 1.58
+    },
+    "peak_python_MB_chain": {
+     "raw": 1.418,
+     "sig3": 1.42
+    }
+   },
+   {
+    "label": "PI5",
+    "system_file": "sys_ARTS_DEPLOY.json",
+    "residual_option": "EKF",
+    "n_readings": {
+     "raw": 3600.0,
+     "sig3": 3600.0
+    },
+    "ms_per_reading_chain": {
+     "raw": 0.9133,
+     "sig3": 0.913
+    },
+    "ms_isolation_at_alarm": {
+     "raw": 29.049,
+     "sig3": 29.0
+    },
+    "worst_case_ms_new_reading_plus_isolation": {
+     "raw": 29.963,
+     "sig3": 30.0
+    },
+    "load_s": {
+     "raw": 0.051,
+     "sig3": 0.051
+    },
+    "sys_json_MB": {
+     "raw": 0.0022,
+     "sig3": 0.0022
+    },
+    "iso_models_MB": {
+     "raw": 1.585,
+     "sig3": 1.58
+    },
+    "peak_python_MB_chain": {
+     "raw": 0.437,
+     "sig3": 0.437
+    }
+   },
+   {
+    "label": "PI5",
+    "system_file": "sys_SAM_DEPLOY.json",
+    "residual_option": "OPEN",
+    "n_readings": {
+     "raw": 3600.0,
+     "sig3": 3600.0
+    },
+    "ms_per_reading_chain": {
+     "raw": 0.3024,
+     "sig3": 0.302
+    },
+    "ms_isolation_at_alarm": {
+     "raw": 23.856,
+     "sig3": 23.9
+    },
+    "worst_case_ms_new_reading_plus_isolation": {
+     "raw": 24.159,
+     "sig3": 24.2
+    },
+    "load_s": {
+     "raw": 0.046,
+     "sig3": 0.046
+    },
+    "sys_json_MB": {
+     "raw": 0.0021,
+     "sig3": 0.0021
+    },
+    "iso_models_MB": {
+     "raw": 1.327,
+     "sig3": 1.33
+    },
+    "peak_python_MB_chain": {
+     "raw": 0.386,
+     "sig3": 0.386
+    }
+   },
+   {
+    "label": "PI5",
+    "system_file": "sys_SAM_DEPLOY.json",
+    "residual_option": "EKF",
+    "n_readings": {
+     "raw": 3600.0,
+     "sig3": 3600.0
+    },
+    "ms_per_reading_chain": {
+     "raw": 0.7816,
+     "sig3": 0.782
+    },
+    "ms_isolation_at_alarm": {
+     "raw": 22.889,
+     "sig3": 22.9
+    },
+    "worst_case_ms_new_reading_plus_isolation": {
+     "raw": 23.67,
+     "sig3": 23.7
+    },
+    "load_s": {
+     "raw": 0.046,
+     "sig3": 0.046
+    },
+    "sys_json_MB": {
+     "raw": 0.0021,
+     "sig3": 0.0021
+    },
+    "iso_models_MB": {
+     "raw": 1.327,
+     "sig3": 1.33
+    },
+    "peak_python_MB_chain": {
+     "raw": 0.437,
+     "sig3": 0.437
+    }
+   }
+  ]
+ }
+}
