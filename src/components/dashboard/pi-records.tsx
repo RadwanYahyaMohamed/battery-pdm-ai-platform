@@ -1,9 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Download, RefreshCw } from "lucide-react";
 import type { SensorReading } from "@/types";
-import { listReadingsPage } from "@/lib/services";
+import { listReadingsPage, type ReadingPage } from "@/lib/services";
 import { useStationStatus } from "@/hooks/use-station-status";
 import {
   cairoToday,
@@ -18,6 +18,7 @@ import { DataTable, type Column } from "@/components/dashboard/data-table";
 import { ChartCard } from "@/components/shared/chapter";
 import { StationBadge } from "./station-badge";
 
+/** Appwrite bills one read per row returned, so the table reads 50 rows at a time, on request. */
 const PAGE_SIZE = 50;
 /** Appwrite stops counting matches at 5000; above that the total is shown as "5,000+". */
 const COUNT_CAP = 5000;
@@ -112,6 +113,7 @@ async function fetchAll(
 ) {
   const all: SensorReading[] = [];
   let cursor: string | undefined;
+  let total = 0;
   for (;;) {
     const page = await listReadingsPage({
       limit: EXPORT_BATCH,
@@ -119,9 +121,11 @@ async function fetchAll(
       fromIso,
       toIso,
       order: "oldest",
+      withTotal: !cursor,
     });
     all.push(...page.rows);
-    onProgress(all.length, page.total);
+    total = page.total ?? total;
+    onProgress(all.length, total);
     if (page.rows.length < EXPORT_BATCH) break;
     cursor = page.rows.at(-1)!.id;
   }
@@ -201,14 +205,31 @@ export function PiRecords() {
   const [exporting, setExporting] = useState<{ done: number; total: number } | null>(null);
 
   const { fromIso, toIso } = useMemo(() => rangeToUtc(from, to), [from, to]);
+  /** Pages already read, so "Newer" / "Older" over them costs no database reads. */
+  const cache = useRef(new Map<string, Promise<ReadingPage>>());
 
   useEffect(() => {
     let alive = true;
-    listReadingsPage({ limit: PAGE_SIZE, cursorAfter: cursors[page], fromIso, toIso })
+    const key = `${fromIso ?? ""}|${toIso ?? ""}|${cursors[page] ?? ""}`;
+    // The request itself is kept, so a re-run of this effect never reads the same page twice.
+    let request = cache.current.get(key);
+    if (!request) {
+      // Count the matching rows only on the first page of a range; later pages keep that total.
+      request = listReadingsPage({
+        limit: PAGE_SIZE,
+        cursorAfter: cursors[page],
+        fromIso,
+        toIso,
+        withTotal: page === 0,
+      });
+      cache.current.set(key, request);
+      request.catch(() => cache.current.delete(key));
+    }
+    request
       .then((res) => {
         if (!alive) return;
         setRows(res.rows);
-        setTotal(res.total);
+        if (res.total !== null) setTotal(res.total);
         setError(null);
       })
       .catch((err: unknown) => {
@@ -376,6 +397,7 @@ export function PiRecords() {
             <button
               type="button"
               onClick={() => {
+                cache.current.clear();
                 setRows(undefined);
                 setReloadKey((k) => k + 1);
               }}
@@ -424,6 +446,12 @@ export function PiRecords() {
               <ChevronRight aria-hidden className="size-4" />
             </button>
           </div>
+
+          <p className="text-xs leading-relaxed text-paper-muted">
+            Rows load 50 at a time, only when you open a page. Excel and CSV read every row in the
+            chosen dates{total ? ` (${fmtTotal(total)} rows)` : ""}, so pick dates first for a
+            smaller file.
+          </p>
         </div>
       </ChartCard>
     </div>

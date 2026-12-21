@@ -2,16 +2,26 @@
 
 import { useSyncExternalStore } from "react";
 import type { SensorReading } from "@/types";
-import { getLatestReading, subscribeToReadings } from "@/lib/services";
+import {
+  getLatestReading,
+  isRealtimeOpen,
+  onRealtimeConnection,
+  subscribeToReadings,
+} from "@/lib/services";
 import { useNow } from "./use-now";
 
 import { PI_SEND_INTERVAL_S, STATION_TIMEOUT_MS } from "@/lib/station";
 
 export { PI_SEND_INTERVAL_S, STATION_TIMEOUT_MS };
 
-/** Polling cadence: fast when Realtime failed or the station is offline, slow back-up while Live. */
-const POLL_FALLBACK_MS = 5_000;
-const POLL_BACKUP_MS = 30_000;
+/**
+ * Realtime carries every reading. Polling is only a fallback, while the Realtime socket is
+ * down, every 30 s, and never while the tab is hidden. Appwrite bills one read per row
+ * returned, and each check reads one row.
+ */
+const POLL_FALLBACK_MS = 30_000;
+/** No Realtime reading for this long after a steady stream: check once whether the Pi stopped. */
+const SILENCE_CHECK_MS = STATION_TIMEOUT_MS + 2_000;
 
 interface Snapshot {
   latest: SensorReading | null;
@@ -41,44 +51,97 @@ function offer(r: SensorReading | null) {
 
 function start() {
   let alive = true;
-  let timer: ReturnType<typeof setTimeout> | undefined;
+  let pollTimer: ReturnType<typeof setTimeout> | undefined;
+  let silenceTimer: ReturnType<typeof setTimeout> | undefined;
+  let realtimeOpen = isRealtimeOpen();
+  let wasOpen = realtimeOpen;
 
-  const poll = () => {
+  const hidden = () => document.visibilityState === "hidden";
+
+  /** One read: the newest row. Resolves to that row, or null on error / empty table. */
+  const fetchLatest = () =>
     getLatestReading()
       .then((res) => {
-        if (!alive) return;
+        if (!alive) return null;
         offer(res.data);
         set({ loaded: true, error: false });
+        return res.data;
       })
       .catch(() => {
         if (alive) set({ loaded: true, error: true });
-      })
-      .finally(() => {
-        if (!alive) return;
-        // Poll fast when Realtime failed OR the station looks offline, so a silently dropped
-        // socket can never delay "back to Live" by more than 5 s. While Live, Realtime carries
-        // the updates and a slow back-up check is enough.
-        const stale = !snap.latest || Date.now() - ms(snap.latest) > STATION_TIMEOUT_MS;
-        timer = setTimeout(poll, snap.realtimeFailed || stale ? POLL_FALLBACK_MS : POLL_BACKUP_MS);
+        return null;
       });
+
+  /** Polls only while Realtime is down and the page is visible. */
+  const schedule = () => {
+    clearTimeout(pollTimer);
+    pollTimer = undefined;
+    if (!alive || realtimeOpen || hidden()) return;
+    pollTimer = setTimeout(() => void fetchLatest().finally(schedule), POLL_FALLBACK_MS);
   };
 
-  poll();
+  const markRealtime = (open: boolean) => {
+    realtimeOpen = open;
+    set({ realtimeFailed: !open });
+    schedule();
+  };
+
+  /**
+   * The SDK pings the socket but never checks the answer, so a half-dead socket can look open.
+   * When readings stop arriving, read once: a newer row in the database means Realtime missed
+   * it (fall back to polling); none means the Pi really stopped (stay quiet, no more reads).
+   */
+  const silenceCheck = () => {
+    if (!alive || !realtimeOpen) return;
+    if (hidden()) return; // checked again when the tab becomes visible
+    const before = snap.latest ? ms(snap.latest) : 0;
+    void fetchLatest().then((row) => {
+      if (alive && row && ms(row) > before && realtimeOpen) markRealtime(false);
+    });
+  };
+
+  void fetchLatest(); // one read when the site opens
+  schedule();
+
+  const stopConnection = onRealtimeConnection((open) => {
+    if (!alive) return;
+    markRealtime(open);
+    // Back after a drop: read once to catch readings sent while the socket was down.
+    if (open && wasOpen) void fetchLatest();
+    if (open) wasOpen = true;
+  });
+
   const unsubscribe = subscribeToReadings(
     (r) => {
-      if (alive) offer(r);
+      if (!alive) return;
+      offer(r);
+      if (!realtimeOpen) markRealtime(true); // a reading arrived, so the socket works
+      clearTimeout(silenceTimer);
+      silenceTimer = setTimeout(silenceCheck, SILENCE_CHECK_MS);
     },
     () => {
-      if (!alive) return;
-      set({ realtimeFailed: true });
-      clearTimeout(timer);
-      timer = setTimeout(poll, POLL_FALLBACK_MS);
+      if (alive) markRealtime(false);
     },
   );
 
+  const onVisibility = () => {
+    if (!alive) return;
+    if (!hidden()) {
+      // Back on the tab: catch up once if Realtime is down or the station looks offline.
+      const stale = !snap.latest || Date.now() - ms(snap.latest) > STATION_TIMEOUT_MS;
+      if (!realtimeOpen) void fetchLatest();
+      else if (stale && snap.loaded) silenceCheck();
+    }
+    schedule();
+  };
+  document.addEventListener("visibilitychange", onVisibility);
+
   return () => {
     alive = false;
-    clearTimeout(timer);
+    clearTimeout(pollTimer);
+    clearTimeout(silenceTimer);
+    document.removeEventListener("visibilitychange", onVisibility);
+    stopConnection();
     unsubscribe();
   };
 }
@@ -104,7 +167,7 @@ export interface StationStatus {
   lastSeen: string | null;
   /** Age of the newest reading in ms, or null before mount / without readings. */
   ageMs: number | null;
-  /** True when Realtime failed and the page is polling every 5 s instead. */
+  /** True when Realtime is down and the page checks every 30 s instead (only while visible). */
   polling: boolean;
   error: boolean;
 }

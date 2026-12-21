@@ -48,7 +48,7 @@ export function StationBadge({ status, className }: { status: StationStatus; cla
       </span>
       <span className="text-xs text-paper-subtle">
         Offline after {STATION_TIMEOUT_MS / 1000} s without a reading
-        {polling ? " · Realtime down, checking every 5 s" : ""}
+        {polling ? " · Realtime down, checking every 30 s" : ""}
       </span>
     </span>
   );

@@ -1,6 +1,8 @@
 import { Query } from "appwrite";
 import type { SensorReading, ServiceResult, Unsubscribe } from "@/types";
 import { appwriteConfig, getRealtime, tableRowsChannel, tablesDB } from "@/lib/appwrite";
+
+export { isRealtimeOpen, onRealtimeConnection } from "@/lib/appwrite";
 import { asRaw, result, type RawRow } from "./_shared";
 
 const TABLE = appwriteConfig.tables.sensorReadings;
@@ -39,9 +41,19 @@ export async function getReadingHistory(limit = 60): Promise<ServiceResult<Senso
   return result(res.rows.map((r) => toReading(asRaw(r))).reverse(), "appwrite");
 }
 
+/** The newest reading only: one row, so one database read, and no COUNT of the table. */
 export async function getLatestReading(): Promise<ServiceResult<SensorReading | null>> {
-  const { data, source } = await getReadingHistory(1);
-  return result(data.at(-1) ?? null, source);
+  if (!appwriteConfig.endpoint || !appwriteConfig.projectId) {
+    return result(null, "mock");
+  }
+  const res = await tablesDB.listRows({
+    databaseId: appwriteConfig.databaseId,
+    tableId: TABLE,
+    queries: [Query.orderDesc("timestamp"), Query.limit(1)],
+    total: false,
+  });
+  const row = res.rows[0];
+  return result(row ? toReading(asRaw(row)) : null, "appwrite");
 }
 
 export interface ReadingPageQuery {
@@ -54,12 +66,14 @@ export interface ReadingPageQuery {
   /** Exclusive upper bound on the Pi timestamp (ISO, UTC). */
   toIso?: string;
   order?: "newest" | "oldest";
+  /** Ask Appwrite to count the matching rows too. Off for pages after the first. */
+  withTotal?: boolean;
 }
 
 export interface ReadingPage {
   rows: SensorReading[];
-  /** Number of rows matching the filter, as counted by Appwrite. */
-  total: number;
+  /** Number of rows matching the filter, or null when it was not asked for. */
+  total: number | null;
 }
 
 /** One page of the full reading log, filtered by date, for the "Pi records" table and export. */
@@ -75,8 +89,12 @@ export async function listReadingsPage(q: ReadingPageQuery): Promise<ReadingPage
     databaseId: appwriteConfig.databaseId,
     tableId: TABLE,
     queries,
+    total: q.withTotal ?? true,
   });
-  return { rows: res.rows.map((r) => toReading(asRaw(r))), total: res.total };
+  return {
+    rows: res.rows.map((r) => toReading(asRaw(r))),
+    total: (q.withTotal ?? true) ? res.total : null,
+  };
 }
 
 /**
